@@ -516,6 +516,7 @@ export function EgresosPage() {
                     <NumeroDocumento
                       numero={egreso.numero}
                       gestion={egreso.gestion}
+                      abreviatura={egreso.almacen.abreviatura}
                     />
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground">
@@ -693,6 +694,7 @@ export function EgresosPage() {
                 <NumeroDocumento
                   numero={aDesistir.numero}
                   gestion={aDesistir.gestion}
+                  abreviatura={aDesistir.almacen.abreviatura}
                 />
               )}
               ?

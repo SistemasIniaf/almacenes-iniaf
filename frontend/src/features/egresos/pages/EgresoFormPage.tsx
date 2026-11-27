@@ -80,6 +80,7 @@ import { useSolicitudPdf } from "@/features/egresos/hooks/useSolicitudPdf"
 import { urlArchivo } from "@/lib/files"
 import {
   cantidad,
+  abreviaturaDe,
   completarDecimales,
   conDecimalesMinimos,
   decimalesEscritos,
@@ -813,6 +814,10 @@ export function EgresoFormPage() {
                                 detalle.ingresoDetalle.ingreso
                               ).gestion
                             }
+                            abreviatura={abreviaturaDe(
+                              detalle.ingresoDetalle.ingreso.traspaso ??
+                                detalle.ingresoDetalle.ingreso
+                            )}
                           />
                         </TableCell>
                         <TableCell className="text-center whitespace-nowrap text-muted-foreground">

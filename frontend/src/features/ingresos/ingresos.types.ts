@@ -1,4 +1,4 @@
-import { numeroDocumento } from "@/lib/formato"
+import { numeroDocumento, type RefAbreviatura } from "@/lib/formato"
 
 import type { TonoPunto } from "@/components/data/tonos-estado"
 import type { PaginationQuery } from "@/lib/types"
@@ -76,7 +76,7 @@ export interface Ingreso {
   motivoAnulacion: string | null
   createdAt: string
   updatedAt: string
-  almacen: RefNombre
+  almacen: RefNombre & RefAbreviatura
   proveedor: (RefNombre & { nit: string | null }) | null
   fuenteFinanciamiento: RefNombre | null
   responsableConformidad: RefPersona | null
@@ -114,7 +114,7 @@ export interface IngresoListItem {
   total: string
   createdAt: string
   updatedAt: string
-  almacen: RefNombre
+  almacen: RefNombre & RefAbreviatura
   proveedor: RefNombre | null
   fuenteFinanciamiento: RefNombre | null
   _count: { detalles: number }
@@ -145,7 +145,7 @@ export interface FilaReporteIngreso {
   gestion: number | null
   fechaIngreso: string
   observacion: string | null
-  almacen: RefNombre
+  almacen: RefNombre & RefAbreviatura
   total: string
 }
 

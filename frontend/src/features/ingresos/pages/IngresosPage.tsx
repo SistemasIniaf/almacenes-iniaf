@@ -354,6 +354,7 @@ export function IngresosPage() {
                     <NumeroDocumento
                       numero={ingreso.numero}
                       gestion={ingreso.gestion}
+                      abreviatura={ingreso.almacen.abreviatura}
                     />
                   </TableCell>
                   <TableCell className="whitespace-nowrap">

@@ -27,9 +27,10 @@ import { QueryReporteKardexDto } from './dto/query-reporte-kardex.dto';
 function refDocumento(
   numero?: number | null,
   gestion?: number | null,
-): { numero: number; gestion: number } | null {
+  abreviatura?: string | null,
+): { numero: number; gestion: number; abreviatura: string | null } | null {
   if (numero == null || gestion == null) return null;
-  return { numero, gestion };
+  return { numero, gestion, abreviatura: abreviatura ?? null };
 }
 
 /**
@@ -135,17 +136,33 @@ export class KardexService {
       motivo: true,
       ingresoId: true,
       ingreso: {
-        select: { id: true, numero: true, gestion: true, saldoInicial: true },
+        select: {
+          id: true,
+          numero: true,
+          gestion: true,
+          saldoInicial: true,
+          almacen: { select: { abreviatura: true } },
+        },
       },
       // El numero del EGRESO tambien: una salida sin documento en la columna
       // deja el renglon sin rastro de a que pedido pertenece.
       egreso: {
-        select: { id: true, numero: true, gestion: true },
+        select: {
+          id: true,
+          numero: true,
+          gestion: true,
+          almacen: { select: { abreviatura: true } },
+        },
       },
       // El traspaso manda sobre el ingreso: la ENTRADA de un traspaso apunta
       // al ingreso portador, que no tiene numero propio.
       traspaso: {
-        select: { id: true, numero: true, gestion: true },
+        select: {
+          id: true,
+          numero: true,
+          gestion: true,
+          almacenOrigen: { select: { abreviatura: true } },
+        },
       },
       ingresoDetalle: {
         select: {
@@ -197,9 +214,21 @@ export class KardexService {
         // esconde la gestion en curso, y eso necesita los dos campos. El
         // reporte si recibe el string, porque en el papel el numero va entero.
         documento:
-          refDocumento(m.traspaso?.numero, m.traspaso?.gestion) ??
-          refDocumento(m.ingreso?.numero, m.ingreso?.gestion) ??
-          refDocumento(m.egreso?.numero, m.egreso?.gestion),
+          refDocumento(
+            m.traspaso?.numero,
+            m.traspaso?.gestion,
+            m.traspaso?.almacenOrigen.abreviatura,
+          ) ??
+          refDocumento(
+            m.ingreso?.numero,
+            m.ingreso?.gestion,
+            m.ingreso?.almacen.abreviatura,
+          ) ??
+          refDocumento(
+            m.egreso?.numero,
+            m.egreso?.gestion,
+            m.egreso?.almacen.abreviatura,
+          ),
         ingresoId: m.ingresoId,
         fuente: m.ingresoDetalle?.ingreso.fuenteFinanciamiento ?? null,
         precioUnitario: m.precioUnitario,
@@ -304,6 +333,7 @@ export class KardexService {
           numero: true,
           gestion: true,
           saldoInicial: true,
+          almacen: { select: { abreviatura: true } },
           proveedor: { select: { nombre: true } },
         },
       },
@@ -311,6 +341,7 @@ export class KardexService {
         select: {
           numero: true,
           gestion: true,
+          almacen: { select: { abreviatura: true } },
           unidad: { select: { sigla: true, nombre: true } },
           solicitante: { select: { nombre: true } },
         },
@@ -319,7 +350,7 @@ export class KardexService {
         select: {
           numero: true,
           gestion: true,
-          almacenOrigen: { select: { nombre: true } },
+          almacenOrigen: { select: { nombre: true, abreviatura: true } },
           almacenDestino: { select: { nombre: true } },
         },
       },
@@ -421,10 +452,22 @@ export class KardexService {
           }
 
           const documento = m.traspaso
-            ? formatearNumero(m.traspaso.numero, m.traspaso.gestion)
+            ? formatearNumero(
+                m.traspaso.numero,
+                m.traspaso.gestion,
+                m.traspaso.almacenOrigen.abreviatura,
+              )
             : m.ingreso
-              ? formatearNumero(m.ingreso.numero, m.ingreso.gestion)
-              : formatearNumero(m.egreso?.numero, m.egreso?.gestion);
+              ? formatearNumero(
+                  m.ingreso.numero,
+                  m.ingreso.gestion,
+                  m.ingreso.almacen.abreviatura,
+                )
+              : formatearNumero(
+                  m.egreso?.numero,
+                  m.egreso?.gestion,
+                  m.egreso?.almacen.abreviatura,
+                );
 
           // "I" / "E" como en el reporte anterior, mas "R" para la REVERSION
           // y "T" para el TRASPASO. Sin la "R" la reversion de un egreso se

@@ -1,4 +1,8 @@
-import { documentoDeLote, numeroDocumento } from "@/lib/formato"
+import {
+  documentoDeLote,
+  numeroDocumento,
+  type RefAbreviatura,
+} from "@/lib/formato"
 
 import type { PaginationQuery } from "@/lib/types"
 
@@ -7,9 +11,12 @@ interface Ref {
   nombre: string
 }
 
-/** Número impreso del traspaso: `001-2026` (serie propia del almacén de origen). */
-export const etiquetaNumero = (t: { numero: number; gestion: number }) =>
-  numeroDocumento(t)
+/** Número impreso del traspaso: `LPZ-00001-2026` (serie propia del almacén de origen). */
+export const etiquetaNumero = (t: {
+  numero: number
+  gestion: number
+  almacenOrigen: RefAbreviatura
+}) => numeroDocumento(t)
 
 /**
  * Un lote, tal como lo devuelve `GET /traspasos/lotes` y la ficha del traspaso.
@@ -34,9 +41,15 @@ export interface LoteTraspaso {
     numero: number | null
     gestion: number | null
     fechaIngreso: string
+    almacen: RefAbreviatura
     fuenteFinanciamiento: Ref | null
     proveedor: Ref | null
-    traspaso: { id: number; numero: number; gestion: number } | null
+    traspaso: {
+      id: number
+      numero: number
+      gestion: number
+      almacenOrigen: RefAbreviatura
+    } | null
   }
 }
 
@@ -52,8 +65,8 @@ export interface TraspasoListItem {
   gestion: number
   fecha: string
   observacion: string
-  almacenOrigen: Ref
-  almacenDestino: Ref
+  almacenOrigen: Ref & RefAbreviatura
+  almacenDestino: Ref & RefAbreviatura
   registradoPor: Ref
   lineas: number
   total: number
@@ -66,8 +79,8 @@ export interface Traspaso {
   fecha: string
   observacion: string
   createdAt: string
-  almacenOrigen: Ref
-  almacenDestino: Ref
+  almacenOrigen: Ref & RefAbreviatura
+  almacenDestino: Ref & RefAbreviatura
   registradoPor: Ref & { cargo: string | null }
   detalles: {
     id: number

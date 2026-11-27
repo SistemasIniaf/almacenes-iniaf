@@ -153,24 +153,60 @@ export const decimalesEscritos = (valor: string) =>
  */
 export const SEPARADOR_DOCUMENTO = "-"
 
+/** Dígitos mínimos del correlativo: `00001` (2026-11-26; antes eran 3). */
+export const DIGITOS_CORRELATIVO = 5
+
+/** La abreviatura del almacén, tal como viaja en los documentos. */
+export interface RefAbreviatura {
+  abreviatura: string | null
+}
+
 /**
- * Número impreso de un documento (ingreso o egreso): `003-2026`.
+ * Lo que hace falta para numerar un documento. La abreviatura se toma de donde
+ * venga: suelta, del `almacenOrigen` (un traspaso es de la serie del almacén
+ * que ENTREGA) o del `almacen` (ingresos y egresos). Así se le puede pasar el
+ * documento entero, como se venía haciendo.
+ */
+export interface DocumentoNumerado {
+  numero: number | null
+  gestion: number | null
+  abreviatura?: string | null
+  almacen?: { abreviatura?: string | null } | null
+  almacenOrigen?: { abreviatura?: string | null } | null
+}
+
+export const abreviaturaDe = (documento: DocumentoNumerado): string | null =>
+  documento.abreviatura ??
+  documento.almacenOrigen?.abreviatura ??
+  documento.almacen?.abreviatura ??
+  null
+
+/** `00001`: el correlativo con sus ceros. */
+export const correlativoDocumento = (numero: number) =>
+  String(numero).padStart(DIGITOS_CORRELATIVO, "0")
+
+/**
+ * Número impreso de un documento (ingreso, egreso o traspaso):
+ * **`LPZ-00001-2026`** — abreviatura del almacén, correlativo y gestión
+ * (2026-11-26, pedido de la institución: `001-2026` no decía de qué almacén
+ * era, y cada almacén tiene su propia serie). Un almacén que todavía no tiene
+ * abreviatura sale sin ella: `00001-2026`.
  *
  * Vive acá y no en cada módulo porque el formato se armaba **a mano en nueve
- * lugares** —pantallas, toasts, los cuatro PDF y el Excel—, así que cambiar el
- * separador significaba encontrarlos todos. `etiquetaNumero()` de ingresos y de
- * egresos ahora delegan en esto.
+ * lugares** —pantallas, toasts, los cuatro PDF y el Excel—. Del lado del
+ * servidor el gemelo es `formatearNumero()`
+ * (`backend/src/common/formato/numero-documento.ts`): si cambia uno, cambia el
+ * otro.
  *
  * Sin número devuelve «—»: un borrador de egreso todavía no lo tiene, se estampa
  * al enviar.
  */
-export const numeroDocumento = (documento: {
-  numero: number | null
-  gestion: number | null
-}): string =>
-  documento.numero == null || documento.gestion == null
-    ? "—"
-    : `${String(documento.numero).padStart(3, "0")}${SEPARADOR_DOCUMENTO}${documento.gestion}`
+export const numeroDocumento = (documento: DocumentoNumerado): string => {
+  if (documento.numero == null || documento.gestion == null) return "—"
+  const abreviatura = abreviaturaDe(documento)
+  const numero = `${correlativoDocumento(documento.numero)}${SEPARADOR_DOCUMENTO}${documento.gestion}`
+  return abreviatura ? `${abreviatura}${SEPARADOR_DOCUMENTO}${numero}` : numero
+}
 
 /**
  * De qué documento viene un LOTE: `ingreso 001-2026`, o `traspaso 002-2026` si
@@ -181,7 +217,12 @@ export const numeroDocumento = (documento: {
 export const documentoDeLote = (ingreso: {
   numero: number | null
   gestion: number | null
-  traspaso?: { numero: number; gestion: number } | null
+  almacen?: { abreviatura?: string | null } | null
+  traspaso?: {
+    numero: number
+    gestion: number
+    almacenOrigen?: { abreviatura?: string | null } | null
+  } | null
   saldoInicial?: boolean
 }): string =>
   ingreso.traspaso

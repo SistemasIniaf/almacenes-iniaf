@@ -170,6 +170,7 @@ export class CierresService {
         gestion: true,
         estado: true,
         solicitante: { select: { nombre: true } },
+        almacen: { select: { abreviatura: true } },
       },
       orderBy: { numero: 'asc' },
     });
@@ -219,7 +220,9 @@ export class CierresService {
         if (pedidos.length > 0) {
           const lista = pedidos
             .slice(0, 10)
-            .map((p) => formatearNumero(p.numero, p.gestion))
+            .map((p) =>
+              formatearNumero(p.numero, p.gestion, p.almacen.abreviatura),
+            )
             .join(', ');
           throw new ConflictException(
             `No se puede cerrar: hay ${pedidos.length} pedido(s) de la gestión ${pendiente} sin entregar ni desistir ` +
@@ -426,7 +429,7 @@ export class CierresService {
         id: true,
         anticipado: true,
         cerradoEn: true,
-        almacen: { select: { id: true, nombre: true } },
+        almacen: { select: { id: true, nombre: true, abreviatura: true } },
       },
       orderBy: { almacen: { nombre: 'asc' } },
     });
@@ -650,6 +653,6 @@ const cierreSelect = {
   valorEntradas: true,
   valorSalidas: true,
   valorFinal: true,
-  almacen: { select: { id: true, nombre: true } },
+  almacen: { select: { id: true, nombre: true, abreviatura: true } },
   cerradoPor: { select: { id: true, nombre: true, usuario: true } },
 } satisfies Prisma.CierreGestionSelect;

@@ -1,4 +1,4 @@
-import { numeroDocumento } from "@/lib/formato"
+import { numeroDocumento, type RefAbreviatura } from "@/lib/formato"
 
 import type { TonoPunto } from "@/components/data/tonos-estado"
 import type { PaginationQuery } from "@/lib/types"
@@ -296,9 +296,15 @@ export interface LoteDeLinea {
     numero: number | null
     gestion: number | null
     fechaIngreso: string
+    almacen: RefAbreviatura
     fuenteFinanciamiento: RefNombre | null
     /** Si el lote llegó por un traspaso, ese es su documento. */
-    traspaso: { id: number; numero: number; gestion: number } | null
+    traspaso: {
+      id: number
+      numero: number
+      gestion: number
+      almacenOrigen: RefAbreviatura
+    } | null
     /** Lote de la carga inicial del sistema anterior: no tiene número. */
     saldoInicial: boolean
   }
@@ -377,7 +383,7 @@ export interface Egreso {
   fechaEntrega: string | null
   createdAt: string
   updatedAt: string
-  almacen: RefNombre
+  almacen: RefNombre & RefAbreviatura
   unidad: { id: number; nombre: string; sigla: string }
   solicitante: RefPersona & { usuario: string }
   entregadoPorId: number | null
@@ -408,7 +414,7 @@ export interface EgresoListItem {
   fechaEnvio: string | null
   fechaEntrega: string | null
   createdAt: string
-  almacen: RefNombre
+  almacen: RefNombre & RefAbreviatura
   unidad: { id: number; nombre: string; sigla: string }
   solicitante: RefPersona & { usuario: string }
   _count: { detalles: number }
@@ -501,7 +507,7 @@ export interface FilaReporteEgreso {
   fechaEntrega: string | null
   justificacion: string
   createdAt: string
-  almacen: RefNombre
+  almacen: RefNombre & RefAbreviatura
   unidad: { id: number; sigla: string }
   solicitante: RefNombre
   items: number

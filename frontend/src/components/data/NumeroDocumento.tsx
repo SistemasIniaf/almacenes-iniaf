@@ -1,4 +1,4 @@
-import { numeroDocumento } from "@/lib/formato"
+import { correlativoDocumento, numeroDocumento } from "@/lib/formato"
 import { cn } from "@/lib/utils"
 
 /**
@@ -26,10 +26,13 @@ import { cn } from "@/lib/utils"
 export function NumeroDocumento({
   numero,
   gestion,
+  abreviatura,
   className,
 }: {
   numero: number | null
   gestion: number | null
+  /** La del almacén del documento (2026-11-26). Sin ella, solo el número. */
+  abreviatura?: string | null
   className?: string
 }) {
   // Un borrador todavía no tiene número: se estampa al enviar.
@@ -37,7 +40,7 @@ export function NumeroDocumento({
     return <span className="text-muted-foreground">—</span>
   }
 
-  const correlativo = String(numero).padStart(3, "0")
+  const correlativo = correlativoDocumento(numero)
   // Dentro del render, como ya lo hace la pantalla de inicio: así una pestaña
   // abierta al cambiar de año no se queda mostrando la gestión vieja.
   const esGestionActual = gestion === new Date().getFullYear()
@@ -48,12 +51,16 @@ export function NumeroDocumento({
       // El número COMPLETO, con el mismo separador que los documentos: la
       // pantalla esconde la gestión en curso, pero al pasar el mouse aparece
       // exactamente lo que dice el papel.
-      title={numeroDocumento({ numero, gestion })}
+      title={numeroDocumento({ numero, gestion, abreviatura })}
     >
       {/* SIN tamaño propio: hereda el de la tabla. Lo que lo destaca es el peso,
           no el cuerpo — agrandarlo desalineaba la fila contra las columnas
           vecinas. */}
-      <span className="font-semibold tabular-nums">{correlativo}</span>
+      {/* La abreviatura va entera y con el mismo peso que el número: es lo
+          que distingue el 00001 de un almacén del 00001 de otro. */}
+      <span className="font-semibold tabular-nums">
+        {abreviatura ? `${abreviatura}-${correlativo}` : correlativo}
+      </span>
       {!esGestionActual && (
         <span className="ml-1 text-xs text-muted-foreground tabular-nums">
           {gestion}

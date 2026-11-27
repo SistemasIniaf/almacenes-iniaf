@@ -473,6 +473,7 @@ export function KardexPage() {
                           <NumeroDocumento
                             numero={m.documento?.numero ?? null}
                             gestion={m.documento?.gestion ?? null}
+                            abreviatura={m.documento?.abreviatura}
                           />
                         </TableCell>
                         <TableCell className="text-muted-foreground">

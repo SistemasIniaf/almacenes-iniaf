@@ -82,7 +82,7 @@ const egresoListSelect = {
   fechaEnvio: true,
   fechaEntrega: true,
   createdAt: true,
-  almacen: { select: { id: true, nombre: true } },
+  almacen: { select: { id: true, nombre: true, abreviatura: true } },
   unidad: { select: { id: true, nombre: true, sigla: true } },
   solicitante: {
     select: { id: true, nombre: true, cargo: true, usuario: true },
@@ -155,8 +155,16 @@ const loteSelect = {
       numero: true,
       gestion: true,
       fechaIngreso: true,
+      almacen: { select: { abreviatura: true } },
       fuenteFinanciamiento: { select: { id: true, nombre: true } },
-      traspaso: { select: { id: true, numero: true, gestion: true } },
+      traspaso: {
+        select: {
+          id: true,
+          numero: true,
+          gestion: true,
+          almacenOrigen: { select: { abreviatura: true } },
+        },
+      },
       saldoInicial: true,
     },
   },
@@ -372,7 +380,7 @@ export class EgresosService implements OnModuleInit {
         fechaEntrega: true,
         justificacion: true,
         createdAt: true,
-        almacen: { select: { id: true, nombre: true } },
+        almacen: { select: { id: true, nombre: true, abreviatura: true } },
         unidad: { select: { id: true, sigla: true } },
         solicitante: { select: { id: true, nombre: true } },
         detalles: {
@@ -1330,6 +1338,7 @@ export class EgresosService implements OnModuleInit {
         numero: true,
         gestion: true,
         reservaDesde: true,
+        almacen: { select: { abreviatura: true } },
       },
     });
     if (!egreso) {
@@ -1388,14 +1397,18 @@ export class EgresosService implements OnModuleInit {
    * 2027 sobre un pedido 2026, y el cierre de 2026 exige que no quede ninguno.
    */
   private exigirPedidoDeLaGestion(
-    egreso: { numero: number | null; gestion: number | null },
+    egreso: {
+      numero: number | null;
+      gestion: number | null;
+      almacen: { abreviatura: string | null };
+    },
     accion: string,
   ) {
     if (egreso.gestion == null || egreso.gestion >= gestionDe(new Date())) {
       return;
     }
     throw new BadRequestException(
-      `El pedido ${formatearNumero(egreso.numero, egreso.gestion)} es de la gestión ${egreso.gestion}, que ya terminó: ` +
+      `El pedido ${formatearNumero(egreso.numero, egreso.gestion, egreso.almacen.abreviatura)} es de la gestión ${egreso.gestion}, que ya terminó: ` +
         `no se puede ${accion}. Solo se puede devolver o desistir.`,
     );
   }

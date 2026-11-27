@@ -46,10 +46,18 @@ const loteSelect = {
       numero: true,
       gestion: true,
       fechaIngreso: true,
+      almacen: { select: { abreviatura: true } },
       fuenteFinanciamiento: { select: { id: true, nombre: true } },
       proveedor: { select: { id: true, nombre: true } },
       // Si el lote ya habia llegado por otro traspaso, su «documento» es ese.
-      traspaso: { select: { id: true, numero: true, gestion: true } },
+      traspaso: {
+        select: {
+          id: true,
+          numero: true,
+          gestion: true,
+          almacenOrigen: { select: { abreviatura: true } },
+        },
+      },
     },
   },
 } as const;
@@ -60,8 +68,8 @@ const listSelect = {
   gestion: true,
   fecha: true,
   observacion: true,
-  almacenOrigen: { select: { id: true, nombre: true } },
-  almacenDestino: { select: { id: true, nombre: true } },
+  almacenOrigen: { select: { id: true, nombre: true, abreviatura: true } },
+  almacenDestino: { select: { id: true, nombre: true, abreviatura: true } },
   registradoPor: { select: { id: true, nombre: true } },
   detalles: {
     select: {
@@ -159,8 +167,12 @@ export class TraspasosService {
         fecha: true,
         observacion: true,
         createdAt: true,
-        almacenOrigen: { select: { id: true, nombre: true } },
-        almacenDestino: { select: { id: true, nombre: true } },
+        almacenOrigen: {
+          select: { id: true, nombre: true, abreviatura: true },
+        },
+        almacenDestino: {
+          select: { id: true, nombre: true, abreviatura: true },
+        },
         registradoPor: { select: { id: true, nombre: true, cargo: true } },
         detalles: {
           select: {

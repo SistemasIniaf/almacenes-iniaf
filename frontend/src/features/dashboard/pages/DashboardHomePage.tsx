@@ -345,6 +345,7 @@ export function DashboardHomePage() {
                       <NumeroDocumento
                         numero={pedido.numero}
                         gestion={pedido.gestion}
+                        abreviatura={pedido.almacen.abreviatura}
                       />
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">

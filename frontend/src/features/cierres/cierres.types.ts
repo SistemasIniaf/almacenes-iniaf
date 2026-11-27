@@ -1,3 +1,4 @@
+import type { RefAbreviatura } from "@/lib/formato"
 import type { EstadoEgreso } from "@/features/egresos/egresos.types"
 import type { PaginationQuery } from "@/lib/types"
 
@@ -24,6 +25,7 @@ export interface PedidoAbierto {
   gestion: number | null
   estado: EstadoEgreso
   solicitante: { nombre: string }
+  almacen: RefAbreviatura
 }
 
 export interface CierreListItem {

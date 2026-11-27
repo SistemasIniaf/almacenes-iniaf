@@ -25,7 +25,11 @@ export interface MovimientoKardex {
    * string`), porque en el papel el número va entero — ver `formatearNumero` en
    * `backend/src/common/formato/numero-documento.ts`.
    */
-  documento: { numero: number; gestion: number } | null
+  documento: {
+    numero: number
+    gestion: number
+    abreviatura: string | null
+  } | null
   ingresoId: number | null
   fuente: RefNombre | null
   precioUnitario: string

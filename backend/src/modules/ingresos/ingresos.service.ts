@@ -133,7 +133,7 @@ const ingresoListSelect = {
   observacion: true,
   createdAt: true,
   updatedAt: true,
-  almacen: { select: { id: true, nombre: true } },
+  almacen: { select: { id: true, nombre: true, abreviatura: true } },
   proveedor: { select: { id: true, nombre: true } },
   fuenteFinanciamiento: { select: { id: true, nombre: true } },
   _count: { select: { detalles: true } },
@@ -167,7 +167,7 @@ const ingresoFullSelect = {
   motivoAnulacion: true,
   createdAt: true,
   updatedAt: true,
-  almacen: { select: { id: true, nombre: true } },
+  almacen: { select: { id: true, nombre: true, abreviatura: true } },
   // El `nit` del proveedor y el `cargo` de las personas los pide la nota de
   // ingreso impresa (encabezado y pies de firma); no los usa el formulario.
   proveedor: { select: { id: true, nombre: true, nit: true } },
@@ -299,7 +299,7 @@ export class IngresosService {
         gestion: true,
         fechaIngreso: true,
         observacion: true,
-        almacen: { select: { id: true, nombre: true } },
+        almacen: { select: { id: true, nombre: true, abreviatura: true } },
         detalles: { select: { cantidad: true, precioUnitario: true } },
       },
       orderBy: [{ fechaIngreso: 'asc' }, { id: 'asc' }],
@@ -698,7 +698,13 @@ export class IngresosService {
         ...egresoReservaWhere(),
         detalles: { some: { ingresoDetalleId: { in: loteIds } } },
       },
-      select: { estado: true, numero: true, gestion: true, reservaDesde: true },
+      select: {
+        estado: true,
+        numero: true,
+        gestion: true,
+        reservaDesde: true,
+        almacen: { select: { abreviatura: true } },
+      },
       orderBy: [{ gestion: 'asc' }, { numero: 'asc' }],
     });
     if (egresos.length === 0) return;
@@ -713,11 +719,11 @@ export class IngresosService {
       ESTADOS_CON_RELOJ.includes(e.estado);
     const enCurso = egresos
       .filter((e) => !enManos(e))
-      .map((e) => formatearNumero(e.numero, e.gestion));
+      .map((e) => formatearNumero(e.numero, e.gestion, e.almacen.abreviatura));
     const borradores = egresos.filter(enManos);
     const borradoresConNumero = borradores
       .filter((e) => e.estado === EstadoEgreso.DEVUELTO)
-      .map((e) => formatearNumero(e.numero, e.gestion))
+      .map((e) => formatearNumero(e.numero, e.gestion, e.almacen.abreviatura))
       .filter((n): n is string => n !== null);
     const uno = borradores.length === 1;
 

@@ -172,7 +172,11 @@ export function TraspasosPage() {
                   onClick={() => navigate(`/traspasos/${t.id}`)}
                 >
                   <TableCell className="whitespace-nowrap">
-                    <NumeroDocumento numero={t.numero} gestion={t.gestion} />
+                    <NumeroDocumento
+                      numero={t.numero}
+                      gestion={t.gestion}
+                      abreviatura={t.almacenOrigen.abreviatura}
+                    />
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {fecha(t.fecha)}
