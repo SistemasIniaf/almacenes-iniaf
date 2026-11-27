@@ -37,6 +37,7 @@ export type AlmacenSumAggregateOutputType = {
 export type AlmacenMinAggregateOutputType = {
   id: number | null
   nombre: string | null
+  abreviatura: string | null
   activo: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -45,6 +46,7 @@ export type AlmacenMinAggregateOutputType = {
 export type AlmacenMaxAggregateOutputType = {
   id: number | null
   nombre: string | null
+  abreviatura: string | null
   activo: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -53,6 +55,7 @@ export type AlmacenMaxAggregateOutputType = {
 export type AlmacenCountAggregateOutputType = {
   id: number
   nombre: number
+  abreviatura: number
   activo: number
   createdAt: number
   updatedAt: number
@@ -71,6 +74,7 @@ export type AlmacenSumAggregateInputType = {
 export type AlmacenMinAggregateInputType = {
   id?: true
   nombre?: true
+  abreviatura?: true
   activo?: true
   createdAt?: true
   updatedAt?: true
@@ -79,6 +83,7 @@ export type AlmacenMinAggregateInputType = {
 export type AlmacenMaxAggregateInputType = {
   id?: true
   nombre?: true
+  abreviatura?: true
   activo?: true
   createdAt?: true
   updatedAt?: true
@@ -87,6 +92,7 @@ export type AlmacenMaxAggregateInputType = {
 export type AlmacenCountAggregateInputType = {
   id?: true
   nombre?: true
+  abreviatura?: true
   activo?: true
   createdAt?: true
   updatedAt?: true
@@ -182,6 +188,7 @@ export type AlmacenGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 export type AlmacenGroupByOutputType = {
   id: number
   nombre: string
+  abreviatura: string | null
   activo: boolean
   createdAt: Date
   updatedAt: Date
@@ -213,6 +220,7 @@ export type AlmacenWhereInput = {
   NOT?: Prisma.AlmacenWhereInput | Prisma.AlmacenWhereInput[]
   id?: Prisma.IntFilter<"Almacen"> | number
   nombre?: Prisma.StringFilter<"Almacen"> | string
+  abreviatura?: Prisma.StringNullableFilter<"Almacen"> | string | null
   activo?: Prisma.BoolFilter<"Almacen"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Almacen"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Almacen"> | Date | string
@@ -230,6 +238,7 @@ export type AlmacenWhereInput = {
 export type AlmacenOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   nombre?: Prisma.SortOrder
+  abreviatura?: Prisma.SortOrderInput | Prisma.SortOrder
   activo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -247,6 +256,7 @@ export type AlmacenOrderByWithRelationInput = {
 export type AlmacenWhereUniqueInput = Prisma.AtLeast<{
   id?: number
   nombre?: string
+  abreviatura?: string
   AND?: Prisma.AlmacenWhereInput | Prisma.AlmacenWhereInput[]
   OR?: Prisma.AlmacenWhereInput[]
   NOT?: Prisma.AlmacenWhereInput | Prisma.AlmacenWhereInput[]
@@ -262,11 +272,12 @@ export type AlmacenWhereUniqueInput = Prisma.AtLeast<{
   traspasosSalientes?: Prisma.TraspasoListRelationFilter
   traspasosEntrantes?: Prisma.TraspasoListRelationFilter
   cierres?: Prisma.CierreGestionListRelationFilter
-}, "id" | "nombre">
+}, "id" | "nombre" | "abreviatura">
 
 export type AlmacenOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   nombre?: Prisma.SortOrder
+  abreviatura?: Prisma.SortOrderInput | Prisma.SortOrder
   activo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -283,6 +294,7 @@ export type AlmacenScalarWhereWithAggregatesInput = {
   NOT?: Prisma.AlmacenScalarWhereWithAggregatesInput | Prisma.AlmacenScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Almacen"> | number
   nombre?: Prisma.StringWithAggregatesFilter<"Almacen"> | string
+  abreviatura?: Prisma.StringNullableWithAggregatesFilter<"Almacen"> | string | null
   activo?: Prisma.BoolWithAggregatesFilter<"Almacen"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Almacen"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Almacen"> | Date | string
@@ -290,6 +302,7 @@ export type AlmacenScalarWhereWithAggregatesInput = {
 
 export type AlmacenCreateInput = {
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -307,6 +320,7 @@ export type AlmacenCreateInput = {
 export type AlmacenUncheckedCreateInput = {
   id?: number
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -323,6 +337,7 @@ export type AlmacenUncheckedCreateInput = {
 
 export type AlmacenUpdateInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -340,6 +355,7 @@ export type AlmacenUpdateInput = {
 export type AlmacenUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -357,6 +373,7 @@ export type AlmacenUncheckedUpdateInput = {
 export type AlmacenCreateManyInput = {
   id?: number
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -364,6 +381,7 @@ export type AlmacenCreateManyInput = {
 
 export type AlmacenUpdateManyMutationInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -372,6 +390,7 @@ export type AlmacenUpdateManyMutationInput = {
 export type AlmacenUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -380,6 +399,7 @@ export type AlmacenUncheckedUpdateManyInput = {
 export type AlmacenCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   nombre?: Prisma.SortOrder
+  abreviatura?: Prisma.SortOrder
   activo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -392,6 +412,7 @@ export type AlmacenAvgOrderByAggregateInput = {
 export type AlmacenMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   nombre?: Prisma.SortOrder
+  abreviatura?: Prisma.SortOrder
   activo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -400,6 +421,7 @@ export type AlmacenMaxOrderByAggregateInput = {
 export type AlmacenMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   nombre?: Prisma.SortOrder
+  abreviatura?: Prisma.SortOrder
   activo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -549,6 +571,7 @@ export type AlmacenUpdateOneRequiredWithoutCierresNestedInput = {
 
 export type AlmacenCreateWithoutUnidadesInput = {
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -565,6 +588,7 @@ export type AlmacenCreateWithoutUnidadesInput = {
 export type AlmacenUncheckedCreateWithoutUnidadesInput = {
   id?: number
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -596,6 +620,7 @@ export type AlmacenUpdateToOneWithWhereWithoutUnidadesInput = {
 
 export type AlmacenUpdateWithoutUnidadesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -612,6 +637,7 @@ export type AlmacenUpdateWithoutUnidadesInput = {
 export type AlmacenUncheckedUpdateWithoutUnidadesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -627,6 +653,7 @@ export type AlmacenUncheckedUpdateWithoutUnidadesInput = {
 
 export type AlmacenCreateWithoutUsuariosInput = {
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -643,6 +670,7 @@ export type AlmacenCreateWithoutUsuariosInput = {
 export type AlmacenUncheckedCreateWithoutUsuariosInput = {
   id?: number
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -674,6 +702,7 @@ export type AlmacenUpdateToOneWithWhereWithoutUsuariosInput = {
 
 export type AlmacenUpdateWithoutUsuariosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -690,6 +719,7 @@ export type AlmacenUpdateWithoutUsuariosInput = {
 export type AlmacenUncheckedUpdateWithoutUsuariosInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -705,6 +735,7 @@ export type AlmacenUncheckedUpdateWithoutUsuariosInput = {
 
 export type AlmacenCreateWithoutObservadoresInput = {
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -721,6 +752,7 @@ export type AlmacenCreateWithoutObservadoresInput = {
 export type AlmacenUncheckedCreateWithoutObservadoresInput = {
   id?: number
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -752,6 +784,7 @@ export type AlmacenUpdateToOneWithWhereWithoutObservadoresInput = {
 
 export type AlmacenUpdateWithoutObservadoresInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -768,6 +801,7 @@ export type AlmacenUpdateWithoutObservadoresInput = {
 export type AlmacenUncheckedUpdateWithoutObservadoresInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -783,6 +817,7 @@ export type AlmacenUncheckedUpdateWithoutObservadoresInput = {
 
 export type AlmacenCreateWithoutIngresosInput = {
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -799,6 +834,7 @@ export type AlmacenCreateWithoutIngresosInput = {
 export type AlmacenUncheckedCreateWithoutIngresosInput = {
   id?: number
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -830,6 +866,7 @@ export type AlmacenUpdateToOneWithWhereWithoutIngresosInput = {
 
 export type AlmacenUpdateWithoutIngresosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -846,6 +883,7 @@ export type AlmacenUpdateWithoutIngresosInput = {
 export type AlmacenUncheckedUpdateWithoutIngresosInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -861,6 +899,7 @@ export type AlmacenUncheckedUpdateWithoutIngresosInput = {
 
 export type AlmacenCreateWithoutMovimientosInput = {
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -877,6 +916,7 @@ export type AlmacenCreateWithoutMovimientosInput = {
 export type AlmacenUncheckedCreateWithoutMovimientosInput = {
   id?: number
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -908,6 +948,7 @@ export type AlmacenUpdateToOneWithWhereWithoutMovimientosInput = {
 
 export type AlmacenUpdateWithoutMovimientosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -924,6 +965,7 @@ export type AlmacenUpdateWithoutMovimientosInput = {
 export type AlmacenUncheckedUpdateWithoutMovimientosInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -939,6 +981,7 @@ export type AlmacenUncheckedUpdateWithoutMovimientosInput = {
 
 export type AlmacenCreateWithoutEgresosInput = {
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -955,6 +998,7 @@ export type AlmacenCreateWithoutEgresosInput = {
 export type AlmacenUncheckedCreateWithoutEgresosInput = {
   id?: number
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -986,6 +1030,7 @@ export type AlmacenUpdateToOneWithWhereWithoutEgresosInput = {
 
 export type AlmacenUpdateWithoutEgresosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1002,6 +1047,7 @@ export type AlmacenUpdateWithoutEgresosInput = {
 export type AlmacenUncheckedUpdateWithoutEgresosInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1017,6 +1063,7 @@ export type AlmacenUncheckedUpdateWithoutEgresosInput = {
 
 export type AlmacenCreateWithoutTraspasosSalientesInput = {
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1033,6 +1080,7 @@ export type AlmacenCreateWithoutTraspasosSalientesInput = {
 export type AlmacenUncheckedCreateWithoutTraspasosSalientesInput = {
   id?: number
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1053,6 +1101,7 @@ export type AlmacenCreateOrConnectWithoutTraspasosSalientesInput = {
 
 export type AlmacenCreateWithoutTraspasosEntrantesInput = {
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1069,6 +1118,7 @@ export type AlmacenCreateWithoutTraspasosEntrantesInput = {
 export type AlmacenUncheckedCreateWithoutTraspasosEntrantesInput = {
   id?: number
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1100,6 +1150,7 @@ export type AlmacenUpdateToOneWithWhereWithoutTraspasosSalientesInput = {
 
 export type AlmacenUpdateWithoutTraspasosSalientesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1116,6 +1167,7 @@ export type AlmacenUpdateWithoutTraspasosSalientesInput = {
 export type AlmacenUncheckedUpdateWithoutTraspasosSalientesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1142,6 +1194,7 @@ export type AlmacenUpdateToOneWithWhereWithoutTraspasosEntrantesInput = {
 
 export type AlmacenUpdateWithoutTraspasosEntrantesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1158,6 +1211,7 @@ export type AlmacenUpdateWithoutTraspasosEntrantesInput = {
 export type AlmacenUncheckedUpdateWithoutTraspasosEntrantesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1173,6 +1227,7 @@ export type AlmacenUncheckedUpdateWithoutTraspasosEntrantesInput = {
 
 export type AlmacenCreateWithoutCierresInput = {
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1189,6 +1244,7 @@ export type AlmacenCreateWithoutCierresInput = {
 export type AlmacenUncheckedCreateWithoutCierresInput = {
   id?: number
   nombre: string
+  abreviatura?: string | null
   activo?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1220,6 +1276,7 @@ export type AlmacenUpdateToOneWithWhereWithoutCierresInput = {
 
 export type AlmacenUpdateWithoutCierresInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1236,6 +1293,7 @@ export type AlmacenUpdateWithoutCierresInput = {
 export type AlmacenUncheckedUpdateWithoutCierresInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1355,6 +1413,7 @@ export type AlmacenCountOutputTypeCountCierresArgs<ExtArgs extends runtime.Types
 export type AlmacenSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   nombre?: boolean
+  abreviatura?: boolean
   activo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1373,6 +1432,7 @@ export type AlmacenSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type AlmacenSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   nombre?: boolean
+  abreviatura?: boolean
   activo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1381,6 +1441,7 @@ export type AlmacenSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type AlmacenSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   nombre?: boolean
+  abreviatura?: boolean
   activo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1389,12 +1450,13 @@ export type AlmacenSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type AlmacenSelectScalar = {
   id?: boolean
   nombre?: boolean
+  abreviatura?: boolean
   activo?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AlmacenOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "activo" | "createdAt" | "updatedAt", ExtArgs["result"]["almacen"]>
+export type AlmacenOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "abreviatura" | "activo" | "createdAt" | "updatedAt", ExtArgs["result"]["almacen"]>
 export type AlmacenInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   usuarios?: boolean | Prisma.Almacen$usuariosArgs<ExtArgs>
   observadores?: boolean | Prisma.Almacen$observadoresArgs<ExtArgs>
@@ -1426,6 +1488,12 @@ export type $AlmacenPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     nombre: string
+    /**
+     * Abreviatura (2026-11-24, pedido de la institución): obligatoria y única,
+     * en MAYÚSCULAS. Nullable en la BD solo por los almacenes que ya existían:
+     * la exige el service al crear y el formulario al editar.
+     */
+    abreviatura: string | null
     activo: boolean
     createdAt: Date
     updatedAt: Date
@@ -1863,6 +1931,7 @@ export interface Prisma__AlmacenClient<T, Null = never, ExtArgs extends runtime.
 export interface AlmacenFieldRefs {
   readonly id: Prisma.FieldRef<"Almacen", 'Int'>
   readonly nombre: Prisma.FieldRef<"Almacen", 'String'>
+  readonly abreviatura: Prisma.FieldRef<"Almacen", 'String'>
   readonly activo: Prisma.FieldRef<"Almacen", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Almacen", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Almacen", 'DateTime'>

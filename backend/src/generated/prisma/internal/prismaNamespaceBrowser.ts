@@ -108,6 +108,7 @@ export type UnidadScalarFieldEnum = (typeof UnidadScalarFieldEnum)[keyof typeof 
 export const AlmacenScalarFieldEnum = {
   id: 'id',
   nombre: 'nombre',
+  abreviatura: 'abreviatura',
   activo: 'activo',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

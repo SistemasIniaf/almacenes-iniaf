@@ -100,7 +100,7 @@ export function AlmacenesPage() {
   }
 
   const almacenes = data?.data ?? []
-  const columnas = puedeEscribir ? 4 : 3
+  const columnas = puedeEscribir ? 5 : 4
 
   return (
     <div className="flex flex-col gap-4">
@@ -128,7 +128,7 @@ export function AlmacenesPage() {
             onChange={(event) =>
               cambiarFiltro(() => setBusqueda(event.target.value))
             }
-            placeholder="Buscar por nombre..."
+            placeholder="Buscar por nombre o abreviatura..."
             className="pl-9"
             aria-label="Buscar almacenes"
           />
@@ -156,6 +156,7 @@ export function AlmacenesPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Nombre</TableHead>
+              <TableHead>Abreviatura</TableHead>
               <TableHead>Unidades</TableHead>
               <TableHead>Estado</TableHead>
               {puedeEscribir && (
@@ -207,6 +208,11 @@ export function AlmacenesPage() {
                 <TableRow key={almacen.id}>
                   <TableCell className="font-medium">
                     {almacen.nombre}
+                  </TableCell>
+                  <TableCell>
+                    {almacen.abreviatura ?? (
+                      <span className="text-muted-foreground">Sin definir</span>
+                    )}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {almacen.unidades.length}

@@ -13,6 +13,8 @@ export interface UnidadDeAlmacen {
 export interface Almacen {
   id: number
   nombre: string
+  /** null solo en almacenes creados antes de que fuera obligatoria (2026-11-24). */
+  abreviatura: string | null
   activo: boolean
   /** Unidades que este almacén muestra en el selector de "unidad solicitante". */
   unidades: UnidadDeAlmacen[]
@@ -20,7 +22,7 @@ export interface Almacen {
   updatedAt: string
 }
 
-/** Espejo de `QueryAlmacenesDto`: `q` busca solo en nombre. */
+/** Espejo de `QueryAlmacenesDto`: `q` busca en nombre y abreviatura. */
 export interface QueryAlmacenes extends PaginationQuery {
   activo?: boolean
   /** `nombre` = alfabético (selectores); sin él, por fecha (listados). */
@@ -29,6 +31,7 @@ export interface QueryAlmacenes extends PaginationQuery {
 
 export interface CreateAlmacenPayload {
   nombre: string
+  abreviatura: string
   activo?: boolean
   /** Ids de las unidades (catálogo compartido) que muestra el almacén. */
   unidadIds?: number[]

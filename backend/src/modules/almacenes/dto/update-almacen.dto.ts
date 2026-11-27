@@ -19,6 +19,15 @@ export class UpdateAlmacenDto {
   nombre?: string;
 
   @OpcionalNoNulo()
+  @IsString()
+  @Recortar()
+  @IsNotEmpty({ message: 'La abreviatura no puede estar vacia' })
+  @MaxLength(20, {
+    message: 'La abreviatura no puede superar los 20 caracteres',
+  })
+  abreviatura?: string;
+
+  @OpcionalNoNulo()
   @IsBoolean()
   activo?: boolean;
 

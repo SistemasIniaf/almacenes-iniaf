@@ -48,6 +48,7 @@ interface FilaUnidad {
 
 const VALORES_INICIALES: AlmacenFormValues = {
   nombre: "",
+  abreviatura: "",
   activo: true,
   unidadIds: [],
 }
@@ -95,6 +96,7 @@ export function AlmacenFormDialog({
       almacen
         ? {
             nombre: almacen.nombre,
+            abreviatura: almacen.abreviatura ?? "",
             activo: almacen.activo,
             unidadIds: almacen.unidades.map((u) => u.id),
           }
@@ -157,14 +159,24 @@ export function AlmacenFormDialog({
           onSubmit={handleSubmit(onSubmit)}
           className="flex min-h-0 flex-1 flex-col gap-4"
         >
-          <InputField
-            name="nombre"
-            label="Nombre"
-            control={control}
-            placeholder="Oficina Departamental La Paz"
-            description="No puede repetirse: el nombre es único en el sistema."
-            disabled={guardando}
-          />
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
+            <InputField
+              name="nombre"
+              label="Nombre"
+              control={control}
+              placeholder="Oficina Departamental La Paz"
+              description="No puede repetirse: el nombre es único en el sistema."
+              disabled={guardando}
+            />
+            <InputField
+              name="abreviatura"
+              label="Abreviatura"
+              control={control}
+              placeholder="LPZ"
+              description="Única, hasta 20 caracteres."
+              disabled={guardando}
+            />
+          </div>
 
           <Controller
             name="unidadIds"

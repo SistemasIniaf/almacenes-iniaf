@@ -6,7 +6,7 @@ import { toBoolean } from '../../../common/dto/transforms';
 
 /** Filtros y buscador del listado de almacenes (extiende la paginacion base). */
 export class QueryAlmacenesDto extends PaginationQueryDto {
-  /** Busca en nombre. */
+  /** Busca en nombre y abreviatura. */
   @IsOptional()
   @IsString()
   q?: string;

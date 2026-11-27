@@ -120,6 +120,10 @@ model Unidad {
 model Almacen {
   id     Int     @id @default(autoincrement())
   nombre String  @unique
+  /// Abreviatura (2026-11-24, pedido de la institución): obligatoria y única,
+  /// en MAYÚSCULAS. Nullable en la BD solo por los almacenes que ya existían:
+  /// la exige el service al crear y el formulario al editar.
+  abreviatura String? @unique
   activo Boolean @default(true)
 
   usuarios     Usuario[]

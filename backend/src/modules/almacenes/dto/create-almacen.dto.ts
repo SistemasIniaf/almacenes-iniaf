@@ -17,6 +17,15 @@ export class CreateAlmacenDto {
   @MaxLength(150)
   nombre!: string;
 
+  /** Abreviatura (ej. «LPZ»): obligatoria, única y en MAYÚSCULAS (la normaliza el service). */
+  @IsString()
+  @Recortar()
+  @IsNotEmpty({ message: 'La abreviatura es requerida' })
+  @MaxLength(20, {
+    message: 'La abreviatura no puede superar los 20 caracteres',
+  })
+  abreviatura!: string;
+
   @IsOptional()
   @IsBoolean()
   activo?: boolean;

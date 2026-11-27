@@ -58,13 +58,16 @@ export class AlmacenesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateAlmacenDto) {
+    const abreviatura = dto.abreviatura.toUpperCase();
     await this.validarUnicidad(dto.nombre);
+    await this.validarAbreviaturaUnica(abreviatura);
     const unidadIds = dto.unidadIds ?? [];
     await this.validarUnidades(unidadIds);
 
     const almacen = await this.prisma.almacen.create({
       data: {
         nombre: dto.nombre,
+        abreviatura,
         activo: dto.activo ?? true,
         unidades: { create: unidadIds.map((unidadId) => ({ unidadId })) },
       },
@@ -79,7 +82,12 @@ export class AlmacenesService {
 
     // Busqueda sin acentos: se resuelve en SQL crudo y vuelve como lista de ids.
     const idsBusqueda = query.q
-      ? await buscarIdsPorTexto(this.prisma, 'almacenes', ['nombre'], query.q)
+      ? await buscarIdsPorTexto(
+          this.prisma,
+          'almacenes',
+          ['nombre', 'abreviatura'],
+          query.q,
+        )
       : null;
 
     const where = {
@@ -128,6 +136,10 @@ export class AlmacenesService {
         ? dto.nombre
         : undefined;
     await this.validarUnicidad(nombre, id);
+    const abreviatura = dto.abreviatura?.toUpperCase();
+    if (abreviatura !== undefined && abreviatura !== existente.abreviatura) {
+      await this.validarAbreviaturaUnica(abreviatura, id);
+    }
     // El checkbox «Activo» del formulario es la otra vía para dar de baja.
     if (dto.activo === false && existente.activo) {
       await this.validarCierre(id, existente.nombre);
@@ -141,6 +153,7 @@ export class AlmacenesService {
         where: { id },
         data: {
           ...(dto.nombre !== undefined ? { nombre: dto.nombre } : {}),
+          ...(abreviatura !== undefined ? { abreviatura } : {}),
           ...(dto.activo !== undefined ? { activo: dto.activo } : {}),
         },
       });
@@ -247,6 +260,22 @@ export class AlmacenesService {
   }
 
   /** Valida unicidad de nombre (excluyendo el propio id en updates). */
+  /** La abreviatura llega ya en MAYÚSCULAS: así «lpz» choca con «LPZ». */
+  private async validarAbreviaturaUnica(
+    abreviatura: string,
+    excluirId?: number,
+  ) {
+    const existe = await this.prisma.almacen.findFirst({
+      where: { abreviatura, ...(excluirId ? { id: { not: excluirId } } : {}) },
+      select: { nombre: true },
+    });
+    if (existe) {
+      throw new ConflictException(
+        `La abreviatura "${abreviatura}" ya la usa el almacen "${existe.nombre}"`,
+      );
+    }
+  }
+
   private async validarUnicidad(nombre?: string, excluirId?: number) {
     if (nombre === undefined) {
       return;

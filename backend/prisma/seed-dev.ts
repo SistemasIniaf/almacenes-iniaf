@@ -33,10 +33,10 @@ const unidades = [
 ];
 
 const almacenes = [
-  { nombre: 'Almacén Central' },
-  { nombre: 'Almacén de Suministros' },
-  { nombre: 'Almacén de Materiales' },
-  { nombre: 'Almacén Regional' },
+  { nombre: 'Almacén Central', abreviatura: 'CEN' },
+  { nombre: 'Almacén de Suministros', abreviatura: 'SUM' },
+  { nombre: 'Almacén de Materiales', abreviatura: 'MAT' },
+  { nombre: 'Almacén Regional', abreviatura: 'REG' },
 ];
 
 // Qué unidades muestra cada almacen (M2M). El mismo rubro puede repetirse entre
@@ -215,7 +215,7 @@ async function main() {
   for (const a of almacenes) {
     const row = await prisma.almacen.upsert({
       where: { nombre: a.nombre },
-      create: { nombre: a.nombre },
+      create: { nombre: a.nombre, abreviatura: a.abreviatura },
       update: { activo: true },
       select: { id: true },
     });
