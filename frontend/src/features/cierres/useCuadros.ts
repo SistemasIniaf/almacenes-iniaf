@@ -4,7 +4,7 @@ import { toast } from "sonner"
 
 import {
   obtenerCuadros,
-  obtenerGestionesCerradas,
+  obtenerGestionesCuadros,
 } from "@/features/cierres/cierres.api"
 import { getApiErrorMessage } from "@/lib/api"
 import { abrirPestanaPdf, mostrarPdf } from "@/lib/pdf"
@@ -14,10 +14,10 @@ import type { NumeroCuadro } from "@/features/cierres/lib/cuadros"
 
 export type FormatoCuadro = "pdf" | "excel"
 
-export function useGestionesCerradas() {
+export function useGestionesCuadros() {
   return useQuery({
     queryKey: ["cierres", "gestiones"],
-    queryFn: obtenerGestionesCerradas,
+    queryFn: obtenerGestionesCuadros,
   })
 }
 

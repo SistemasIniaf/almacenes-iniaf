@@ -45,6 +45,59 @@ const SIGNO = Prisma.sql`(CASE WHEN m.tipo = 'ENTRADA' THEN 1 WHEN m.tipo = 'SAL
 
 type Db = Prisma.TransactionClient | PrismaService;
 
+/** `IN (...)` que no revienta con la lista vacia (ningun id es -1). */
+function enLista(ids: number[]): Prisma.Sql {
+  return Prisma.join(ids.length > 0 ? ids : [-1]);
+}
+
+/**
+ * El corazon de la FOTO como fragmento SQL: una fila por lote de esos almacenes
+ * con `lote, inicial, entradas, entradas_traspaso, salidas, salidas_traspaso,
+ * final`. Lo usan el cierre (que la GUARDA) y la VISTA PREVIA de los Cuadros 5
+ * y 6 (que la calcula en el momento para lo que todavia no se cerro): asi la
+ * vista previa da exactamente lo que daria cerrar hoy. Las reglas de cada
+ * columna estan en `calcularFoto`.
+ */
+function lotesDeLaFoto(almacenIds: number[], gestion: number): Prisma.Sql {
+  const desde = inicioDeGestion(gestion);
+  const hasta = inicioDeGestion(gestion + 1);
+
+  // `en_gestion` y `es_inicial` se calculan una vez por movimiento y se usan
+  // en cada columna.
+  return Prisma.sql`
+    WITH mov AS (
+      SELECT
+        m.ingreso_detalle_id AS lote,
+        m.tipo::text AS tipo,
+        m.traspaso_id IS NOT NULL AS es_traspaso,
+        m.ingreso_id IS NOT NULL AS de_ingreso,
+        ${SIGNO} * m.cantidad AS cant,
+        m.fecha >= ${desde} AS en_gestion,
+        COALESCE(im.saldo_inicial, false) AS es_inicial
+      FROM movimientos_kardex m
+      LEFT JOIN ingresos im ON im.id = m.ingreso_id
+      WHERE m.almacen_id IN (${enLista(almacenIds)})
+        AND m.fecha < ${hasta}
+        AND m.ingreso_detalle_id IS NOT NULL
+    )
+    SELECT
+      lote,
+      SUM(CASE WHEN NOT en_gestion OR es_inicial THEN cant ELSE 0 END) AS inicial,
+      SUM(CASE WHEN en_gestion AND NOT es_inicial
+                AND (tipo = 'ENTRADA' OR (tipo = 'REVERSION' AND de_ingreso))
+               THEN cant ELSE 0 END) AS entradas,
+      SUM(CASE WHEN en_gestion AND tipo = 'ENTRADA' AND es_traspaso
+               THEN cant ELSE 0 END) AS entradas_traspaso,
+      SUM(CASE WHEN en_gestion AND NOT es_inicial
+                AND (tipo = 'SALIDA' OR (tipo = 'REVERSION' AND NOT de_ingreso))
+               THEN -cant ELSE 0 END) AS salidas,
+      SUM(CASE WHEN en_gestion AND tipo = 'SALIDA' AND es_traspaso
+               THEN -cant ELSE 0 END) AS salidas_traspaso,
+      SUM(cant) AS final
+    FROM mov
+    GROUP BY lote`;
+}
+
 /** Una fila del Cuadro 6: un ITEM a un PRECIO (se suman sus lotes y fuentes). */
 export interface FilaCuadro {
   itemId: number;
@@ -323,45 +376,8 @@ export class CierresService {
     almacenId: number,
     gestion: number,
   ): Promise<FilaFoto[]> {
-    const desde = inicioDeGestion(gestion);
-    const hasta = inicioDeGestion(gestion + 1);
-
-    // `en_gestion` y `es_inicial` se calculan una vez por movimiento y se usan
-    // en cada columna.
     return tx.$queryRaw<FilaFoto[]>`
-      WITH mov AS (
-        SELECT
-          m.ingreso_detalle_id AS lote,
-          m.tipo::text AS tipo,
-          m.traspaso_id IS NOT NULL AS es_traspaso,
-          m.ingreso_id IS NOT NULL AS de_ingreso,
-          ${SIGNO} * m.cantidad AS cant,
-          m.fecha >= ${desde} AS en_gestion,
-          COALESCE(im.saldo_inicial, false) AS es_inicial
-        FROM movimientos_kardex m
-        LEFT JOIN ingresos im ON im.id = m.ingreso_id
-        WHERE m.almacen_id = ${almacenId}
-          AND m.fecha < ${hasta}
-          AND m.ingreso_detalle_id IS NOT NULL
-      ),
-      lotes AS (
-        SELECT
-          lote,
-          SUM(CASE WHEN NOT en_gestion OR es_inicial THEN cant ELSE 0 END) AS inicial,
-          SUM(CASE WHEN en_gestion AND NOT es_inicial
-                    AND (tipo = 'ENTRADA' OR (tipo = 'REVERSION' AND de_ingreso))
-                   THEN cant ELSE 0 END) AS entradas,
-          SUM(CASE WHEN en_gestion AND tipo = 'ENTRADA' AND es_traspaso
-                   THEN cant ELSE 0 END) AS entradas_traspaso,
-          SUM(CASE WHEN en_gestion AND NOT es_inicial
-                    AND (tipo = 'SALIDA' OR (tipo = 'REVERSION' AND NOT de_ingreso))
-                   THEN -cant ELSE 0 END) AS salidas,
-          SUM(CASE WHEN en_gestion AND tipo = 'SALIDA' AND es_traspaso
-                   THEN -cant ELSE 0 END) AS salidas_traspaso,
-          SUM(cant) AS final
-        FROM mov
-        GROUP BY lote
-      )
+      WITH lotes AS (${lotesDeLaFoto([almacenId], gestion)})
       SELECT
         l.lote,
         d.item_id AS "itemId",
@@ -386,31 +402,46 @@ export class CierresService {
   // Cuadros 5 y 6 (DGCF R1.05 / R1.06)
   // ---------------------------------------------------------------------------
 
-  /** Gestiones con algun cierre, de la mas reciente a la mas vieja. */
+  /**
+   * Gestiones de las que se pueden sacar los cuadros, de la mas reciente a la
+   * mas vieja: desde la del primer movimiento hasta la EN CURSO, esten
+   * cerradas o no (2026-11-30: las que no, salen en vista previa). Con cuantos
+   * almacenes la cerraron.
+   */
   async gestiones() {
-    const filas = await this.prisma.cierreGestion.groupBy({
-      by: ['gestion'],
-      _count: { _all: true },
-      orderBy: { gestion: 'desc' },
-    });
-    return filas.map((f) => ({
-      gestion: f.gestion,
-      almacenesCerrados: f._count._all,
-    }));
+    const [filas, primero] = await Promise.all([
+      this.prisma.cierreGestion.groupBy({
+        by: ['gestion'],
+        _count: { _all: true },
+      }),
+      this.prisma.movimientoKardex.findFirst({
+        orderBy: { fecha: 'asc' },
+        select: { fecha: true },
+      }),
+    ]);
+    if (!primero) return [];
+    const cerrados = new Map(filas.map((f) => [f.gestion, f._count._all]));
+    const resultado: { gestion: number; almacenesCerrados: number }[] = [];
+    for (let g = gestionDe(new Date()); g >= gestionDe(primero.fecha); g--) {
+      resultado.push({ gestion: g, almacenesCerrados: cerrados.get(g) ?? 0 });
+    }
+    return resultado;
   }
 
   /**
-   * Los datos de los Cuadros 5 y 6 de una gestion. Salen de la FOTO de los
-   * cierres, nunca del stock del dia: asi el cuadro se reimprime igual.
+   * Los datos de los Cuadros 5 y 6 de una gestion. De un almacen que la CERRO
+   * salen de la FOTO guardada, nunca del stock del dia: asi el cuadro se
+   * reimprime igual. De uno que todavia NO la cerro se calcula la foto en el
+   * momento, con la misma consulta del cierre (`lotesDeLaFoto`): es la VISTA
+   * PREVIA de lo que va a quedar al cerrar (2026-11-30, pedido del usuario).
+   * Ese cuadro sale PROVISIONAL y los almacenes en vista previa vienen en
+   * `pendientes`.
    *
-   * - Con `almacenId`: el cuadro de ese almacen (tiene que haberla cerrado).
-   *   Los traspasos cuentan como entradas y salidas, porque para ESE almacen lo
-   *   son.
-   * - Sin `almacenId`: el INSTITUCIONAL, la suma de todos los almacenes que
-   *   cerraron. Los traspasos se DESCUENTAN de entradas y salidas: el material
-   *   no entro ni salio de la institucion, solo cambio de almacen. Es
-   *   PROVISIONAL mientras algun almacen tenga esa gestion sin cerrar (se
-   *   devuelven en `pendientes`).
+   * - Con `almacenId`: el cuadro de ese almacen. Los traspasos cuentan como
+   *   entradas y salidas, porque para ESE almacen lo son.
+   * - Sin `almacenId`: el INSTITUCIONAL, la suma de todos los almacenes. Los
+   *   traspasos se DESCUENTAN de entradas y salidas: el material no entro ni
+   *   salio de la institucion, solo cambio de almacen.
    *
    * Una fila por ITEM + PRECIO (decision 2026-11-16): las fuentes y los lotes
    * del mismo item al mismo precio se suman. El Cuadro 5 es el mismo dato
@@ -423,6 +454,19 @@ export class CierresService {
   async cuadros(query: QueryCuadrosDto) {
     const { gestion, almacenId } = query;
 
+    if (gestion > gestionDe(new Date())) {
+      throw new BadRequestException(`La gestión ${gestion} todavía no empezó`);
+    }
+
+    const almacenes = await this.prisma.almacen.findMany({
+      where: almacenId ? { id: almacenId } : {},
+      select: { id: true, nombre: true, abreviatura: true },
+      orderBy: { nombre: 'asc' },
+    });
+    if (almacenId && almacenes.length === 0) {
+      throw new NotFoundException('No existe el almacén');
+    }
+
     const cierres = await this.prisma.cierreGestion.findMany({
       where: { gestion, ...(almacenId ? { almacenId } : {}) },
       select: {
@@ -434,46 +478,61 @@ export class CierresService {
       orderBy: { almacen: { nombre: 'asc' } },
     });
 
-    if (cierres.length === 0) {
-      if (almacenId) {
-        const almacen = await this.prisma.almacen.findUnique({
-          where: { id: almacenId },
-          select: { nombre: true },
-        });
-        if (!almacen) throw new NotFoundException('No existe el almacén');
-        throw new NotFoundException(
-          `El almacén ${almacen.nombre} todavía no cerró la gestión ${gestion}`,
-        );
-      }
-      throw new NotFoundException(
-        `Ningún almacén cerró todavía la gestión ${gestion}`,
-      );
-    }
+    // Los que no la cerraron van en vista previa. En el institucional, como
+    // `pendientes` se nombran solo los que DEBEN la gestion: uno sin
+    // movimientos, o dado de baja y vacio, no aporta filas ni debe nada.
+    const cerrados = new Set(cierres.map((c) => c.almacen.id));
+    const enVivo = almacenes
+      .filter((a) => !cerrados.has(a.id))
+      .map((a) => a.id);
+    const pendientes = almacenId
+      ? almacenes
+          .filter((a) => !cerrados.has(a.id))
+          .map((a) => ({ id: a.id, nombre: a.nombre }))
+      : await this.almacenesSinCerrar(gestion);
 
-    // Solo el institucional puede quedar provisional: el de un almacen sale
-    // de SU cierre, que ya esta hecho.
-    const pendientes = almacenId ? [] : await this.almacenesSinCerrar(gestion);
     const neto = !almacenId;
-    const ids = cierres.map((c) => c.id);
-
     const entradas = neto
-      ? Prisma.sql`s.cantidad_entradas - s.cantidad_entradas_traspaso`
-      : Prisma.sql`s.cantidad_entradas`;
+      ? Prisma.sql`b.entradas - b.entradas_traspaso`
+      : Prisma.sql`b.entradas`;
     const salidas = neto
-      ? Prisma.sql`s.cantidad_salidas - s.cantidad_salidas_traspaso`
-      : Prisma.sql`s.cantidad_salidas`;
+      ? Prisma.sql`b.salidas - b.salidas_traspaso`
+      : Prisma.sql`b.salidas`;
 
+    // `base`: los lotes de la foto GUARDADA de los que cerraron, mas los de la
+    // foto calculada AHORA para los que no. Con una sola forma de columnas, el
+    // resto de la consulta no distingue de donde vino cada lote.
     const filas = await this.prisma.$queryRaw<FilaCuadro[]>`
-      WITH f AS (
+      WITH vivo AS (${lotesDeLaFoto(enVivo, gestion)}),
+      base AS (
         SELECT
           s.item_id, s.partida_id, s.precio_unitario,
-          SUM(s.cantidad_inicial) AS inicial,
+          s.cantidad_inicial AS inicial,
+          s.cantidad_entradas AS entradas,
+          s.cantidad_entradas_traspaso AS entradas_traspaso,
+          s.cantidad_salidas AS salidas,
+          s.cantidad_salidas_traspaso AS salidas_traspaso,
+          s.cantidad_final AS final
+        FROM cierre_saldos s
+        WHERE s.cierre_id IN (${enLista(cierres.map((c) => c.id))})
+        UNION ALL
+        SELECT
+          d.item_id, it.partida_id, d.precio_unitario,
+          v.inicial, v.entradas, v.entradas_traspaso,
+          v.salidas, v.salidas_traspaso, v.final
+        FROM vivo v
+        JOIN ingreso_detalles d ON d.id = v.lote
+        JOIN items it ON it.id = d.item_id
+      ),
+      f AS (
+        SELECT
+          b.item_id, b.partida_id, b.precio_unitario,
+          SUM(b.inicial) AS inicial,
           SUM(${entradas}) AS entradas,
           SUM(${salidas}) AS salidas,
-          SUM(s.cantidad_final) AS final
-        FROM cierre_saldos s
-        WHERE s.cierre_id IN (${Prisma.join(ids)})
-        GROUP BY s.item_id, s.partida_id, s.precio_unitario
+          SUM(b.final) AS final
+        FROM base b
+        GROUP BY b.item_id, b.partida_id, b.precio_unitario
       )
       SELECT
         it.id AS "itemId",
@@ -499,7 +558,7 @@ export class CierresService {
 
     return {
       gestion,
-      almacen: almacenId ? cierres[0].almacen : null,
+      almacen: almacenId ? almacenes[0] : null,
       provisional: pendientes.length > 0,
       pendientes,
       cierres: cierres.map((c) => ({

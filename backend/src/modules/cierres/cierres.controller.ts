@@ -41,7 +41,7 @@ export class CierresController {
     return this.cierresService.cerrar(dto, user);
   }
 
-  /** Gestiones con al menos un cierre: el selector de los Cuadros 5 y 6. */
+  /** Gestiones con movimientos, cerradas o no: el selector de los Cuadros 5 y 6. */
   @Get('gestiones')
   gestiones() {
     return this.cierresService.gestiones();

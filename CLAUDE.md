@@ -1490,6 +1490,14 @@ gestión le toca a cada almacén y qué pedidos lo traban), `POST /cierres` (sol
   gestión (`almacenesSinCerrar`, misma regla que `gestionPendiente`); provisional, una fila puede no
   cerrar (el traspaso a un almacén sin cerrar falta del lado del destino). Por almacén, el traspaso
   cuenta como entrada/salida. Un cierre anticipado se avisa en el cuadro. Sin firmas.
+  **VISTA PREVIA antes de cerrar** (2026-11-30, pedido del usuario): de un almacén que NO cerró la
+  gestión, los cuadros se calculan en el momento con la MISMA consulta del cierre
+  (`lotesDeLaFoto()`, compartida por `calcularFoto` y `cuadros`), así muestran lo que daría
+  cerrar hoy. Salen PROVISIONAL (marca de agua + aviso «VISTA PREVIA») y el almacén va en
+  `pendientes`. El institucional suma foto guardada + foto en vivo, así que ya no le falta el lado
+  del destino de un traspaso. `GET /cierres/gestiones` devuelve de la gestión del primer
+  movimiento a la en curso (no solo las cerradas), y el selector de almacén ofrece los que la
+  cerraron o la deben (de `GET /cierres/estado`), con «sin cerrar (vista previa)».
 
 **TODOS los PDF se abren en una PESTAÑA nueva** (unificado el 2026-08-03, por pedido del usuario). Se
 había probado un visor embebido en un diálogo (`PdfDialog` + `useVisorPdf`, con el PDF como object URL

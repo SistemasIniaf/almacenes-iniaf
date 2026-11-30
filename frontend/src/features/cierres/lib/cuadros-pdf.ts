@@ -171,7 +171,10 @@ function documento(
         {
           text:
             `Cuadro ${numero} (${CUADRO[numero].codigo}) · modelo generado por el Sistema de almacenes INIAF ` +
-            `el ${emitido.toLocaleDateString("es-BO")} a partir de los cierres de gestión`,
+            `el ${emitido.toLocaleDateString("es-BO")} ` +
+            (datos.provisional
+              ? "a partir de los cierres de gestión y del kardex (vista previa)"
+              : "a partir de los cierres de gestión"),
           fontSize: 6,
           color: "#777777",
         },

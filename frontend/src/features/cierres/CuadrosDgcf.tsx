@@ -15,8 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useCierres } from "@/features/cierres/useCierres"
-import { useCuadros, useGestionesCerradas } from "@/features/cierres/useCuadros"
+import { useEstadoCierres } from "@/features/cierres/useCierres"
+import { useCuadros, useGestionesCuadros } from "@/features/cierres/useCuadros"
 
 import type { NumeroCuadro } from "@/features/cierres/lib/cuadros"
 
@@ -28,28 +28,34 @@ const DESCRIPCION: Record<NumeroCuadro, string> = {
 }
 
 /**
- * Los Cuadros 5 y 6 de la DGCF, que salen de los cierres hechos. Son el MODELO
- * para llenar la planilla que manda el Ministerio: se eligen gestión y almacén
- * (o el institucional) y se bajan en PDF o en Excel.
+ * Los Cuadros 5 y 6 de la DGCF. Son el MODELO para llenar la planilla que manda
+ * el Ministerio: se eligen gestión y almacén (o el institucional) y se bajan en
+ * PDF o en Excel.
+ *
+ * De un almacén que ya cerró la gestión salen de su cierre; de uno que no, son
+ * la VISTA PREVIA de lo que daría cerrar hoy (2026-11-30), marcada PROVISIONAL.
  */
 export function CuadrosDgcf() {
-  const { data: gestiones = [], isPending } = useGestionesCerradas()
+  const { data: gestiones = [], isPending } = useGestionesCuadros()
+  const { data: estado } = useEstadoCierres()
   const [gestionElegida, setGestionElegida] = useState<string | null>(null)
   const [alcance, setAlcance] = useState(INSTITUCIONAL)
   const { generar, generando } = useCuadros()
 
-  // Sin elección, la gestión más reciente con cierres.
+  // Sin elección, la más reciente (la en curso).
   const gestion =
     gestionElegida ?? (gestiones[0] ? String(gestiones[0].gestion) : null)
+  const g = Number(gestion)
 
-  // Los almacenes que cerraron esa gestión: solo esos tienen cuadro propio.
-  const { data: cierres } = useCierres({
-    gestion: gestion ? Number(gestion) : undefined,
-    page: 1,
-    pageSize: 100,
-  })
-  const almacenes = (gestion ? (cierres?.data ?? []) : [])
-    .map((c) => c.almacen)
+  // Los almacenes que tienen algo en esa gestión: los que ya la cerraron y los
+  // que la deben (estos, en vista previa). Uno sin movimientos, o dado de baja
+  // y vacío, no tiene cuadro.
+  const almacenes = (estado?.almacenes ?? [])
+    .flatMap((e) => {
+      const cerrada = e.ultimaCerrada != null && e.ultimaCerrada >= g
+      const debe = e.gestionPendiente != null && e.gestionPendiente <= g
+      return cerrada || debe ? [{ ...e.almacen, cerrada }] : []
+    })
     .sort((a, b) => a.nombre.localeCompare(b.nombre))
 
   if (isPending) return null
@@ -57,7 +63,7 @@ export function CuadrosDgcf() {
   if (gestiones.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Se generan a partir de los cierres: todavía no se cerró ninguna gestión.
+        Todavía no hay movimientos en ningún almacén.
       </p>
     )
   }
@@ -125,9 +131,9 @@ export function CuadrosDgcf() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper">
-            {gestiones.map((g) => (
-              <SelectItem key={g.gestion} value={String(g.gestion)}>
-                Gestión {g.gestion}
+            {gestiones.map((x) => (
+              <SelectItem key={x.gestion} value={String(x.gestion)}>
+                Gestión {x.gestion}
               </SelectItem>
             ))}
           </SelectContent>
@@ -143,6 +149,12 @@ export function CuadrosDgcf() {
             {almacenes.map((a) => (
               <SelectItem key={a.id} value={String(a.id)}>
                 {a.nombre}
+                {!a.cerrada && (
+                  <span className="text-muted-foreground">
+                    {" "}
+                    · sin cerrar (vista previa)
+                  </span>
+                )}
               </SelectItem>
             ))}
           </SelectContent>
@@ -153,9 +165,11 @@ export function CuadrosDgcf() {
         {boton(6)}
       </div>
       <p className="text-xs text-muted-foreground">
-        Salen de los saldos guardados en cada cierre. El institucional suma los
-        almacenes que ya cerraron, descuenta los traspasos entre ellos y dice
-        PROVISIONAL mientras falte cerrar alguno.
+        De un almacén que ya cerró la gestión salen de los saldos guardados en
+        su cierre. De uno que todavía no, son una vista previa: lo que quedaría
+        si se cerrara hoy, calculado desde el kardex, y salen marcados
+        PROVISIONAL. El institucional suma todos los almacenes y descuenta los
+        traspasos entre ellos.
       </p>
     </div>
   )

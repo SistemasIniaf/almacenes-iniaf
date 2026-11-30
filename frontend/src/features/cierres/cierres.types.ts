@@ -88,15 +88,15 @@ export interface CerrarGestionPayload {
   confirmarAnticipado?: boolean
 }
 
-/** Espejo de `GET /cierres/gestiones`: las que tienen algún cierre. */
-export interface GestionCerrada {
+/** Espejo de `GET /cierres/gestiones`: de la primera con movimientos a la en curso. */
+export interface GestionCuadros {
   gestion: number
   almacenesCerrados: number
 }
 
 export interface QueryCuadros {
   gestion: number
-  /** Sin almacén: el cuadro INSTITUCIONAL (todos los que cerraron). */
+  /** Sin almacén: el cuadro INSTITUCIONAL (todos los almacenes). */
   almacenId?: number
 }
 
@@ -124,7 +124,7 @@ export interface DatosCuadros {
   gestion: number
   /** null = institucional. */
   almacen: { id: number; nombre: string } | null
-  /** Institucional con algún almacén que todavía no cerró la gestión. */
+  /** Algún almacén incluido no cerró la gestión: sus cifras son VISTA PREVIA (calculadas hoy). */
   provisional: boolean
   pendientes: { id: number; nombre: string }[]
   cierres: {

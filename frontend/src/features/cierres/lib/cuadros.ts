@@ -40,17 +40,23 @@ export const NOTAS_MINISTERIO = [
 export function alcance(datos: DatosCuadros): string {
   return datos.almacen
     ? `ALMACÉN: ${datos.almacen.nombre}`
-    : `CONSOLIDADO INSTITUCIONAL (${datos.cierres.length} ${
-        datos.cierres.length === 1 ? "almacén" : "almacenes"
-      }; sin los traspasos entre almacenes)`
+    : "CONSOLIDADO INSTITUCIONAL (todos los almacenes; sin los traspasos entre almacenes)"
 }
 
-/** Aviso de PROVISIONAL, o null si el cuadro ya es definitivo. */
+/**
+ * Aviso de PROVISIONAL, o null si el cuadro ya es definitivo. Provisional =
+ * algún almacén no cerró la gestión y sus cifras son la vista previa de hoy.
+ */
 export function avisoProvisional(datos: DatosCuadros): string | null {
   if (!datos.provisional) return null
+  const quienes = datos.almacen
+    ? `el almacén no cerró la gestión ${datos.gestion}`
+    : `no cerraron la gestión ${datos.gestion}: ${datos.pendientes
+        .map((a) => a.nombre)
+        .join(", ")}`
   return (
-    `PROVISIONAL: todavía no cerraron la gestión ${datos.gestion}: ` +
-    `${datos.pendientes.map((a) => a.nombre).join(", ")}.`
+    `PROVISIONAL (VISTA PREVIA): ${quienes}. Sus cifras son las que quedarían ` +
+    "si se cerrara hoy y pueden cambiar hasta el cierre."
   )
 }
 

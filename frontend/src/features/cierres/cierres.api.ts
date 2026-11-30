@@ -7,7 +7,7 @@ import type {
   CierreListItem,
   DatosCuadros,
   EstadoCierres,
-  GestionCerrada,
+  GestionCuadros,
   QueryCierres,
   QueryCuadros,
 } from "@/features/cierres/cierres.types"
@@ -39,9 +39,9 @@ export async function cerrarGestion(
   return data
 }
 
-/** Gestiones con algún cierre (para elegir de cuál sacar los cuadros). */
-export async function obtenerGestionesCerradas(): Promise<GestionCerrada[]> {
-  const { data } = await api.get<GestionCerrada[]>("/cierres/gestiones")
+/** Gestiones con movimientos, cerradas o no (para elegir de cuál sacar los cuadros). */
+export async function obtenerGestionesCuadros(): Promise<GestionCuadros[]> {
+  const { data } = await api.get<GestionCuadros[]>("/cierres/gestiones")
   return data
 }
 
