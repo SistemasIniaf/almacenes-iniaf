@@ -15,6 +15,7 @@ import { TraspasoFormPage } from "@/features/traspasos/pages/TraspasoFormPage"
 import { TraspasosPage } from "@/features/traspasos/pages/TraspasosPage"
 import { LogosPage } from "@/features/logos/LogosPage"
 import { CierresPage } from "@/features/cierres/CierresPage"
+import { ExistenciasScipaPage } from "@/features/scipa/ExistenciasScipaPage"
 import { SaldosInicialesPage } from "@/features/saldos-iniciales/SaldosInicialesPage"
 import { PartidasPage } from "@/features/partidas/PartidasPage"
 import { ProveedoresPage } from "@/features/proveedores/ProveedoresPage"
@@ -119,6 +120,14 @@ export const router = createBrowserRouter([
             element: (
               <RutaConPermiso permiso="saldosInicialesImportar">
                 <SaldosInicialesPage />
+              </RutaConPermiso>
+            ),
+          },
+          {
+            path: "scipa",
+            element: (
+              <RutaConPermiso permiso="scipaLeer">
+                <ExistenciasScipaPage />
               </RutaConPermiso>
             ),
           },

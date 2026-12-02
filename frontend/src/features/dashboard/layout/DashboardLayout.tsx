@@ -36,6 +36,7 @@ const SECCIONES: Record<string, string> = {
   ingresos: "Ingresos",
   egresos: "Egresos",
   traspasos: "Traspasos",
+  scipa: "Existencias SCIPA",
 }
 
 export const DashboardLayout = () => {

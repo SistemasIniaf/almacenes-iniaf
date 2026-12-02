@@ -41,6 +41,10 @@ services:
       SEED_ADMIN_USER: ${SEED_ADMIN_USER}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD}
       SEED_ADMIN_NOMBRE: ${SEED_ADMIN_NOMBRE}
+      # API de SCIPA (produccion de semillas). Opcional: vacio, la pantalla
+      # «Existencias SCIPA» avisa que no esta configurada.
+      SCIPA_API_URL: ${SCIPA_API_URL:-}
+      SCIPA_API_KEY: ${SCIPA_API_KEY:-}
     volumes:
       # Las dos subcarpetas (items/ y lotes/) quedan cubiertas con un solo
       # volumen en la raiz de uploads (ver `uploads.config.ts`).

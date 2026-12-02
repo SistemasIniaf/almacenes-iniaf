@@ -160,6 +160,11 @@ export const PERMISOS = {
   // super_admin (no tiene vuelta atrás).
   cierresLeer: ["super_admin", "admin"],
   cierresEjecutar: ["super_admin"],
+
+  // Existencias del sistema SCIPA (producción de semillas, 2026-12-01), de solo
+  // lectura. Espeja ScipaController: sus almacenes no son ninguno de los
+  // nuestros, así que los roles con alcance por almacén no tienen nada suyo ahí.
+  scipaLeer: ["super_admin", "admin"],
 } satisfies Record<string, readonly Rol[]>
 
 export type Permiso = keyof typeof PERMISOS

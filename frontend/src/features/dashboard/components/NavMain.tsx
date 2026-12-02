@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   ListTree,
   Package,
+  Sprout,
   Truck,
   Users,
   Warehouse,
@@ -179,6 +180,13 @@ const GRUPOS: GrupoMenu[] = [
         url: "/kardex",
         icono: BookOpen,
         permiso: "kardexLeer",
+      },
+      {
+        // Datos de OTRO sistema (producción de semillas), de solo lectura.
+        titulo: "Existencias SCIPA",
+        url: "/scipa",
+        icono: Sprout,
+        permiso: "scipaLeer",
       },
     ],
   },

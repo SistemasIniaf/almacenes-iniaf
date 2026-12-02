@@ -1404,6 +1404,24 @@ responsable/observador de los almacenes que entregan o reciben (el scope mira or
   del formulario) — es fácil olvidarse de la segunda, como pasó con `activar` en usuarios. El
   orden importa: primero los pedidos, porque el traspaso solo mueve lo disponible.
 
+**EXISTENCIAS SCIPA — datos de otro sistema** (2026-12-01). SCIPA es el sistema de PRODUCCIÓN DE
+SEMILLAS del INIAF (Laravel + MySQL, con almacenes PROPIOS: Chachacomani, Zudañez, Betanzos — **no
+son los nuestros**, confirmado con el usuario). Expone una API REST de solo lectura con
+`X-API-KEY`. Backend `modules/scipa/` (`GET /scipa/existencias`, super_admin + admin), pantalla
+`/scipa` en «Consultas» (`features/scipa/`, permiso `scipaLeer`) con reporte en PDF y Excel.
+
+- **Se LEE en el momento, NO se importa** a nuestras tablas: el dato vivo es de SCIPA; copiarlo
+  como ingresos desfasaría el kardex con cada salida que registren allá.
+- **Lo llama el backend** (`ScipaService`, `fetch` con timeout de 15 s): la clave vive en
+  `SCIPA_API_URL` / `SCIPA_API_KEY` del `.env` y nunca llega al navegador. Sin configurar → 503;
+  SCIPA caído, clave mala o error suyo → 502 con mensaje legible. La consulta del frontend va
+  **sin reintentos** y, si falla una actualización, sigue mostrando lo anterior con un aviso.
+- En pantalla cada columna de movimiento muestra cantidad y, debajo, valor (8 columnas no entraban
+  en 1366 px); el PDF y el Excel van con las 8 de la planilla de SCIPA. Las cantidades **no se
+  totalizan** (presentaciones distintas: bolsas de 1, 20, 50 kg); los valores sí, en centavos.
+- **Pendiente para CONSOLIDAR** con nuestros reportes: SCIPA no manda partida ni fuente, y
+  `getSaldos` solo devuelve su gestión ACTIVA (sin parámetro `gestion`). Pedido a su desarrollador.
+
 **SALDOS INICIALES — carga del sistema anterior** (2026-11-12). El catálogo de ítems se arma desde
 cero, así que la vía es **script → planilla → importación**: `tools/migracion-saldos/extrae-saldos.js`
 saca del volcado los lotes con saldo (recalculado con salidas aprobadas) a una planilla donde una
