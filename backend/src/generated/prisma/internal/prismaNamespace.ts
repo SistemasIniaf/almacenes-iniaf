@@ -2099,6 +2099,7 @@ export const UnidadScalarFieldEnum = {
   activo: 'activo',
   grupo: 'grupo',
   padreId: 'padreId',
+  unidadAprobadoraId: 'unidadAprobadoraId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

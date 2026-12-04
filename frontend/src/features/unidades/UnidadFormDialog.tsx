@@ -46,6 +46,7 @@ const VALORES_INICIALES: UnidadFormValues = {
   sigla: "",
   activo: true,
   padreId: "",
+  unidadAprobadoraId: "",
   grupo: "",
   grupoNuevo: "",
 }
@@ -91,6 +92,7 @@ export function UnidadFormDialog({
             sigla: unidad.sigla,
             activo: unidad.activo,
             padreId: padreIdToForm(unidad.padreId),
+            unidadAprobadoraId: padreIdToForm(unidad.unidadAprobadoraId),
             grupo: unidad.grupo ?? "",
             grupoNuevo: "",
           }
@@ -130,6 +132,21 @@ export function UnidadFormDialog({
     ]
   }, [unidadesParaSelector, esEdicion, unidad])
 
+  // Quién aprueba sus pedidos. No se ofrece la propia unidad ni las que delegan
+  // a su vez (sin cadenas; el backend lo valida igual).
+  const opcionesAprobadora = useMemo(() => {
+    return [
+      { value: "", label: "Su propio aprobador de unidad" },
+      ...unidadesParaSelector
+        .filter((u) => u.id !== unidad?.id && u.unidadAprobadoraId === null)
+        .map((u) => ({
+          value: String(u.id),
+          label: `${u.nombreIndentado} (${u.sigla})`,
+          busqueda: u.sigla,
+        })),
+    ]
+  }, [unidadesParaSelector, unidad])
+
   async function onSubmit(values: UnidadFormValues) {
     try {
       const base = {
@@ -137,6 +154,7 @@ export function UnidadFormDialog({
         sigla: values.sigla,
         activo: values.activo,
         padreId: padreIdToPayload(values.padreId),
+        unidadAprobadoraId: padreIdToPayload(values.unidadAprobadoraId),
       }
 
       if (esEdicion) {
@@ -242,6 +260,18 @@ export function UnidadFormDialog({
                     ? "Completa la sigla despues de la barra del padre."
                     : "Sigla corta para identificar esta unidad."
               }
+            />
+
+            <ComboboxField
+              name="unidadAprobadoraId"
+              label="Pedidos aprobados por"
+              control={control}
+              options={opcionesAprobadora}
+              placeholder="Su propio aprobador de unidad"
+              vacio="No hay unidades que coincidan."
+              disabled={guardando || cargandoUnidades}
+              required={false}
+              description="Para unidades de una sola persona (ej. Transparencia): sus pedidos los aprueba el aprobador de la unidad elegida y la unidad no lleva aprobador propio. Así nadie aprueba sus propios pedidos."
             />
 
             <CheckboxField

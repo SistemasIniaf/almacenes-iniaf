@@ -32,4 +32,9 @@ export class UpdateUnidadDto {
   @IsOptional()
   @IsInt({ message: 'El padre debe ser un id de unidad valido' })
   padreId?: number | null;
+
+  /** null = quitar la delegación (aprueba su propio aprobador). */
+  @IsOptional()
+  @IsInt({ message: 'La unidad aprobadora debe ser un id de unidad valido' })
+  unidadAprobadoraId?: number | null;
 }

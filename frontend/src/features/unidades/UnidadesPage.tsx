@@ -56,6 +56,19 @@ export function UnidadesPage() {
 
   const hayFiltro = busquedaDiferida.trim() !== "" || soloActivas
 
+  // Para nombrar en cada fila a la unidad que aprueba sus pedidos (si delega).
+  const porId = useMemo(() => {
+    const mapa = new Map<number, UnidadArbol>()
+    const recorrer = (nodos: UnidadArbol[]) => {
+      for (const n of nodos) {
+        mapa.set(n.id, n)
+        recorrer(n.hijos)
+      }
+    }
+    recorrer(arbol ?? [])
+    return mapa
+  }, [arbol])
+
   const arbolFiltrado = useMemo(
     () => filtrarArbol(arbol ?? [], busquedaDiferida, soloActivas),
     [arbol, busquedaDiferida, soloActivas]
@@ -224,6 +237,7 @@ export function UnidadesPage() {
                 onEditar={abrirEdicion}
                 onActivar={handleActivar}
                 onDesactivar={setADesactivar}
+                porId={porId}
               />
             ))}
           </div>

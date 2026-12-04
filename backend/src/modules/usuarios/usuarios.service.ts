@@ -9,6 +9,7 @@ import * as bcrypt from 'bcrypt';
 
 import { paginated } from '../../common/dto/paginated-result';
 import { buscarIdsPorTexto } from '../../common/search/busqueda-texto';
+import { unidadAprobadoraDe } from '../../common/scope/unidad-aprobadora';
 import { Rol } from '../../generated/prisma/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
@@ -189,8 +190,10 @@ export class UsuariosService {
    * solicitante preguntarse por que su pedido no avanza.
    */
   async aprobadorDeUnidad(unidadId: number) {
+    // Si la unidad delega la aprobación, es el aprobador de la otra unidad.
+    const aprobadora = await unidadAprobadoraDe(this.prisma, unidadId);
     return this.prisma.usuario.findFirst({
-      where: { rol: Rol.aprobador, activo: true, unidadId },
+      where: { rol: Rol.aprobador, activo: true, unidadId: aprobadora },
       select: { id: true, nombre: true, cargo: true },
     });
   }
@@ -685,6 +688,20 @@ export class UsuariosService {
   ) {
     if (!activo) return;
     const excluir = excluirId ? { id: { not: excluirId } } : {};
+
+    // Una unidad que DELEGA la aprobación no lleva aprobador propio: habría
+    // dos personas para el mismo pedido (2026-12-04).
+    if (rol === Rol.aprobador && campos.unidadId != null) {
+      const unidad = await this.prisma.unidad.findUnique({
+        where: { id: campos.unidadId },
+        select: { unidadAprobadora: { select: { nombre: true } } },
+      });
+      if (unidad?.unidadAprobadora) {
+        throw new ConflictException(
+          `Los pedidos de esta unidad los aprueba «${unidad.unidadAprobadora.nombre}»: no lleva aprobador propio. Quitá la delegación en Unidades si querés asignarle uno`,
+        );
+      }
+    }
 
     if (ROLES_UNICOS_POR_UNIDAD.includes(rol) && campos.unidadId != null) {
       const otro = await this.prisma.usuario.findFirst({

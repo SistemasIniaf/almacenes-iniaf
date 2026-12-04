@@ -24,6 +24,8 @@ const base = z.object({
   activo: z.boolean(),
   /** "" = raiz (Oficina Inicial); string numerico = id del padre. */
   padreId: z.string(),
+  /** "" = su propio aprobador; string numerico = id de la unidad que aprueba. */
+  unidadAprobadoraId: z.string(),
   /** Grupo elegido en el select (un grupo existente o `NUEVO_GRUPO`). */
   grupo: z.string(),
   /** Nombre del grupo nuevo (solo si grupo === NUEVO_GRUPO). */

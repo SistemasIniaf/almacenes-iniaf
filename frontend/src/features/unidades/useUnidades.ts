@@ -87,6 +87,8 @@ interface UnidadParaSelector {
   id: number
   nombre: string
   sigla: string
+  /** Si delega la aprobación (no se la puede elegir como aprobadora: sin cadenas). */
+  unidadAprobadoraId: number | null
   /** Nombre con indentacion visual para mostrar la jerarquia. */
   nombreIndentado: string
 }
@@ -102,6 +104,7 @@ function aplanarArbolConIndentacion(
       id: nodo.id,
       nombre: nodo.nombre,
       sigla: nodo.sigla,
+      unidadAprobadoraId: nodo.unidadAprobadoraId,
       nombreIndentado: "—".repeat(nivel) + (nivel > 0 ? " " : "") + nodo.nombre,
     })
     resultado.push(...aplanarArbolConIndentacion(nodo.hijos, nivel + 1))

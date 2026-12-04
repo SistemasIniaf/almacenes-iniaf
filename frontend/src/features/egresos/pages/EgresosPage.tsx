@@ -528,7 +528,17 @@ export function EgresosPage() {
                     </TableCell>
                   )}
                   {veVariosSolicitantes && (
-                    <TableCell>{egreso.solicitante.nombre}</TableCell>
+                    <TableCell>
+                      {egreso.solicitante.nombre}
+                      {/* Pedido de una unidad que delega su aprobación en la
+                          mía: sin la sigla, el aprobador no sabría de dónde viene. */}
+                      {user?.unidadId != null &&
+                        egreso.unidadId !== user.unidadId && (
+                          <span className="block text-xs text-muted-foreground">
+                            {egreso.unidad.sigla}
+                          </span>
+                        )}
+                    </TableCell>
                   )}
                   <TableCell className="max-w-xs truncate text-muted-foreground">
                     {egreso.justificacion}

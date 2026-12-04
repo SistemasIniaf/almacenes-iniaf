@@ -9,6 +9,11 @@ export interface Unidad {
   grupo: string | null
   padreId: number | null
   padre?: Unidad
+  /**
+   * Unidad cuyo aprobador decide los pedidos de esta. null = su propio
+   * aprobador. Es para unidades de una sola persona (ej. Transparencia).
+   */
+  unidadAprobadoraId: number | null
   createdAt: string
   updatedAt: string
 }
@@ -30,6 +35,7 @@ export interface CreateUnidadPayload {
   grupo?: string
   activo?: boolean
   padreId?: number | null
+  unidadAprobadoraId?: number | null
 }
 
 export type UpdateUnidadPayload = Partial<CreateUnidadPayload>

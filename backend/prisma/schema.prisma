@@ -103,6 +103,16 @@ model Unidad {
   padre   Unidad?  @relation("UnidadJerarquia", fields: [padreId], references: [id])
   hijos   Unidad[] @relation("UnidadJerarquia")
 
+  /// Quien aprueba los pedidos de esta unidad (2026-12-04). null = su propio
+  /// aprobador. Con valor, los aprueba el aprobador ACTIVO de ESA unidad: es
+  /// para unidades de una sola persona (Transparencia), donde ser solicitador
+  /// y aprobador a la vez es autoaprobarse. Apunta a una UNIDAD y no a una
+  /// persona para que, si cambian al aprobador, sus pedidos pasen solos al
+  /// nuevo. Sin cadenas: la unidad destino no puede delegar a su vez.
+  unidadAprobadoraId Int?     @map("unidad_aprobadora_id")
+  unidadAprobadora   Unidad?  @relation("UnidadAprobadora", fields: [unidadAprobadoraId], references: [id])
+  unidadesDelegadas  Unidad[] @relation("UnidadAprobadora")
+
   usuarios            Usuario[]
   almacenes           AlmacenUnidad[]
   ingresosSolicitados Ingreso[]
@@ -113,6 +123,7 @@ model Unidad {
 
   @@index([padreId])
   @@index([grupo])
+  @@index([unidadAprobadoraId])
   @@map("unidades")
 }
 

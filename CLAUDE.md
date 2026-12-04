@@ -1090,6 +1090,20 @@ Endpoints: `GET /egresos` (+ `pendientesMios=true` = la bandeja de cada rol) · 
 - El **número se estampa al PRIMER envío** y **el rechazo y el reenvío lo conservan**, junto con la
   gestión y `fechaEnvio` (`siguienteNumero()` solo corre desde `BORRADOR`). Hasta el 2026-10-28 el
   reenvío de un rechazado volvía a tomar `MAX + 1`: el pedido cambiaba de número y dejaba un hueco.
+- **Unidad que DELEGA la aprobación** (`Unidad.unidadAprobadoraId`, 2026-12-04, pedido de
+  auditoría): en una unidad de una sola persona (Transparencia) esa persona sería solicitador y
+  aprobador — autoaprobarse. Con el campo «Pedidos aprobados por» del formulario de Unidades, sus
+  pedidos los aprueba el aprobador ACTIVO de otra unidad. **Apunta a una UNIDAD, no a una persona**
+  (idea de un compañero, ajustada): así, si cambian al aprobador, sus pedidos pasan solos al nuevo,
+  igual que hoy. La regla vive en `common/scope/unidad-aprobadora.ts` y la usan el alcance y la
+  bandeja del aprobador, `aprobar`/`rechazar`, `conEspera` y `GET /usuarios/mi-aprobador`.
+  Reglas (`UnidadesService.validarDelegacion`): no en sí misma (también un CHECK en la BD), solo en
+  una unidad activa que NO delegue a su vez (sin cadenas, un salto alcanza), una unidad en la que
+  otras delegan no delega, y una con aprobador activo no delega; a la inversa, `UsuariosService`
+  no deja crear un aprobador en una unidad que delega. No se da de baja una unidad en la que
+  delegan otras activas (las dos vías de baja). **Se descartó subir solo por el organigrama** cuando
+  falta aprobador: contradice «sin suplencia, los pedidos esperan». En el listado de egresos, bajo
+  el solicitante sale la sigla de su unidad cuando no es la del usuario.
 - **Con quién está el pedido y desde cuándo** (`espera`, 2026-10-29, pedido del usuario): el
   listado y la ficha traen `espera: { rol, persona, desde }` (`conEspera()` en el service; `null` en
   los cerrados). **No se guarda: se deduce del estado** —el solicitante, el aprobador ACTIVO de la

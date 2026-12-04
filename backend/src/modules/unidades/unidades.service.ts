@@ -9,10 +9,17 @@ import { paginated } from '../../common/dto/paginated-result';
 import { buscarIdsPorTexto } from '../../common/search/busqueda-texto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Unidad } from '../../generated/prisma/client';
+import { Rol } from '../../generated/prisma/enums';
 import { CreateUnidadDto } from './dto/create-unidad.dto';
 import { QueryArbolUnidadesDto } from './dto/query-arbol-unidades.dto';
 import { QueryUnidadesDto } from './dto/query-unidades.dto';
 import { UpdateUnidadDto } from './dto/update-unidad.dto';
+
+/** Lo que acompaña a una unidad en las respuestas de detalle. */
+const INCLUDE_UNIDAD = {
+  padre: true,
+  unidadAprobadora: { select: { id: true, nombre: true, sigla: true } },
+} as const;
 
 /** Nodo del arbol jerarquico: la unidad mas sus hijos anidados. */
 export type UnidadArbol = Unidad & { hijos: UnidadArbol[] };
@@ -23,6 +30,9 @@ export class UnidadesService {
 
   async create(dto: CreateUnidadDto) {
     await this.validarUnicidad(dto.nombre, dto.sigla);
+    if (dto.unidadAprobadoraId != null) {
+      await this.validarDelegacion(null, dto.unidadAprobadoraId);
+    }
 
     // El grupo lo elige la RAIZ; el hijo lo hereda del padre.
     let grupo: string;
@@ -48,8 +58,9 @@ export class UnidadesService {
         grupo,
         activo: dto.activo ?? true,
         padreId: dto.padreId ?? null,
+        unidadAprobadoraId: dto.unidadAprobadoraId ?? null,
       },
-      include: { padre: true },
+      include: INCLUDE_UNIDAD,
     });
   }
 
@@ -91,7 +102,7 @@ export class UnidadesService {
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
-        include: { padre: true },
+        include: INCLUDE_UNIDAD,
       }),
       this.prisma.unidad.count({ where }),
     ]);
@@ -132,7 +143,7 @@ export class UnidadesService {
   async findOne(id: number) {
     const unidad = await this.prisma.unidad.findUnique({
       where: { id },
-      include: { padre: true },
+      include: INCLUDE_UNIDAD,
     });
     if (!unidad) {
       throw new NotFoundException(`No existe la unidad con id ${id}`);
@@ -179,6 +190,34 @@ export class UnidadesService {
       }
     }
 
+    if (
+      dto.unidadAprobadoraId !== undefined &&
+      dto.unidadAprobadoraId !== existente.unidadAprobadoraId &&
+      dto.unidadAprobadoraId !== null
+    ) {
+      await this.validarDelegacion(id, dto.unidadAprobadoraId);
+    }
+
+    // Reactivar una unidad que delega en otra dada de baja dejaria sus pedidos
+    // sin nadie que los apruebe.
+    if (dto.activo === true && !existente.activo) {
+      const delegaEn =
+        dto.unidadAprobadoraId !== undefined
+          ? dto.unidadAprobadoraId
+          : existente.unidadAprobadoraId;
+      if (delegaEn != null) {
+        const destino = await this.prisma.unidad.findUnique({
+          where: { id: delegaEn },
+          select: { activo: true, nombre: true },
+        });
+        if (destino && !destino.activo) {
+          throw new BadRequestException(
+            `Sus pedidos los aprueba «${destino.nombre}», que está dada de baja: cambiá quién aprueba antes de reactivarla`,
+          );
+        }
+      }
+    }
+
     // Validar cambio de padre.
     if (dto.padreId !== undefined) {
       // null = mover a raiz.
@@ -220,6 +259,7 @@ export class UnidadesService {
       grupoHeredado != null && grupoHeredado !== existente.grupo;
     const descendientes =
       darDeBaja || cambiaGrupo ? await this.obtenerDescendientes(id) : [];
+    if (darDeBaja) await this.validarBajaSinDelegadas([id, ...descendientes]);
 
     return this.prisma.$transaction(async (tx) => {
       if (descendientes.length > 0) {
@@ -238,9 +278,12 @@ export class UnidadesService {
           ...(dto.sigla !== undefined ? { sigla: dto.sigla } : {}),
           ...(dto.activo !== undefined ? { activo: dto.activo } : {}),
           ...(dto.padreId !== undefined ? { padreId: dto.padreId } : {}),
+          ...(dto.unidadAprobadoraId !== undefined
+            ? { unidadAprobadoraId: dto.unidadAprobadoraId }
+            : {}),
           ...(cambiaGrupo ? { grupo: grupoHeredado } : {}),
         },
-        include: { padre: true },
+        include: INCLUDE_UNIDAD,
       });
     });
   }
@@ -262,6 +305,7 @@ export class UnidadesService {
       // Obtener todos los ids de descendientes para desactivar en cascada.
       const idsADesactivar = await this.obtenerDescendientes(id);
       idsADesactivar.push(id);
+      await this.validarBajaSinDelegadas(idsADesactivar);
 
       await this.prisma.unidad.updateMany({
         where: { id: { in: idsADesactivar } },
@@ -270,6 +314,86 @@ export class UnidadesService {
     }
 
     return this.findOne(id);
+  }
+
+  /**
+   * Delegar la aprobación (2026-12-04, ver common/scope/unidad-aprobadora):
+   * - no en sí misma;
+   * - en una unidad ACTIVA que apruebe sus propios pedidos (sin cadenas: si la
+   *   destino delegara a su vez, el pedido saltaría dos unidades);
+   * - una unidad en la que otras ya delegan no puede delegar (mismo motivo);
+   * - una unidad con aprobador activo no puede delegar: habría dos personas
+   *   para el mismo pedido. Primero se da de baja o se mueve al aprobador.
+   * `id` es null al crear (la unidad todavía no existe).
+   */
+  private async validarDelegacion(id: number | null, aprobadoraId: number) {
+    if (aprobadoraId === id) {
+      throw new BadRequestException(
+        'Una unidad no puede delegar la aprobación en sí misma',
+      );
+    }
+    const destino = await this.prisma.unidad.findUnique({
+      where: { id: aprobadoraId },
+      select: {
+        activo: true,
+        nombre: true,
+        unidadAprobadora: { select: { nombre: true } },
+      },
+    });
+    if (!destino) {
+      throw new BadRequestException(
+        `No existe la unidad aprobadora con id ${aprobadoraId}`,
+      );
+    }
+    if (!destino.activo) {
+      throw new BadRequestException(`«${destino.nombre}» está dada de baja`);
+    }
+    if (destino.unidadAprobadora) {
+      throw new BadRequestException(
+        `«${destino.nombre}» también delega sus pedidos (en «${destino.unidadAprobadora.nombre}»): elegí directamente esa unidad`,
+      );
+    }
+    if (id == null) return;
+
+    const delegadas = await this.prisma.unidad.findMany({
+      where: { unidadAprobadoraId: id },
+      select: { nombre: true },
+    });
+    if (delegadas.length > 0) {
+      throw new BadRequestException(
+        `Esta unidad aprueba los pedidos de ${delegadas.map((d) => `«${d.nombre}»`).join(', ')}: no puede delegar los suyos`,
+      );
+    }
+    const aprobador = await this.prisma.usuario.findFirst({
+      where: { rol: Rol.aprobador, activo: true, unidadId: id },
+      select: { usuario: true },
+    });
+    if (aprobador) {
+      throw new ConflictException(
+        `La unidad tiene un aprobador activo («${aprobador.usuario}»): dalo de baja o cambiale la unidad antes de delegar la aprobación`,
+      );
+    }
+  }
+
+  /**
+   * No se da de baja una unidad en la que DELEGAN otras que siguen activas
+   * (fuera de las que caen en la misma baja en cascada): sus pedidos quedarían
+   * sin nadie que los apruebe.
+   */
+  private async validarBajaSinDelegadas(ids: number[]) {
+    const huerfanas = await this.prisma.unidad.findMany({
+      where: {
+        activo: true,
+        unidadAprobadoraId: { in: ids },
+        id: { notIn: ids },
+      },
+      select: { nombre: true },
+    });
+    if (huerfanas.length > 0) {
+      throw new ConflictException(
+        `Aprueba los pedidos de ${huerfanas.map((h) => `«${h.nombre}»`).join(', ')}: cambiá primero quién aprueba esas unidades`,
+      );
+    }
   }
 
   /** Normaliza el grupo a MAYUSCULAS y exige que venga (para unidades raiz). */

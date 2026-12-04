@@ -17,6 +17,8 @@ interface UnidadNodoProps {
   onEditar: (unidad: UnidadArbol) => void
   onActivar: (unidad: UnidadArbol) => void
   onDesactivar: (unidad: UnidadArbol) => void
+  /** id → unidad, para nombrar a la unidad que aprueba sus pedidos. */
+  porId: Map<number, UnidadArbol>
 }
 
 export function UnidadNodo({
@@ -28,8 +30,13 @@ export function UnidadNodo({
   onEditar,
   onActivar,
   onDesactivar,
+  porId,
 }: UnidadNodoProps) {
   const tieneHijos = unidad.hijos.length > 0
+  const aprobadora =
+    unidad.unidadAprobadoraId != null
+      ? porId.get(unidad.unidadAprobadoraId)
+      : undefined
   const expandido = expandidos.has(unidad.id)
 
   return (
@@ -68,6 +75,16 @@ export function UnidadNodo({
         <Badge variant="outline" className="shrink-0 font-mono">
           {unidad.sigla}
         </Badge>
+
+        {aprobadora && (
+          <Badge
+            variant="secondary"
+            className="shrink-0"
+            title={`Sus pedidos los aprueba el aprobador de «${aprobadora.nombre}»`}
+          >
+            Aprueba: {aprobadora.sigla}
+          </Badge>
+        )}
 
         {!unidad.activo && (
           <Badge variant="destructive" className="shrink-0">
@@ -113,6 +130,7 @@ export function UnidadNodo({
             onEditar={onEditar}
             onActivar={onActivar}
             onDesactivar={onDesactivar}
+            porId={porId}
           />
         ))}
     </>

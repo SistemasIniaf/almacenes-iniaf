@@ -38,4 +38,12 @@ export class CreateUnidadDto {
   @IsOptional()
   @IsInt({ message: 'El padre debe ser un id de unidad valido' })
   padreId?: number;
+
+  /**
+   * Unidad cuyo aprobador decide los pedidos de esta (delegación). null/omitido
+   * = su propio aprobador. Lo valida el service (sin cadenas, sin sí misma).
+   */
+  @IsOptional()
+  @IsInt({ message: 'La unidad aprobadora debe ser un id de unidad valido' })
+  unidadAprobadoraId?: number | null;
 }

@@ -20,6 +20,11 @@ import {
 } from '../../common/fechas/zona-horaria';
 import type { Prisma } from '../../generated/prisma/client';
 import { almacenesPermitidos } from '../../common/scope/almacenes-permitidos';
+import {
+  unidadAprobadoraDe,
+  unidadesAprobadorasDe,
+  unidadesQueAprueba,
+} from '../../common/scope/unidad-aprobadora';
 import { buscarIdsPorTexto } from '../../common/search/busqueda-texto';
 import {
   ESTADOS_CON_RELOJ,
@@ -452,9 +457,15 @@ export class EgresosService implements OnModuleInit {
     },
   >(egresos: T[]) {
     const abiertos = egresos.filter((e) => ROL_QUE_ESPERA[e.estado]);
-    const unidades = abiertos
-      .filter((e) => ROL_QUE_ESPERA[e.estado] === 'aprobador')
-      .map((e) => e.unidadId);
+    // El aprobador de un pedido es el de la unidad APROBADORA, que puede no
+    // ser la del solicitante (delegación, ver common/scope/unidad-aprobadora).
+    const aprobadoraDe = await unidadesAprobadorasDe(
+      this.prisma,
+      abiertos
+        .filter((e) => ROL_QUE_ESPERA[e.estado] === 'aprobador')
+        .map((e) => e.unidadId),
+    );
+    const unidades = [...new Set(aprobadoraDe.values())];
     const almacenes = abiertos
       .filter((e) => ROL_QUE_ESPERA[e.estado] === 'responsable_almacen')
       .map((e) => e.almacenId);
@@ -511,7 +522,8 @@ export class EgresosService implements OnModuleInit {
           ? e.solicitante
           : designados.find((u) =>
               rol === 'aprobador'
-                ? u.rol === Rol.aprobador && u.unidadId === e.unidadId
+                ? u.rol === Rol.aprobador &&
+                  u.unidadId === aprobadoraDe.get(e.unidadId)
                 : u.rol === Rol.responsable_almacen &&
                   u.almacenId === e.almacenId,
             );
@@ -810,11 +822,7 @@ export class EgresosService implements OnModuleInit {
     this.exigirEstado(egreso.estado, EstadoEgreso.PENDIENTE_APROBADOR);
     this.exigirPedidoDeLaGestion(egreso, 'aprobar');
 
-    if (user.rol === Rol.aprobador && user.unidadId !== egreso.unidadId) {
-      throw new ForbiddenException(
-        'Solo podés aprobar pedidos de tu propia unidad',
-      );
-    }
+    await this.exigirAprobadorDelPedido(egreso.unidadId, user, 'aprobar');
 
     await this.prisma.$transaction(async (tx) => {
       await this.transicionar(tx, id, EstadoEgreso.PENDIENTE_APROBADOR, {
@@ -875,11 +883,7 @@ export class EgresosService implements OnModuleInit {
         'Este pedido todavía espera al aprobador de unidad',
       );
     }
-    if (user.rol === Rol.aprobador && user.unidadId !== egreso.unidadId) {
-      throw new ForbiddenException(
-        'Solo podés rechazar pedidos de tu propia unidad',
-      );
-    }
+    await this.exigirAprobadorDelPedido(egreso.unidadId, user, 'rechazar');
 
     await this.prisma.$transaction(async (tx) => {
       await this.transicionar(tx, id, egreso.estado, {
@@ -1296,14 +1300,38 @@ export class EgresosService implements OnModuleInit {
 
   /**
    * Que egresos ve cada rol. A diferencia de ingresos/stock, el corte no es solo
-   * por almacen: el solicitador ve LOS SUYOS y el aprobador, los de SU UNIDAD.
+   * por almacen: el solicitador ve LOS SUYOS y el aprobador, los de las unidades
+   * que APRUEBA — la suya más las que delegan en ella (2026-12-04).
    */
   private async alcance(user: AuthenticatedUser) {
     if (user.rol === Rol.solicitador) return { solicitanteId: user.id };
-    if (user.rol === Rol.aprobador) return { unidadId: user.unidadId ?? -1 };
+    if (user.rol === Rol.aprobador) {
+      if (user.unidadId == null) return { unidadId: -1 };
+      const unidades = await unidadesQueAprueba(this.prisma, user.unidadId);
+      return { unidadId: { in: unidades } };
+    }
 
     const almacenes = await almacenesPermitidos(this.prisma, user);
     return almacenes === null ? {} : { almacenId: { in: almacenes } };
+  }
+
+  /**
+   * Un aprobador solo decide pedidos de las unidades que aprueba. El alcance ya
+   * lo acota al cargar el pedido; esto da el mensaje claro y cubre que la
+   * delegación haya cambiado entre la carga y la decisión.
+   */
+  private async exigirAprobadorDelPedido(
+    unidadId: number,
+    user: AuthenticatedUser,
+    accion: 'aprobar' | 'rechazar',
+  ) {
+    if (user.rol !== Rol.aprobador) return;
+    const aprobadora = await unidadAprobadoraDe(this.prisma, unidadId);
+    if (user.unidadId !== aprobadora) {
+      throw new ForbiddenException(
+        `Solo podés ${accion} pedidos de las unidades que aprobás`,
+      );
+    }
   }
 
   /** Los que esperan una decisión de ESTE usuario (su bandeja de entrada). */
