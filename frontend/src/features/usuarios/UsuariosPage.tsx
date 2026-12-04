@@ -324,19 +324,8 @@ export function UsuariosPage() {
                         >
                           {ROL_LABEL[usuario.rol]}
                         </Badge>
-                        {/* Todavía con la contraseña inicial (o una puesta por
-                            otro): no entró nunca, o entró y no la cambió. Acá
-                            y no en Estado: esa columna es angosta y empujaba
-                            las acciones fuera de la tabla. */}
-                        {usuario.conClaveInicial && (
-                          <span
-                            className="flex items-center gap-1 text-xs text-muted-foreground"
-                            title="Todavía no cambió la contraseña inicial"
-                          >
-                            <KeyRound className="size-3" />
-                            Contraseña inicial
-                          </span>
-                        )}
+                        {/* La marca «Contraseña inicial» se quitó el 2026-12-04
+                            (pedido del usuario): no gustaba cómo se veía. */}
                       </div>
                     </TableCell>
                     <TableCell>
