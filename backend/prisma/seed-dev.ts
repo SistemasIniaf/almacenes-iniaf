@@ -244,6 +244,15 @@ async function main() {
       ? (almacenPorNombre.get(u.almacen) ?? null)
       : null;
 
+    // Cuenta ≠ persona: la cuenta nueva nace con su persona.
+    const previa = await prisma.usuario.findUnique({
+      where: { usuario: u.usuario },
+      select: { personaId: true },
+    });
+    const personaId =
+      previa?.personaId ??
+      (await prisma.persona.create({ data: { nombre: mayus(u.nombre) } })).id;
+
     const row = await prisma.usuario.upsert({
       where: { usuario: u.usuario },
       create: {
@@ -254,6 +263,7 @@ async function main() {
         rol: u.rol,
         unidadId,
         almacenId,
+        personaId,
       },
       update: {
         nombre: mayus(u.nombre),
@@ -263,8 +273,23 @@ async function main() {
         unidadId,
         almacenId,
       },
+      select: { id: true, personaId: true, cargo: true },
+    });
+    // Su titular vigente (cuenta ≠ persona, 2026-12-07).
+    const vigente = await prisma.asignacionUsuario.findFirst({
+      where: { usuarioId: row.id, hasta: null },
       select: { id: true },
     });
+    if (!vigente) {
+      await prisma.asignacionUsuario.create({
+        data: {
+          usuarioId: row.id,
+          personaId: row.personaId,
+          cargo: row.cargo,
+          desde: new Date(),
+        },
+      });
+    }
 
     if (u.rol === Rol.observador_almacen) {
       await prisma.usuarioAlmacenObservado.deleteMany({

@@ -10,6 +10,12 @@ import {
 import { Cron, CronExpression } from '@nestjs/schedule';
 
 import { paginated } from '../../common/dto/paginated-result';
+import { resolutorDeConflicto } from '../../common/firma/autoaprobacion';
+import {
+  asignacionVigente,
+  conFirmantes,
+  FIRMA,
+} from '../../common/firma/firma';
 import { bloquearSerie } from '../../common/correlativo/bloquear-serie';
 import { exigirGestionAbierta } from '../../common/cierre/gestion-cerrada';
 import { formatearNumero } from '../../common/formato/numero-documento';
@@ -21,6 +27,7 @@ import {
 import type { Prisma } from '../../generated/prisma/client';
 import { almacenesPermitidos } from '../../common/scope/almacenes-permitidos';
 import {
+  exigirAprobadorActivo,
   unidadAprobadoraDe,
   unidadesAprobadorasDe,
   unidadesQueAprueba,
@@ -90,7 +97,13 @@ const egresoListSelect = {
   almacen: { select: { id: true, nombre: true, abreviatura: true } },
   unidad: { select: { id: true, nombre: true, sigla: true } },
   solicitante: {
-    select: { id: true, nombre: true, cargo: true, usuario: true },
+    select: {
+      id: true,
+      nombre: true,
+      cargo: true,
+      usuario: true,
+      personaId: true,
+    },
   },
   _count: { select: { detalles: true } },
 } as const;
@@ -116,8 +129,16 @@ function conVencimiento<T extends { estado: EstadoEgreso; reservaDesde: Date }>(
  * Quien tiene el pedido AHORA, por el rol que le toca segun el estado. Los
  * cerrados (entregado, anulado, desistido) no lo tiene nadie.
  */
+type RolEspera =
+  | 'solicitante'
+  | 'aprobador'
+  | 'responsable_almacen'
+  // El que debia decidir es la MISMA persona que pidio: lo resuelve el
+  // administrador (ver common/firma/autoaprobacion).
+  | 'administrador';
+
 const ROL_QUE_ESPERA: Partial<
-  Record<EstadoEgreso, 'solicitante' | 'aprobador' | 'responsable_almacen'>
+  Record<EstadoEgreso, Exclude<RolEspera, 'administrador'>>
 > = {
   [EstadoEgreso.BORRADOR]: 'solicitante',
   [EstadoEgreso.DEVUELTO]: 'solicitante',
@@ -130,6 +151,7 @@ type PersonaEspera = {
   nombre: string;
   cargo: string | null;
   usuario: string;
+  personaId: number;
 };
 
 // El lote trae todo lo que la linea NO repite: item, fuente y precio.
@@ -183,10 +205,18 @@ const egresoFullSelect = {
   motivoAnulacion: true,
   updatedAt: true,
   solicitante: {
-    select: { id: true, nombre: true, cargo: true, usuario: true },
+    select: {
+      id: true,
+      nombre: true,
+      cargo: true,
+      usuario: true,
+      personaId: true,
+    },
   },
-  entregadoPor: { select: { id: true, nombre: true, cargo: true } },
-  anuladoPor: { select: { id: true, nombre: true } },
+  // La PERSONA que firmo (su asignacion en la cuenta), no el titular de hoy:
+  // `conFirmantes` las devuelve como `entregadoPor` / `anuladoPor`.
+  entregadoPorAsignacion: FIRMA,
+  anuladoPorAsignacion: FIRMA,
   detalles: {
     select: {
       id: true,
@@ -204,7 +234,7 @@ const egresoFullSelect = {
       estadoNuevo: true,
       motivo: true,
       createdAt: true,
-      usuario: { select: { id: true, nombre: true } },
+      usuarioAsignacion: FIRMA,
     },
     orderBy: { id: 'asc' },
   },
@@ -426,7 +456,13 @@ export class EgresosService implements OnModuleInit {
     const [conTodo] = await this.conEspera([
       conVencimiento(await this.conDisponible(egreso)),
     ]);
-    return conTodo;
+    return {
+      ...conFirmantes(conTodo),
+      // El pedido es de la MISMA persona que mira: no lo puede aprobar ni
+      // entregar (aunque lo pida con otra cuenta). La pantalla esconde esos
+      // botones y lo explica.
+      propio: egreso.solicitante.personaId === user.personaId,
+    };
   }
 
   /**
@@ -488,6 +524,7 @@ export class EgresosService implements OnModuleInit {
           rol: true,
           unidadId: true,
           almacenId: true,
+          personaId: true,
         },
       }),
       this.prisma.egresoHistorial.findMany({
@@ -507,14 +544,21 @@ export class EgresosService implements OnModuleInit {
       if (p.estadoAnterior !== p.estadoNuevo)
         desde.set(p.egresoId, p.createdAt);
     }
-    const persona = ({ id, nombre, cargo, usuario }: PersonaEspera) => ({
+    const persona = ({
+      id,
+      nombre,
+      cargo,
+      usuario,
+    }: Omit<PersonaEspera, 'personaId'>) => ({
       id,
       nombre,
       cargo,
       usuario,
     });
+    // Solo se busca si hace falta: el caso es raro.
+    let resolutor: Awaited<ReturnType<typeof resolutorDeConflicto>> | undefined;
 
-    return egresos.map((e) => {
+    const resultado = egresos.map((e) => {
       const rol = ROL_QUE_ESPERA[e.estado];
       if (!rol) return { ...e, espera: null };
       const designado =
@@ -527,15 +571,32 @@ export class EgresosService implements OnModuleInit {
                 : u.rol === Rol.responsable_almacen &&
                   u.almacenId === e.almacenId,
             );
+      // Quien tendria que decidir es la misma persona que pidio (el jefe que
+      // pide para si, el encargado que pide de su almacen): lo resuelve el
+      // administrador.
+      const conflicto =
+        rol !== 'solicitante' &&
+        designado != null &&
+        designado.personaId === e.solicitante.personaId;
       return {
         ...e,
         espera: {
-          rol,
-          persona: designado ? persona(designado) : null,
+          rol: conflicto ? 'administrador' : rol,
+          persona: conflicto ? null : designado ? persona(designado) : null,
           desde: desde.get(e.id) ?? e.createdAt,
         },
       };
     });
+
+    if (resultado.some((e) => e.espera?.rol === 'administrador')) {
+      resolutor = await resolutorDeConflicto(this.prisma);
+      for (const e of resultado) {
+        if (e.espera?.rol === 'administrador' && resolutor) {
+          e.espera.persona = persona(resolutor);
+        }
+      }
+    }
+    return resultado;
   }
 
   /**
@@ -602,6 +663,7 @@ export class EgresosService implements OnModuleInit {
     }
 
     const almacenId = user.almacenId;
+    await exigirAprobadorActivo(this.prisma, user.unidadId);
 
     const id = await this.prisma.$transaction(async (tx) => {
       // Primero el bloqueo, DESPUES la validacion: al reves, dos pedidos que
@@ -739,6 +801,7 @@ export class EgresosService implements OnModuleInit {
     this.exigirEstado(egreso.estado, ESTADOS_CON_RELOJ);
     this.exigirSolicitante(egreso.solicitanteId, user);
     this.exigirPedidoDeLaGestion(egreso, 'reenviar');
+    await exigirAprobadorActivo(this.prisma, egreso.unidadId);
     // Vencidas las 48 h no se envia: se vacia y hay que volver a elegir.
     await this.exigirReservaVigente(id);
 
@@ -823,6 +886,7 @@ export class EgresosService implements OnModuleInit {
     this.exigirPedidoDeLaGestion(egreso, 'aprobar');
 
     await this.exigirAprobadorDelPedido(egreso.unidadId, user, 'aprobar');
+    await this.exigirNoEsPropio(egreso.solicitanteId, user, 'aprobar');
 
     await this.prisma.$transaction(async (tx) => {
       await this.transicionar(tx, id, EstadoEgreso.PENDIENTE_APROBADOR, {
@@ -884,6 +948,7 @@ export class EgresosService implements OnModuleInit {
       );
     }
     await this.exigirAprobadorDelPedido(egreso.unidadId, user, 'rechazar');
+    await this.exigirNoEsPropio(egreso.solicitanteId, user, 'rechazar');
 
     await this.prisma.$transaction(async (tx) => {
       await this.transicionar(tx, id, egreso.estado, {
@@ -931,6 +996,7 @@ export class EgresosService implements OnModuleInit {
         'Solo podés entregar pedidos de tu propio almacén',
       );
     }
+    await this.exigirNoEsPropio(egreso.solicitanteId, user, 'entregar');
 
     const detalles = await this.prisma.egresoDetalle.findMany({
       where: { egresoId: id },
@@ -1010,6 +1076,7 @@ export class EgresosService implements OnModuleInit {
           estado: EstadoEgreso.ENTREGADO,
           fechaEntrega: new Date(),
           entregadoPorId: user.id,
+          entregadoPorAsignacionId: await asignacionVigente(tx, user.id),
         },
       );
 
@@ -1109,6 +1176,7 @@ export class EgresosService implements OnModuleInit {
       await this.transicionar(tx, id, EstadoEgreso.ENTREGADO, {
         estado: EstadoEgreso.ANULADO,
         anuladoPorId: user.id,
+        anuladoPorAsignacionId: await asignacionVigente(tx, user.id),
         anuladoEn: new Date(),
         motivoAnulacion: dto.motivo.trim(),
       });
@@ -1334,13 +1402,38 @@ export class EgresosService implements OnModuleInit {
     }
   }
 
-  /** Los que esperan una decisión de ESTE usuario (su bandeja de entrada). */
+  /**
+   * Nadie aprueba, rechaza ni entrega SU PROPIO pedido, aunque lo haya pedido
+   * con otra cuenta (2026-12-07): se compara la PERSONA. Ese paso lo resuelve
+   * el administrador (ver common/firma/autoaprobacion).
+   */
+  private async exigirNoEsPropio(
+    solicitanteId: number,
+    user: AuthenticatedUser,
+    accion: 'aprobar' | 'rechazar' | 'entregar',
+  ) {
+    const solicitante = await this.prisma.usuario.findUnique({
+      where: { id: solicitanteId },
+      select: { personaId: true },
+    });
+    if (solicitante?.personaId === user.personaId) {
+      throw new ForbiddenException(
+        `Este pedido es tuyo: no lo podés ${accion}. Lo resuelve el administrador.`,
+      );
+    }
+  }
+
+  /**
+   * Los que esperan una decisión de ESTE usuario (su bandeja de entrada). Los
+   * pedidos de la misma persona quedan afuera: no los puede decidir.
+   */
   private filtroBandeja(user: AuthenticatedUser) {
+    const ajenos = { solicitante: { personaId: { not: user.personaId } } };
     if (user.rol === Rol.aprobador) {
-      return { estado: EstadoEgreso.PENDIENTE_APROBADOR };
+      return { estado: EstadoEgreso.PENDIENTE_APROBADOR, ...ajenos };
     }
     if (user.rol === Rol.responsable_almacen) {
-      return { estado: EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN };
+      return { estado: EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN, ...ajenos };
     }
     // Al solicitante le espera lo que le DEVOLVIERON para corregir. Sus pedidos
     // sin enviar tienen su propia pestaña: ahi nadie le pidio nada todavia.
@@ -1543,11 +1636,7 @@ export class EgresosService implements OnModuleInit {
   }
 
   private async registrarHistorial(
-    tx: {
-      egresoHistorial: {
-        create: (args: { data: Record<string, unknown> }) => Promise<unknown>;
-      };
-    },
+    tx: Prisma.TransactionClient,
     egresoId: number,
     estadoAnterior: EstadoEgreso | null,
     estadoNuevo: EstadoEgreso,
@@ -1560,6 +1649,7 @@ export class EgresosService implements OnModuleInit {
         estadoAnterior,
         estadoNuevo,
         usuarioId: user.id,
+        usuarioAsignacionId: await asignacionVigente(tx, user.id),
         motivo: motivo ?? null,
       },
     });

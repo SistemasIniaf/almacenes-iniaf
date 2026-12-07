@@ -127,6 +127,42 @@ almacenes-institucion/
 
 Todas las entidades incluyen `createdAt DateTime @default(now())` y `updatedAt DateTime @updatedAt`.
 
+## Cuenta ≠ Persona: cuentas de puesto con historial de titulares (2026-12-07)
+
+Pedido de la institución: por cuentas como `resp.nacional` o `aprob.upgi` pasan varias personas, y
+lo ya emitido no puede cambiar cuando cambia el titular (auditoría). Hasta esta fecha los documentos
+guardaban solo la cuenta y leían el nombre en el momento: editar el nombre de `resp.nacional`
+reescribía todos los PDF anteriores.
+
+- **`Persona`** (nombre + **CI**, único): quien firma. **`Usuario.personaId`** = titular vigente;
+  `Usuario.nombre` es una COPIA de su nombre (la mantiene el service, para no unir en cada listado).
+  El CI es obligatorio en el DTO (nullable en la BD solo por cuentas viejas y el super_admin del seed):
+  es lo que reconoce que dos cuentas son de la misma persona.
+- **`AsignacionUsuario`** = historial de titulares (persona, cargo, desde, hasta, motivo, quién lo
+  asignó). Una sola vigente por cuenta (índice parcial `uq_asignacion_vigente_por_usuario`).
+- **Cuentas de PUESTO** (`ROLES_DE_PUESTO`: responsable_almacen, aprobador, admin, super_admin)
+  cambian de titular con **«Cambiar titular»** (`POST /usuarios/:id/cambiar-titular`): cierra la
+  asignación, abre la nueva, contraseña a la inicial y **sube `tokenVersion`** (viaja como `tv` en
+  los dos tokens y lo comparan los dos strategies) → la sesión de quien sale muere al instante. Los
+  pedidos pendientes quedan en la cuenta y los atiende el nuevo. Solicitador y observador son
+  **personales**: no cambian de titular, y una personal que ya figura en pedidos o ingresos no pasa a
+  ser de puesto (`validarCambioDeCategoria`).
+- **Editar nombre/CI CORRIGE a la persona** (en todas sus cuentas y en lo firmado): no es cambiar de
+  persona. El formulario lo dice.
+- **Los documentos apuntan a la ASIGNACIÓN de quien actuó** (`registradoPorAsignacionId`,
+  `anuladoPorAsignacionId`, `entregadoPorAsignacionId`, `usuarioAsignacionId` del historial,
+  `cerradoPorAsignacionId`), además de la cuenta. Se escribe con `asignacionVigente(tx, user.id)` y
+  se lee con `FIRMA` + `conFirmantes()` (`common/firma/firma.ts`), que devuelve `xxxAsignacion` como
+  `xxx` con la forma de siempre — el frontend no cambió. **Toda acción nueva que firme un documento
+  tiene que guardar su asignación.** El solicitante y el responsable de recepción NO la llevan: son
+  cuentas personales.
+- **Nadie aprueba, rechaza ni entrega SU PROPIO pedido, comparando PERSONAS** (`exigirNoEsPropio`;
+  `AuthenticatedUser.personaId` lo carga el strategy de la BD). Ese paso lo resuelve el
+  **administrador** (`common/firma/autoaprobacion.ts`): la espera dice `rol: 'administrador'`,
+  `mi-aprobador` devuelve al admin, la bandeja del aprobador/responsable excluye los propios y la ficha
+  trae `propio`. La delegación de Unidades sigue siendo lo prolijo para unidades de una persona.
+  Pendiente: el admin no tiene bandeja; se entera por la espera del listado.
+
 ## Reglas de unicidad de roles (Opción B: índices únicos parciales en PostgreSQL)
 
 Prisma no soporta índices parciales (`WHERE`) en su DSL — se agregan a mano editando el SQL de la migración generada por `prisma migrate dev`, antes de aplicarla:
@@ -1095,7 +1131,9 @@ Endpoints: `GET /egresos` (+ `pendientesMios=true` = la bandeja de cada rol) · 
   aprobador — autoaprobarse. Con el campo «Pedidos aprobados por» del formulario de Unidades, sus
   pedidos los aprueba el aprobador ACTIVO de otra unidad. **Apunta a una UNIDAD, no a una persona**
   (idea de un compañero, ajustada): así, si cambian al aprobador, sus pedidos pasan solos al nuevo,
-  igual que hoy. La regla vive en `common/scope/unidad-aprobadora.ts` y la usan el alcance y la
+  igual que hoy. **En el formulario se elige al APROBADOR** (lista de aprobadores activos, 2026-12-07)
+  pero se guarda su unidad; al crear una unidad hija se propone el del padre (o en quien el padre
+  delega), solo al elegir el padre para no pisar un cambio manual. La regla vive en `common/scope/unidad-aprobadora.ts` y la usan el alcance y la
   bandeja del aprobador, `aprobar`/`rechazar`, `conEspera` y `GET /usuarios/mi-aprobador`.
   Reglas (`UnidadesService.validarDelegacion`): no en sí misma (también un CHECK en la BD), solo en
   una unidad activa que NO delegue a su vez (sin cadenas, un salto alcanza), una unidad en la que
@@ -1253,6 +1291,12 @@ Notas del frontend (`features/egresos/`, con subcarpetas `components/`, `hooks/`
   del usuario, y el pie pasó de 4 casillas a **3**: *Aprobador de Unidad · Encargado de Almacenes ·
   Recibí conforme*. La casilla «Solicitante» se quitó porque quien pide es quien recibe — su nombre
   salía dos veces en el mismo pie, y una tercera arriba en el bloque de datos.
+- **Sin aprobador no hay pedido** (2026-12-07, pedido del usuario): crear y enviar (también reenviar)
+  exigen que la unidad tenga aprobador ACTIVO, propio o por delegación (`exigirAprobadorActivo`,
+  `common/scope/unidad-aprobadora.ts`, 409). El formulario lo avisa en rojo y deshabilita crear, y
+  `EnviarDialog` ya no deja enviar. Editar un pedido existente sí se puede. El seed crea un
+  `aprob.xxx` por unidad raíz (`sembrarAprobadores`, en el almacén `SEED_APROBADORES_ALMACEN`, default
+  OFNAL). Lo que dice más abajo de «deja enviar» quedó sin efecto.
 - **Enviar pide confirmación y NOMBRA al destinatario** (`EnviarDialog`, compartido por la ficha y el
   listado): enviar no tiene vuelta atrás —el solicitante ya no puede editar ni cancelar— así que no se
   dispara de un clic. El destinatario sale de **`GET /usuarios/mi-aprobador`** (el aprobador activo de

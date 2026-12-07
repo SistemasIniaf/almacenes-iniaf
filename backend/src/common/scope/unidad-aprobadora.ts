@@ -1,3 +1,5 @@
+import { ConflictException } from '@nestjs/common';
+
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -65,4 +67,26 @@ export async function unidadesQueAprueba(
   const ids = delegadas.map((d) => d.id);
   if (propia && propia.unidadAprobadoraId == null) ids.unshift(unidadId);
   return ids;
+}
+
+/**
+ * Sin aprobador no hay pedido (2026-12-07, pedido del usuario): toda unidad
+ * tiene que tener quien apruebe —el suyo o aquel en quien delega—. Antes el
+ * pedido se enviaba igual y quedaba esperando sin nadie que lo viera. Lo
+ * exigen crear y enviar (también el reenvío de un devuelto).
+ */
+export async function exigirAprobadorActivo(
+  prisma: Lector,
+  unidadId: number,
+): Promise<void> {
+  const aprobadora = await unidadAprobadoraDe(prisma, unidadId);
+  const hay = await prisma.usuario.findFirst({
+    where: { rol: 'aprobador', activo: true, unidadId: aprobadora },
+    select: { id: true },
+  });
+  if (!hay) {
+    throw new ConflictException(
+      'Tu unidad no tiene un aprobador de unidad activo: no se pueden registrar ni enviar pedidos hasta que el administrador del sistema designe uno.',
+    );
+  }
 }

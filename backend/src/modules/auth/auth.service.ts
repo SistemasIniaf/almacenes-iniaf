@@ -139,6 +139,8 @@ export class AuthService {
       rol: usuario.rol,
       unidadId: usuario.unidadId,
       almacenId: usuario.almacenId,
+      personaId: usuario.personaId,
+      tokenVersion: usuario.tokenVersion,
     });
 
     // El perfil se arma con la misma consulta que `GET /auth/me`, para que el
@@ -162,6 +164,8 @@ export class AuthService {
         rol: true,
         unidadId: true,
         almacenId: true,
+        personaId: true,
+        tokenVersion: true,
         unidad: { select: { id: true, nombre: true, sigla: true } },
         almacen: { select: { id: true, nombre: true } },
       },
@@ -224,10 +228,12 @@ export class AuthService {
       rol: user.rol,
       unidadId: user.unidadId,
       almacenId: user.almacenId,
+      tv: user.tokenVersion,
     };
     const refreshPayload: JwtRefreshPayload = {
       sub: user.id,
       usuario: user.usuario,
+      tv: user.tokenVersion,
     };
 
     const [accessToken, refreshToken] = await Promise.all([

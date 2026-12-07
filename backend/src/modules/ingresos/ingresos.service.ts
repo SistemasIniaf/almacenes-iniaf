@@ -35,6 +35,11 @@ import {
   Rol,
   TipoMovimiento,
 } from '../../generated/prisma/enums';
+import {
+  asignacionVigente,
+  conFirmantes,
+  FIRMA,
+} from '../../common/firma/firma';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
 import { AnularIngresoDto } from './dto/anular-ingreso.dto';
@@ -174,8 +179,10 @@ const ingresoFullSelect = {
   fuenteFinanciamiento: { select: { id: true, nombre: true } },
   responsableConformidad: { select: { id: true, nombre: true, cargo: true } },
   unidadSolicitante: { select: { id: true, nombre: true, sigla: true } },
-  registradoPor: { select: { id: true, nombre: true, cargo: true } },
-  anuladoPor: { select: { id: true, nombre: true } },
+  // La PERSONA que firmo, no el titular de hoy de la cuenta (ver
+  // common/firma): `conFirmantes` las devuelve como `registradoPor` / `anuladoPor`.
+  registradoPorAsignacion: FIRMA,
+  anuladoPorAsignacion: FIRMA,
   detalles: {
     select: {
       id: true,
@@ -320,7 +327,7 @@ export class IngresosService {
       throw new NotFoundException(`No existe el ingreso con id ${id}`);
     }
     await this.verificarScope(ingreso.almacenId, user);
-    return ingreso;
+    return conFirmantes(ingreso);
   }
 
   // ---------------------------------------------------------------------------
@@ -377,6 +384,7 @@ export class IngresosService {
           fechaIngreso,
           almacenId,
           registradoPorId: user.id,
+          registradoPorAsignacionId: await asignacionVigente(tx, user.id),
           ...this.datosDesdeDto(dto),
         },
         select: { id: true },
@@ -610,6 +618,7 @@ export class IngresosService {
         data: {
           estado: EstadoIngreso.ANULADO,
           anuladoPorId: user.id,
+          anuladoPorAsignacionId: await asignacionVigente(tx, user.id),
           anuladoEn: new Date(),
           motivoAnulacion: dto.motivo.trim(),
         },

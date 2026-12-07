@@ -35,11 +35,18 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
         activo: true,
         unidadId: true,
         almacenId: true,
+        personaId: true,
+        tokenVersion: true,
       },
     });
 
     if (!usuario || !usuario.activo) {
       throw new UnauthorizedException('Usuario inexistente o inactivo');
+    }
+    // La cuenta cambio de titular despues de emitir este token: es la sesion
+    // de la persona anterior.
+    if ((payload.tv ?? 0) !== usuario.tokenVersion) {
+      throw new UnauthorizedException('La sesion ya no es valida');
     }
 
     return {
@@ -48,6 +55,8 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       rol: usuario.rol,
       unidadId: usuario.unidadId,
       almacenId: usuario.almacenId,
+      personaId: usuario.personaId,
+      tokenVersion: usuario.tokenVersion,
     };
   }
 }

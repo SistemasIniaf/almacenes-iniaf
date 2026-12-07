@@ -14,6 +14,11 @@ import { gestionDe, inicioDeGestion } from '../../common/fechas/zona-horaria';
 import { formatearNumero } from '../../common/formato/numero-documento';
 import { Prisma } from '../../generated/prisma/client';
 import { EstadoEgreso, EstadoIngreso } from '../../generated/prisma/enums';
+import {
+  asignacionVigente,
+  conFirmantes,
+  FIRMA,
+} from '../../common/firma/firma';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
 import { CerrarGestionDto } from './dto/cerrar-gestion.dto';
@@ -291,6 +296,7 @@ export class CierresService {
             gestion: pendiente,
             anticipado,
             cerradoPorId: user.id,
+            cerradoPorAsignacionId: await asignacionVigente(tx, user.id),
             valorInicial: 0,
             valorEntradas: 0,
             valorSalidas: 0,
@@ -610,7 +616,7 @@ export class CierresService {
       }),
       this.prisma.cierreGestion.count({ where }),
     ]);
-    return paginated(data, total, page, pageSize);
+    return paginated(conFirmantes(data), total, page, pageSize);
   }
 
   /**
@@ -654,7 +660,7 @@ export class CierresService {
     if (!cierre) throw new NotFoundException(`No existe el cierre ${id}`);
 
     return {
-      ...cierre,
+      ...conFirmantes(cierre),
       documentos: await this.documentosDeLaGestion(
         cierre.almacen.id,
         cierre.gestion,
@@ -713,5 +719,6 @@ const cierreSelect = {
   valorSalidas: true,
   valorFinal: true,
   almacen: { select: { id: true, nombre: true, abreviatura: true } },
-  cerradoPor: { select: { id: true, nombre: true, usuario: true } },
+  // Quien cerro (la persona, ver common/firma).
+  cerradoPorAsignacion: FIRMA,
 } satisfies Prisma.CierreGestionSelect;

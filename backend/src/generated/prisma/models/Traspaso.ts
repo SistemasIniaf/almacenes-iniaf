@@ -44,6 +44,7 @@ export type TraspasoAvgAggregateOutputType = {
   almacenOrigenId: number | null
   almacenDestinoId: number | null
   registradoPorId: number | null
+  registradoPorAsignacionId: number | null
 }
 
 export type TraspasoSumAggregateOutputType = {
@@ -53,6 +54,7 @@ export type TraspasoSumAggregateOutputType = {
   almacenOrigenId: number | null
   almacenDestinoId: number | null
   registradoPorId: number | null
+  registradoPorAsignacionId: number | null
 }
 
 export type TraspasoMinAggregateOutputType = {
@@ -64,6 +66,7 @@ export type TraspasoMinAggregateOutputType = {
   fecha: Date | null
   observacion: string | null
   registradoPorId: number | null
+  registradoPorAsignacionId: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -77,6 +80,7 @@ export type TraspasoMaxAggregateOutputType = {
   fecha: Date | null
   observacion: string | null
   registradoPorId: number | null
+  registradoPorAsignacionId: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -90,6 +94,7 @@ export type TraspasoCountAggregateOutputType = {
   fecha: number
   observacion: number
   registradoPorId: number
+  registradoPorAsignacionId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -103,6 +108,7 @@ export type TraspasoAvgAggregateInputType = {
   almacenOrigenId?: true
   almacenDestinoId?: true
   registradoPorId?: true
+  registradoPorAsignacionId?: true
 }
 
 export type TraspasoSumAggregateInputType = {
@@ -112,6 +118,7 @@ export type TraspasoSumAggregateInputType = {
   almacenOrigenId?: true
   almacenDestinoId?: true
   registradoPorId?: true
+  registradoPorAsignacionId?: true
 }
 
 export type TraspasoMinAggregateInputType = {
@@ -123,6 +130,7 @@ export type TraspasoMinAggregateInputType = {
   fecha?: true
   observacion?: true
   registradoPorId?: true
+  registradoPorAsignacionId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -136,6 +144,7 @@ export type TraspasoMaxAggregateInputType = {
   fecha?: true
   observacion?: true
   registradoPorId?: true
+  registradoPorAsignacionId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -149,6 +158,7 @@ export type TraspasoCountAggregateInputType = {
   fecha?: true
   observacion?: true
   registradoPorId?: true
+  registradoPorAsignacionId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -249,6 +259,7 @@ export type TraspasoGroupByOutputType = {
   fecha: Date
   observacion: string
   registradoPorId: number
+  registradoPorAsignacionId: number
   createdAt: Date
   updatedAt: Date
   _count: TraspasoCountAggregateOutputType | null
@@ -285,11 +296,13 @@ export type TraspasoWhereInput = {
   fecha?: Prisma.DateTimeFilter<"Traspaso"> | Date | string
   observacion?: Prisma.StringFilter<"Traspaso"> | string
   registradoPorId?: Prisma.IntFilter<"Traspaso"> | number
+  registradoPorAsignacionId?: Prisma.IntFilter<"Traspaso"> | number
   createdAt?: Prisma.DateTimeFilter<"Traspaso"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Traspaso"> | Date | string
   almacenOrigen?: Prisma.XOR<Prisma.AlmacenScalarRelationFilter, Prisma.AlmacenWhereInput>
   almacenDestino?: Prisma.XOR<Prisma.AlmacenScalarRelationFilter, Prisma.AlmacenWhereInput>
   registradoPor?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
+  registradoPorAsignacion?: Prisma.XOR<Prisma.AsignacionUsuarioScalarRelationFilter, Prisma.AsignacionUsuarioWhereInput>
   detalles?: Prisma.TraspasoDetalleListRelationFilter
   ingresos?: Prisma.IngresoListRelationFilter
   movimientos?: Prisma.MovimientoKardexListRelationFilter
@@ -304,11 +317,13 @@ export type TraspasoOrderByWithRelationInput = {
   fecha?: Prisma.SortOrder
   observacion?: Prisma.SortOrder
   registradoPorId?: Prisma.SortOrder
+  registradoPorAsignacionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   almacenOrigen?: Prisma.AlmacenOrderByWithRelationInput
   almacenDestino?: Prisma.AlmacenOrderByWithRelationInput
   registradoPor?: Prisma.UsuarioOrderByWithRelationInput
+  registradoPorAsignacion?: Prisma.AsignacionUsuarioOrderByWithRelationInput
   detalles?: Prisma.TraspasoDetalleOrderByRelationAggregateInput
   ingresos?: Prisma.IngresoOrderByRelationAggregateInput
   movimientos?: Prisma.MovimientoKardexOrderByRelationAggregateInput
@@ -327,11 +342,13 @@ export type TraspasoWhereUniqueInput = Prisma.AtLeast<{
   fecha?: Prisma.DateTimeFilter<"Traspaso"> | Date | string
   observacion?: Prisma.StringFilter<"Traspaso"> | string
   registradoPorId?: Prisma.IntFilter<"Traspaso"> | number
+  registradoPorAsignacionId?: Prisma.IntFilter<"Traspaso"> | number
   createdAt?: Prisma.DateTimeFilter<"Traspaso"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Traspaso"> | Date | string
   almacenOrigen?: Prisma.XOR<Prisma.AlmacenScalarRelationFilter, Prisma.AlmacenWhereInput>
   almacenDestino?: Prisma.XOR<Prisma.AlmacenScalarRelationFilter, Prisma.AlmacenWhereInput>
   registradoPor?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
+  registradoPorAsignacion?: Prisma.XOR<Prisma.AsignacionUsuarioScalarRelationFilter, Prisma.AsignacionUsuarioWhereInput>
   detalles?: Prisma.TraspasoDetalleListRelationFilter
   ingresos?: Prisma.IngresoListRelationFilter
   movimientos?: Prisma.MovimientoKardexListRelationFilter
@@ -346,6 +363,7 @@ export type TraspasoOrderByWithAggregationInput = {
   fecha?: Prisma.SortOrder
   observacion?: Prisma.SortOrder
   registradoPorId?: Prisma.SortOrder
+  registradoPorAsignacionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.TraspasoCountOrderByAggregateInput
@@ -367,6 +385,7 @@ export type TraspasoScalarWhereWithAggregatesInput = {
   fecha?: Prisma.DateTimeWithAggregatesFilter<"Traspaso"> | Date | string
   observacion?: Prisma.StringWithAggregatesFilter<"Traspaso"> | string
   registradoPorId?: Prisma.IntWithAggregatesFilter<"Traspaso"> | number
+  registradoPorAsignacionId?: Prisma.IntWithAggregatesFilter<"Traspaso"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Traspaso"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Traspaso"> | Date | string
 }
@@ -381,6 +400,7 @@ export type TraspasoCreateInput = {
   almacenOrigen: Prisma.AlmacenCreateNestedOneWithoutTraspasosSalientesInput
   almacenDestino: Prisma.AlmacenCreateNestedOneWithoutTraspasosEntrantesInput
   registradoPor: Prisma.UsuarioCreateNestedOneWithoutTraspasosRegistradosInput
+  registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutTraspasosRegistradosInput
   detalles?: Prisma.TraspasoDetalleCreateNestedManyWithoutTraspasoInput
   ingresos?: Prisma.IngresoCreateNestedManyWithoutTraspasoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutTraspasoInput
@@ -395,6 +415,7 @@ export type TraspasoUncheckedCreateInput = {
   fecha: Date | string
   observacion: string
   registradoPorId: number
+  registradoPorAsignacionId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutTraspasoInput
@@ -412,6 +433,7 @@ export type TraspasoUpdateInput = {
   almacenOrigen?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosSalientesNestedInput
   almacenDestino?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosEntrantesNestedInput
   registradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
+  registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
   detalles?: Prisma.TraspasoDetalleUpdateManyWithoutTraspasoNestedInput
   ingresos?: Prisma.IngresoUpdateManyWithoutTraspasoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutTraspasoNestedInput
@@ -426,6 +448,7 @@ export type TraspasoUncheckedUpdateInput = {
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observacion?: Prisma.StringFieldUpdateOperationsInput | string
   registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutTraspasoNestedInput
@@ -442,6 +465,7 @@ export type TraspasoCreateManyInput = {
   fecha: Date | string
   observacion: string
   registradoPorId: number
+  registradoPorAsignacionId: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -464,6 +488,7 @@ export type TraspasoUncheckedUpdateManyInput = {
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observacion?: Prisma.StringFieldUpdateOperationsInput | string
   registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -498,6 +523,7 @@ export type TraspasoCountOrderByAggregateInput = {
   fecha?: Prisma.SortOrder
   observacion?: Prisma.SortOrder
   registradoPorId?: Prisma.SortOrder
+  registradoPorAsignacionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -509,6 +535,7 @@ export type TraspasoAvgOrderByAggregateInput = {
   almacenOrigenId?: Prisma.SortOrder
   almacenDestinoId?: Prisma.SortOrder
   registradoPorId?: Prisma.SortOrder
+  registradoPorAsignacionId?: Prisma.SortOrder
 }
 
 export type TraspasoMaxOrderByAggregateInput = {
@@ -520,6 +547,7 @@ export type TraspasoMaxOrderByAggregateInput = {
   fecha?: Prisma.SortOrder
   observacion?: Prisma.SortOrder
   registradoPorId?: Prisma.SortOrder
+  registradoPorAsignacionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -533,6 +561,7 @@ export type TraspasoMinOrderByAggregateInput = {
   fecha?: Prisma.SortOrder
   observacion?: Prisma.SortOrder
   registradoPorId?: Prisma.SortOrder
+  registradoPorAsignacionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -544,6 +573,7 @@ export type TraspasoSumOrderByAggregateInput = {
   almacenOrigenId?: Prisma.SortOrder
   almacenDestinoId?: Prisma.SortOrder
   registradoPorId?: Prisma.SortOrder
+  registradoPorAsignacionId?: Prisma.SortOrder
 }
 
 export type TraspasoScalarRelationFilter = {
@@ -677,6 +707,48 @@ export type TraspasoUncheckedUpdateManyWithoutRegistradoPorNestedInput = {
   deleteMany?: Prisma.TraspasoScalarWhereInput | Prisma.TraspasoScalarWhereInput[]
 }
 
+export type TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput = {
+  create?: Prisma.XOR<Prisma.TraspasoCreateWithoutRegistradoPorAsignacionInput, Prisma.TraspasoUncheckedCreateWithoutRegistradoPorAsignacionInput> | Prisma.TraspasoCreateWithoutRegistradoPorAsignacionInput[] | Prisma.TraspasoUncheckedCreateWithoutRegistradoPorAsignacionInput[]
+  connectOrCreate?: Prisma.TraspasoCreateOrConnectWithoutRegistradoPorAsignacionInput | Prisma.TraspasoCreateOrConnectWithoutRegistradoPorAsignacionInput[]
+  createMany?: Prisma.TraspasoCreateManyRegistradoPorAsignacionInputEnvelope
+  connect?: Prisma.TraspasoWhereUniqueInput | Prisma.TraspasoWhereUniqueInput[]
+}
+
+export type TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput = {
+  create?: Prisma.XOR<Prisma.TraspasoCreateWithoutRegistradoPorAsignacionInput, Prisma.TraspasoUncheckedCreateWithoutRegistradoPorAsignacionInput> | Prisma.TraspasoCreateWithoutRegistradoPorAsignacionInput[] | Prisma.TraspasoUncheckedCreateWithoutRegistradoPorAsignacionInput[]
+  connectOrCreate?: Prisma.TraspasoCreateOrConnectWithoutRegistradoPorAsignacionInput | Prisma.TraspasoCreateOrConnectWithoutRegistradoPorAsignacionInput[]
+  createMany?: Prisma.TraspasoCreateManyRegistradoPorAsignacionInputEnvelope
+  connect?: Prisma.TraspasoWhereUniqueInput | Prisma.TraspasoWhereUniqueInput[]
+}
+
+export type TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput = {
+  create?: Prisma.XOR<Prisma.TraspasoCreateWithoutRegistradoPorAsignacionInput, Prisma.TraspasoUncheckedCreateWithoutRegistradoPorAsignacionInput> | Prisma.TraspasoCreateWithoutRegistradoPorAsignacionInput[] | Prisma.TraspasoUncheckedCreateWithoutRegistradoPorAsignacionInput[]
+  connectOrCreate?: Prisma.TraspasoCreateOrConnectWithoutRegistradoPorAsignacionInput | Prisma.TraspasoCreateOrConnectWithoutRegistradoPorAsignacionInput[]
+  upsert?: Prisma.TraspasoUpsertWithWhereUniqueWithoutRegistradoPorAsignacionInput | Prisma.TraspasoUpsertWithWhereUniqueWithoutRegistradoPorAsignacionInput[]
+  createMany?: Prisma.TraspasoCreateManyRegistradoPorAsignacionInputEnvelope
+  set?: Prisma.TraspasoWhereUniqueInput | Prisma.TraspasoWhereUniqueInput[]
+  disconnect?: Prisma.TraspasoWhereUniqueInput | Prisma.TraspasoWhereUniqueInput[]
+  delete?: Prisma.TraspasoWhereUniqueInput | Prisma.TraspasoWhereUniqueInput[]
+  connect?: Prisma.TraspasoWhereUniqueInput | Prisma.TraspasoWhereUniqueInput[]
+  update?: Prisma.TraspasoUpdateWithWhereUniqueWithoutRegistradoPorAsignacionInput | Prisma.TraspasoUpdateWithWhereUniqueWithoutRegistradoPorAsignacionInput[]
+  updateMany?: Prisma.TraspasoUpdateManyWithWhereWithoutRegistradoPorAsignacionInput | Prisma.TraspasoUpdateManyWithWhereWithoutRegistradoPorAsignacionInput[]
+  deleteMany?: Prisma.TraspasoScalarWhereInput | Prisma.TraspasoScalarWhereInput[]
+}
+
+export type TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput = {
+  create?: Prisma.XOR<Prisma.TraspasoCreateWithoutRegistradoPorAsignacionInput, Prisma.TraspasoUncheckedCreateWithoutRegistradoPorAsignacionInput> | Prisma.TraspasoCreateWithoutRegistradoPorAsignacionInput[] | Prisma.TraspasoUncheckedCreateWithoutRegistradoPorAsignacionInput[]
+  connectOrCreate?: Prisma.TraspasoCreateOrConnectWithoutRegistradoPorAsignacionInput | Prisma.TraspasoCreateOrConnectWithoutRegistradoPorAsignacionInput[]
+  upsert?: Prisma.TraspasoUpsertWithWhereUniqueWithoutRegistradoPorAsignacionInput | Prisma.TraspasoUpsertWithWhereUniqueWithoutRegistradoPorAsignacionInput[]
+  createMany?: Prisma.TraspasoCreateManyRegistradoPorAsignacionInputEnvelope
+  set?: Prisma.TraspasoWhereUniqueInput | Prisma.TraspasoWhereUniqueInput[]
+  disconnect?: Prisma.TraspasoWhereUniqueInput | Prisma.TraspasoWhereUniqueInput[]
+  delete?: Prisma.TraspasoWhereUniqueInput | Prisma.TraspasoWhereUniqueInput[]
+  connect?: Prisma.TraspasoWhereUniqueInput | Prisma.TraspasoWhereUniqueInput[]
+  update?: Prisma.TraspasoUpdateWithWhereUniqueWithoutRegistradoPorAsignacionInput | Prisma.TraspasoUpdateWithWhereUniqueWithoutRegistradoPorAsignacionInput[]
+  updateMany?: Prisma.TraspasoUpdateManyWithWhereWithoutRegistradoPorAsignacionInput | Prisma.TraspasoUpdateManyWithWhereWithoutRegistradoPorAsignacionInput[]
+  deleteMany?: Prisma.TraspasoScalarWhereInput | Prisma.TraspasoScalarWhereInput[]
+}
+
 export type TraspasoCreateNestedOneWithoutIngresosInput = {
   create?: Prisma.XOR<Prisma.TraspasoCreateWithoutIngresosInput, Prisma.TraspasoUncheckedCreateWithoutIngresosInput>
   connectOrCreate?: Prisma.TraspasoCreateOrConnectWithoutIngresosInput
@@ -732,6 +804,7 @@ export type TraspasoCreateWithoutAlmacenOrigenInput = {
   updatedAt?: Date | string
   almacenDestino: Prisma.AlmacenCreateNestedOneWithoutTraspasosEntrantesInput
   registradoPor: Prisma.UsuarioCreateNestedOneWithoutTraspasosRegistradosInput
+  registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutTraspasosRegistradosInput
   detalles?: Prisma.TraspasoDetalleCreateNestedManyWithoutTraspasoInput
   ingresos?: Prisma.IngresoCreateNestedManyWithoutTraspasoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutTraspasoInput
@@ -745,6 +818,7 @@ export type TraspasoUncheckedCreateWithoutAlmacenOrigenInput = {
   fecha: Date | string
   observacion: string
   registradoPorId: number
+  registradoPorAsignacionId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutTraspasoInput
@@ -771,6 +845,7 @@ export type TraspasoCreateWithoutAlmacenDestinoInput = {
   updatedAt?: Date | string
   almacenOrigen: Prisma.AlmacenCreateNestedOneWithoutTraspasosSalientesInput
   registradoPor: Prisma.UsuarioCreateNestedOneWithoutTraspasosRegistradosInput
+  registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutTraspasosRegistradosInput
   detalles?: Prisma.TraspasoDetalleCreateNestedManyWithoutTraspasoInput
   ingresos?: Prisma.IngresoCreateNestedManyWithoutTraspasoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutTraspasoInput
@@ -784,6 +859,7 @@ export type TraspasoUncheckedCreateWithoutAlmacenDestinoInput = {
   fecha: Date | string
   observacion: string
   registradoPorId: number
+  registradoPorAsignacionId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutTraspasoInput
@@ -829,6 +905,7 @@ export type TraspasoScalarWhereInput = {
   fecha?: Prisma.DateTimeFilter<"Traspaso"> | Date | string
   observacion?: Prisma.StringFilter<"Traspaso"> | string
   registradoPorId?: Prisma.IntFilter<"Traspaso"> | number
+  registradoPorAsignacionId?: Prisma.IntFilter<"Traspaso"> | number
   createdAt?: Prisma.DateTimeFilter<"Traspaso"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Traspaso"> | Date | string
 }
@@ -858,6 +935,7 @@ export type TraspasoCreateWithoutRegistradoPorInput = {
   updatedAt?: Date | string
   almacenOrigen: Prisma.AlmacenCreateNestedOneWithoutTraspasosSalientesInput
   almacenDestino: Prisma.AlmacenCreateNestedOneWithoutTraspasosEntrantesInput
+  registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutTraspasosRegistradosInput
   detalles?: Prisma.TraspasoDetalleCreateNestedManyWithoutTraspasoInput
   ingresos?: Prisma.IngresoCreateNestedManyWithoutTraspasoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutTraspasoInput
@@ -871,6 +949,7 @@ export type TraspasoUncheckedCreateWithoutRegistradoPorInput = {
   almacenDestinoId: number
   fecha: Date | string
   observacion: string
+  registradoPorAsignacionId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutTraspasoInput
@@ -904,6 +983,63 @@ export type TraspasoUpdateManyWithWhereWithoutRegistradoPorInput = {
   data: Prisma.XOR<Prisma.TraspasoUpdateManyMutationInput, Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorInput>
 }
 
+export type TraspasoCreateWithoutRegistradoPorAsignacionInput = {
+  numero: number
+  gestion: number
+  fecha: Date | string
+  observacion: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  almacenOrigen: Prisma.AlmacenCreateNestedOneWithoutTraspasosSalientesInput
+  almacenDestino: Prisma.AlmacenCreateNestedOneWithoutTraspasosEntrantesInput
+  registradoPor: Prisma.UsuarioCreateNestedOneWithoutTraspasosRegistradosInput
+  detalles?: Prisma.TraspasoDetalleCreateNestedManyWithoutTraspasoInput
+  ingresos?: Prisma.IngresoCreateNestedManyWithoutTraspasoInput
+  movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutTraspasoInput
+}
+
+export type TraspasoUncheckedCreateWithoutRegistradoPorAsignacionInput = {
+  id?: number
+  numero: number
+  gestion: number
+  almacenOrigenId: number
+  almacenDestinoId: number
+  fecha: Date | string
+  observacion: string
+  registradoPorId: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  detalles?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutTraspasoInput
+  ingresos?: Prisma.IngresoUncheckedCreateNestedManyWithoutTraspasoInput
+  movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutTraspasoInput
+}
+
+export type TraspasoCreateOrConnectWithoutRegistradoPorAsignacionInput = {
+  where: Prisma.TraspasoWhereUniqueInput
+  create: Prisma.XOR<Prisma.TraspasoCreateWithoutRegistradoPorAsignacionInput, Prisma.TraspasoUncheckedCreateWithoutRegistradoPorAsignacionInput>
+}
+
+export type TraspasoCreateManyRegistradoPorAsignacionInputEnvelope = {
+  data: Prisma.TraspasoCreateManyRegistradoPorAsignacionInput | Prisma.TraspasoCreateManyRegistradoPorAsignacionInput[]
+  skipDuplicates?: boolean
+}
+
+export type TraspasoUpsertWithWhereUniqueWithoutRegistradoPorAsignacionInput = {
+  where: Prisma.TraspasoWhereUniqueInput
+  update: Prisma.XOR<Prisma.TraspasoUpdateWithoutRegistradoPorAsignacionInput, Prisma.TraspasoUncheckedUpdateWithoutRegistradoPorAsignacionInput>
+  create: Prisma.XOR<Prisma.TraspasoCreateWithoutRegistradoPorAsignacionInput, Prisma.TraspasoUncheckedCreateWithoutRegistradoPorAsignacionInput>
+}
+
+export type TraspasoUpdateWithWhereUniqueWithoutRegistradoPorAsignacionInput = {
+  where: Prisma.TraspasoWhereUniqueInput
+  data: Prisma.XOR<Prisma.TraspasoUpdateWithoutRegistradoPorAsignacionInput, Prisma.TraspasoUncheckedUpdateWithoutRegistradoPorAsignacionInput>
+}
+
+export type TraspasoUpdateManyWithWhereWithoutRegistradoPorAsignacionInput = {
+  where: Prisma.TraspasoScalarWhereInput
+  data: Prisma.XOR<Prisma.TraspasoUpdateManyMutationInput, Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionInput>
+}
+
 export type TraspasoCreateWithoutIngresosInput = {
   numero: number
   gestion: number
@@ -914,6 +1050,7 @@ export type TraspasoCreateWithoutIngresosInput = {
   almacenOrigen: Prisma.AlmacenCreateNestedOneWithoutTraspasosSalientesInput
   almacenDestino: Prisma.AlmacenCreateNestedOneWithoutTraspasosEntrantesInput
   registradoPor: Prisma.UsuarioCreateNestedOneWithoutTraspasosRegistradosInput
+  registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutTraspasosRegistradosInput
   detalles?: Prisma.TraspasoDetalleCreateNestedManyWithoutTraspasoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutTraspasoInput
 }
@@ -927,6 +1064,7 @@ export type TraspasoUncheckedCreateWithoutIngresosInput = {
   fecha: Date | string
   observacion: string
   registradoPorId: number
+  registradoPorAsignacionId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutTraspasoInput
@@ -959,6 +1097,7 @@ export type TraspasoUpdateWithoutIngresosInput = {
   almacenOrigen?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosSalientesNestedInput
   almacenDestino?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosEntrantesNestedInput
   registradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
+  registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
   detalles?: Prisma.TraspasoDetalleUpdateManyWithoutTraspasoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutTraspasoNestedInput
 }
@@ -972,6 +1111,7 @@ export type TraspasoUncheckedUpdateWithoutIngresosInput = {
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observacion?: Prisma.StringFieldUpdateOperationsInput | string
   registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutTraspasoNestedInput
@@ -988,6 +1128,7 @@ export type TraspasoCreateWithoutMovimientosInput = {
   almacenOrigen: Prisma.AlmacenCreateNestedOneWithoutTraspasosSalientesInput
   almacenDestino: Prisma.AlmacenCreateNestedOneWithoutTraspasosEntrantesInput
   registradoPor: Prisma.UsuarioCreateNestedOneWithoutTraspasosRegistradosInput
+  registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutTraspasosRegistradosInput
   detalles?: Prisma.TraspasoDetalleCreateNestedManyWithoutTraspasoInput
   ingresos?: Prisma.IngresoCreateNestedManyWithoutTraspasoInput
 }
@@ -1001,6 +1142,7 @@ export type TraspasoUncheckedCreateWithoutMovimientosInput = {
   fecha: Date | string
   observacion: string
   registradoPorId: number
+  registradoPorAsignacionId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutTraspasoInput
@@ -1033,6 +1175,7 @@ export type TraspasoUpdateWithoutMovimientosInput = {
   almacenOrigen?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosSalientesNestedInput
   almacenDestino?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosEntrantesNestedInput
   registradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
+  registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
   detalles?: Prisma.TraspasoDetalleUpdateManyWithoutTraspasoNestedInput
   ingresos?: Prisma.IngresoUpdateManyWithoutTraspasoNestedInput
 }
@@ -1046,6 +1189,7 @@ export type TraspasoUncheckedUpdateWithoutMovimientosInput = {
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observacion?: Prisma.StringFieldUpdateOperationsInput | string
   registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutTraspasoNestedInput
@@ -1062,6 +1206,7 @@ export type TraspasoCreateWithoutDetallesInput = {
   almacenOrigen: Prisma.AlmacenCreateNestedOneWithoutTraspasosSalientesInput
   almacenDestino: Prisma.AlmacenCreateNestedOneWithoutTraspasosEntrantesInput
   registradoPor: Prisma.UsuarioCreateNestedOneWithoutTraspasosRegistradosInput
+  registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutTraspasosRegistradosInput
   ingresos?: Prisma.IngresoCreateNestedManyWithoutTraspasoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutTraspasoInput
 }
@@ -1075,6 +1220,7 @@ export type TraspasoUncheckedCreateWithoutDetallesInput = {
   fecha: Date | string
   observacion: string
   registradoPorId: number
+  registradoPorAsignacionId: number
   createdAt?: Date | string
   updatedAt?: Date | string
   ingresos?: Prisma.IngresoUncheckedCreateNestedManyWithoutTraspasoInput
@@ -1107,6 +1253,7 @@ export type TraspasoUpdateWithoutDetallesInput = {
   almacenOrigen?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosSalientesNestedInput
   almacenDestino?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosEntrantesNestedInput
   registradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
+  registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
   ingresos?: Prisma.IngresoUpdateManyWithoutTraspasoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutTraspasoNestedInput
 }
@@ -1120,6 +1267,7 @@ export type TraspasoUncheckedUpdateWithoutDetallesInput = {
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observacion?: Prisma.StringFieldUpdateOperationsInput | string
   registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ingresos?: Prisma.IngresoUncheckedUpdateManyWithoutTraspasoNestedInput
@@ -1134,6 +1282,7 @@ export type TraspasoCreateManyAlmacenOrigenInput = {
   fecha: Date | string
   observacion: string
   registradoPorId: number
+  registradoPorAsignacionId: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1146,6 +1295,7 @@ export type TraspasoCreateManyAlmacenDestinoInput = {
   fecha: Date | string
   observacion: string
   registradoPorId: number
+  registradoPorAsignacionId: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1159,6 +1309,7 @@ export type TraspasoUpdateWithoutAlmacenOrigenInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacenDestino?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosEntrantesNestedInput
   registradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
+  registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
   detalles?: Prisma.TraspasoDetalleUpdateManyWithoutTraspasoNestedInput
   ingresos?: Prisma.IngresoUpdateManyWithoutTraspasoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutTraspasoNestedInput
@@ -1172,6 +1323,7 @@ export type TraspasoUncheckedUpdateWithoutAlmacenOrigenInput = {
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observacion?: Prisma.StringFieldUpdateOperationsInput | string
   registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutTraspasoNestedInput
@@ -1187,6 +1339,7 @@ export type TraspasoUncheckedUpdateManyWithoutAlmacenOrigenInput = {
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observacion?: Prisma.StringFieldUpdateOperationsInput | string
   registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1200,6 +1353,7 @@ export type TraspasoUpdateWithoutAlmacenDestinoInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacenOrigen?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosSalientesNestedInput
   registradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
+  registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
   detalles?: Prisma.TraspasoDetalleUpdateManyWithoutTraspasoNestedInput
   ingresos?: Prisma.IngresoUpdateManyWithoutTraspasoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutTraspasoNestedInput
@@ -1213,6 +1367,7 @@ export type TraspasoUncheckedUpdateWithoutAlmacenDestinoInput = {
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observacion?: Prisma.StringFieldUpdateOperationsInput | string
   registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutTraspasoNestedInput
@@ -1228,6 +1383,7 @@ export type TraspasoUncheckedUpdateManyWithoutAlmacenDestinoInput = {
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observacion?: Prisma.StringFieldUpdateOperationsInput | string
   registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1240,6 +1396,7 @@ export type TraspasoCreateManyRegistradoPorInput = {
   almacenDestinoId: number
   fecha: Date | string
   observacion: string
+  registradoPorAsignacionId: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1253,6 +1410,7 @@ export type TraspasoUpdateWithoutRegistradoPorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacenOrigen?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosSalientesNestedInput
   almacenDestino?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosEntrantesNestedInput
+  registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
   detalles?: Prisma.TraspasoDetalleUpdateManyWithoutTraspasoNestedInput
   ingresos?: Prisma.IngresoUpdateManyWithoutTraspasoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutTraspasoNestedInput
@@ -1266,6 +1424,7 @@ export type TraspasoUncheckedUpdateWithoutRegistradoPorInput = {
   almacenDestinoId?: Prisma.IntFieldUpdateOperationsInput | number
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observacion?: Prisma.StringFieldUpdateOperationsInput | string
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutTraspasoNestedInput
@@ -1281,6 +1440,64 @@ export type TraspasoUncheckedUpdateManyWithoutRegistradoPorInput = {
   almacenDestinoId?: Prisma.IntFieldUpdateOperationsInput | number
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observacion?: Prisma.StringFieldUpdateOperationsInput | string
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TraspasoCreateManyRegistradoPorAsignacionInput = {
+  id?: number
+  numero: number
+  gestion: number
+  almacenOrigenId: number
+  almacenDestinoId: number
+  fecha: Date | string
+  observacion: string
+  registradoPorId: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TraspasoUpdateWithoutRegistradoPorAsignacionInput = {
+  numero?: Prisma.IntFieldUpdateOperationsInput | number
+  gestion?: Prisma.IntFieldUpdateOperationsInput | number
+  fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  observacion?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  almacenOrigen?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosSalientesNestedInput
+  almacenDestino?: Prisma.AlmacenUpdateOneRequiredWithoutTraspasosEntrantesNestedInput
+  registradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutTraspasosRegistradosNestedInput
+  detalles?: Prisma.TraspasoDetalleUpdateManyWithoutTraspasoNestedInput
+  ingresos?: Prisma.IngresoUpdateManyWithoutTraspasoNestedInput
+  movimientos?: Prisma.MovimientoKardexUpdateManyWithoutTraspasoNestedInput
+}
+
+export type TraspasoUncheckedUpdateWithoutRegistradoPorAsignacionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  numero?: Prisma.IntFieldUpdateOperationsInput | number
+  gestion?: Prisma.IntFieldUpdateOperationsInput | number
+  almacenOrigenId?: Prisma.IntFieldUpdateOperationsInput | number
+  almacenDestinoId?: Prisma.IntFieldUpdateOperationsInput | number
+  fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  observacion?: Prisma.StringFieldUpdateOperationsInput | string
+  registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  detalles?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutTraspasoNestedInput
+  ingresos?: Prisma.IngresoUncheckedUpdateManyWithoutTraspasoNestedInput
+  movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutTraspasoNestedInput
+}
+
+export type TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  numero?: Prisma.IntFieldUpdateOperationsInput | number
+  gestion?: Prisma.IntFieldUpdateOperationsInput | number
+  almacenOrigenId?: Prisma.IntFieldUpdateOperationsInput | number
+  almacenDestinoId?: Prisma.IntFieldUpdateOperationsInput | number
+  fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  observacion?: Prisma.StringFieldUpdateOperationsInput | string
+  registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1343,11 +1560,13 @@ export type TraspasoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   fecha?: boolean
   observacion?: boolean
   registradoPorId?: boolean
+  registradoPorAsignacionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   almacenOrigen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   almacenDestino?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   registradoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  registradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
   detalles?: boolean | Prisma.Traspaso$detallesArgs<ExtArgs>
   ingresos?: boolean | Prisma.Traspaso$ingresosArgs<ExtArgs>
   movimientos?: boolean | Prisma.Traspaso$movimientosArgs<ExtArgs>
@@ -1363,11 +1582,13 @@ export type TraspasoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   fecha?: boolean
   observacion?: boolean
   registradoPorId?: boolean
+  registradoPorAsignacionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   almacenOrigen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   almacenDestino?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   registradoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  registradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["traspaso"]>
 
 export type TraspasoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1379,11 +1600,13 @@ export type TraspasoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   fecha?: boolean
   observacion?: boolean
   registradoPorId?: boolean
+  registradoPorAsignacionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   almacenOrigen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   almacenDestino?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   registradoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  registradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["traspaso"]>
 
 export type TraspasoSelectScalar = {
@@ -1395,15 +1618,17 @@ export type TraspasoSelectScalar = {
   fecha?: boolean
   observacion?: boolean
   registradoPorId?: boolean
+  registradoPorAsignacionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type TraspasoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "numero" | "gestion" | "almacenOrigenId" | "almacenDestinoId" | "fecha" | "observacion" | "registradoPorId" | "createdAt" | "updatedAt", ExtArgs["result"]["traspaso"]>
+export type TraspasoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "numero" | "gestion" | "almacenOrigenId" | "almacenDestinoId" | "fecha" | "observacion" | "registradoPorId" | "registradoPorAsignacionId" | "createdAt" | "updatedAt", ExtArgs["result"]["traspaso"]>
 export type TraspasoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   almacenOrigen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   almacenDestino?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   registradoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  registradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
   detalles?: boolean | Prisma.Traspaso$detallesArgs<ExtArgs>
   ingresos?: boolean | Prisma.Traspaso$ingresosArgs<ExtArgs>
   movimientos?: boolean | Prisma.Traspaso$movimientosArgs<ExtArgs>
@@ -1413,11 +1638,13 @@ export type TraspasoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   almacenOrigen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   almacenDestino?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   registradoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  registradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
 }
 export type TraspasoIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   almacenOrigen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   almacenDestino?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   registradoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  registradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
 }
 
 export type $TraspasoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1426,6 +1653,7 @@ export type $TraspasoPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     almacenOrigen: Prisma.$AlmacenPayload<ExtArgs>
     almacenDestino: Prisma.$AlmacenPayload<ExtArgs>
     registradoPor: Prisma.$UsuarioPayload<ExtArgs>
+    registradoPorAsignacion: Prisma.$AsignacionUsuarioPayload<ExtArgs>
     detalles: Prisma.$TraspasoDetallePayload<ExtArgs>[]
     /**
      * Los ingresos portadores de los lotes nuevos, en el destino.
@@ -1449,6 +1677,7 @@ export type $TraspasoPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
      */
     observacion: string
     registradoPorId: number
+    registradoPorAsignacionId: number
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["traspaso"]>
@@ -1848,6 +2077,7 @@ export interface Prisma__TraspasoClient<T, Null = never, ExtArgs extends runtime
   almacenOrigen<T extends Prisma.AlmacenDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AlmacenDefaultArgs<ExtArgs>>): Prisma.Prisma__AlmacenClient<runtime.Types.Result.GetResult<Prisma.$AlmacenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   almacenDestino<T extends Prisma.AlmacenDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AlmacenDefaultArgs<ExtArgs>>): Prisma.Prisma__AlmacenClient<runtime.Types.Result.GetResult<Prisma.$AlmacenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   registradoPor<T extends Prisma.UsuarioDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UsuarioDefaultArgs<ExtArgs>>): Prisma.Prisma__UsuarioClient<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  registradoPorAsignacion<T extends Prisma.AsignacionUsuarioDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>>): Prisma.Prisma__AsignacionUsuarioClient<runtime.Types.Result.GetResult<Prisma.$AsignacionUsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   detalles<T extends Prisma.Traspaso$detallesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Traspaso$detallesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TraspasoDetallePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ingresos<T extends Prisma.Traspaso$ingresosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Traspaso$ingresosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IngresoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   movimientos<T extends Prisma.Traspaso$movimientosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Traspaso$movimientosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MovimientoKardexPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1888,6 +2118,7 @@ export interface TraspasoFieldRefs {
   readonly fecha: Prisma.FieldRef<"Traspaso", 'DateTime'>
   readonly observacion: Prisma.FieldRef<"Traspaso", 'String'>
   readonly registradoPorId: Prisma.FieldRef<"Traspaso", 'Int'>
+  readonly registradoPorAsignacionId: Prisma.FieldRef<"Traspaso", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Traspaso", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Traspaso", 'DateTime'>
 }

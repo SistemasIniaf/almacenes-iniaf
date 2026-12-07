@@ -15,6 +15,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
 import { Rol } from '../../generated/prisma/enums';
+import { CambiarTitularDto } from './dto/cambiar-titular.dto';
 import { ClaveInicialDto } from './dto/clave-inicial.dto';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { QueryUsuariosDto } from './dto/query-usuarios.dto';
@@ -37,8 +38,11 @@ export class UsuariosController {
 
   @Roles(Rol.super_admin)
   @Post()
-  create(@Body() dto: CreateUsuarioDto) {
-    return this.usuariosService.create(dto);
+  create(
+    @Body() dto: CreateUsuarioDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.usuariosService.create(dto, user);
   }
 
   @Get()
@@ -66,7 +70,21 @@ export class UsuariosController {
   @Get('mi-aprobador')
   miAprobador(@CurrentUser() user: AuthenticatedUser) {
     if (user.unidadId == null) return null;
-    return this.usuariosService.aprobadorDeUnidad(user.unidadId);
+    return this.usuariosService.aprobadorDeUnidad(
+      user.unidadId,
+      user.personaId,
+    );
+  }
+
+  /**
+   * La persona de un CI (o `null`), para que el formulario la reconozca: llena
+   * el nombre y muestra qué cuentas tiene. Antes de `:id`.
+   */
+  @Roles(Rol.super_admin)
+  @Get('personas/por-ci')
+  personaPorCi(@Query('ci') ci: string) {
+    if (!ci?.trim()) return null;
+    return this.usuariosService.personaPorCi(ci);
   }
 
   /**
@@ -119,6 +137,27 @@ export class UsuariosController {
   @Post(':id/activar')
   activar(@Param('id', ParseIntPipe) id: number) {
     return this.usuariosService.activar(id);
+  }
+
+  /**
+   * Pasa una cuenta de PUESTO a otra persona (2026-12-07): cierra la
+   * asignación vigente, abre la nueva, vuelve la contraseña a la inicial y
+   * cierra las sesiones de quien sale.
+   */
+  @Roles(Rol.super_admin)
+  @Post(':id/cambiar-titular')
+  cambiarTitular(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CambiarTitularDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.usuariosService.cambiarTitular(id, dto, user);
+  }
+
+  /** Quiénes ocuparon la cuenta y cuándo. */
+  @Get(':id/titulares')
+  titulares(@Param('id', ParseIntPipe) id: number) {
+    return this.usuariosService.titulares(id);
   }
 
   /** Usuario + contraseña inicial (si todavía la tiene) para copiar y mandar. */

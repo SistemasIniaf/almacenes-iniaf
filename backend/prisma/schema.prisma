@@ -129,13 +129,13 @@ model Unidad {
 
 /// Almacen fisico. La institucion tiene 9+.
 model Almacen {
-  id     Int     @id @default(autoincrement())
-  nombre String  @unique
+  id          Int     @id @default(autoincrement())
+  nombre      String  @unique
   /// Abreviatura (2026-11-24, pedido de la institución): obligatoria y única,
   /// en MAYÚSCULAS. Nullable en la BD solo por los almacenes que ya existían:
   /// la exige el service al crear y el formulario al editar.
   abreviatura String? @unique
-  activo Boolean @default(true)
+  activo      Boolean @default(true)
 
   usuarios     Usuario[]
   observadores UsuarioAlmacenObservado[]
@@ -182,6 +182,14 @@ model AlmacenUnidad {
 /// `cargo` es opcional en la BD porque los dos roles administrativos no lo
 /// llevan; para el resto lo exige el service.
 /// `nombre` y `cargo` se guardan SIEMPRE en MAYUSCULAS (normalizado en el service).
+///
+/// CUENTA ≠ PERSONA (2026-12-07). Las cuentas de PUESTO (responsable_almacen,
+/// aprobador, admin, super_admin: `resp.nacional`, `aprob.upgi`) pasan de una
+/// persona a otra; las de solicitador y observador son personales. `personaId`
+/// es el TITULAR VIGENTE, y `nombre` es una copia de su nombre (la mantiene el
+/// service) para no tener que unir con Persona en cada listado. El historial de
+/// titulares vive en `AsignacionUsuario`, y los documentos apuntan a la
+/// asignacion de quien actuo — asi un cambio de titular no reescribe lo emitido.
 model Usuario {
   id       Int     @id @default(autoincrement())
   nombre   String
@@ -190,6 +198,15 @@ model Usuario {
   password String
   rol      Rol
   activo   Boolean @default(true)
+
+  personaId Int     @map("persona_id")
+  persona   Persona @relation(fields: [personaId], references: [id])
+
+  /// Sube al cambiar de titular: invalida los tokens emitidos antes (viajan
+  /// con `tv`), asi la persona saliente no sigue entrando con su sesion abierta.
+  tokenVersion Int @default(0) @map("token_version")
+
+  asignaciones AsignacionUsuario[]
 
   /// true mientras la cuenta tenga una contraseña que le DIERON: la inicial
   /// generica (al crearla o al restablecerla) o una puesta por el super_admin al
@@ -231,7 +248,66 @@ model Usuario {
 
   @@index([unidadId])
   @@index([almacenId])
+  @@index([personaId])
   @@map("usuarios")
+}
+
+/// La PERSONA que firma (2026-12-07). Una misma persona puede tener varias
+/// cuentas (su cuenta de solicitador y la de puesto que ocupa) y pasar por
+/// varios puestos en el tiempo. El CI es lo que la identifica: sin el, la misma
+/// persona cargada dos veces seria dos personas, y la regla de no aprobar ni
+/// entregar el propio pedido no la reconoceria. Nullable en la BD solo por el
+/// super_admin del seed; el DTO lo exige al crear y al cambiar de titular.
+model Persona {
+  id     Int     @id @default(autoincrement())
+  nombre String
+  ci     String? @unique
+
+  cuentas      Usuario[]
+  asignaciones AsignacionUsuario[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("personas")
+}
+
+/// Quien ocupo una cuenta y cuando: el HISTORIAL DE TITULARES (2026-12-07).
+/// La vigente es la de `hasta` nulo (una sola por cuenta, indice parcial en la
+/// migracion). Los documentos apuntan a la asignacion de quien actuo, no solo a
+/// la cuenta: `resp.nacional` en 2026 y en 2028 pueden ser dos personas.
+/// `cargo` es el que tuvo en ESE periodo.
+model AsignacionUsuario {
+  id        Int     @id @default(autoincrement())
+  usuarioId Int     @map("usuario_id")
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+  personaId Int     @map("persona_id")
+  persona   Persona @relation(fields: [personaId], references: [id])
+  cargo     String?
+
+  desde  DateTime  @db.Timestamptz(3)
+  hasta  DateTime? @db.Timestamptz(3)
+  motivo String?
+
+  /// Quien hizo el cambio (null en la primera asignacion del seed/migracion).
+  asignadoPorAsignacionId Int?                @map("asignado_por_asignacion_id")
+  asignadoPorAsignacion   AsignacionUsuario?  @relation("AsignacionAsignadaPor", fields: [asignadoPorAsignacionId], references: [id])
+  asignacionesHechas      AsignacionUsuario[] @relation("AsignacionAsignadaPor")
+
+  // Documentos firmados durante esta asignacion.
+  ingresosRegistrados  Ingreso[]         @relation("IngresoRegistradoPorAsig")
+  ingresosAnulados     Ingreso[]         @relation("IngresoAnuladoPorAsig")
+  egresosEntregados    Egreso[]          @relation("EgresoEntregadoPorAsig")
+  egresosAnulados      Egreso[]          @relation("EgresoAnuladoPorAsig")
+  decisionesEgreso     EgresoHistorial[] @relation("EgresoHistorialAsig")
+  traspasosRegistrados Traspaso[]        @relation("TraspasoRegistradoPorAsig")
+  cierresEjecutados    CierreGestion[]   @relation("CierreGestionCerradoPorAsig")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([usuarioId])
+  @@index([personaId])
+  @@map("asignaciones_usuario")
 }
 
 /// Tabla intermedia (muchos-a-muchos) para los almacenes que un observador_almacen puede ver.
@@ -399,14 +475,20 @@ model Ingreso {
   unidadSolicitante        Unidad?               @relation(fields: [unidadSolicitanteId], references: [id])
 
   // Auditoria: quien registro (automatico).
-  registradoPorId Int     @map("registrado_por_id")
-  registradoPor   Usuario @relation("IngresoRegistradoPor", fields: [registradoPorId], references: [id])
+  registradoPorId           Int               @map("registrado_por_id")
+  registradoPor             Usuario           @relation("IngresoRegistradoPor", fields: [registradoPorId], references: [id])
+  /// La PERSONA que registro (su asignacion en esa cuenta): es la que se
+  /// muestra e imprime, asi un cambio de titular no reescribe el documento.
+  registradoPorAsignacionId Int               @map("registrado_por_asignacion_id")
+  registradoPorAsignacion   AsignacionUsuario @relation("IngresoRegistradoPorAsig", fields: [registradoPorAsignacionId], references: [id])
 
   // Anulacion (null salvo cuando se anula).
-  anuladoPorId    Int?      @map("anulado_por_id")
-  anuladoPor      Usuario?  @relation("IngresoAnuladoPor", fields: [anuladoPorId], references: [id])
-  anuladoEn       DateTime? @map("anulado_en") @db.Timestamptz(3)
-  motivoAnulacion String?   @map("motivo_anulacion")
+  anuladoPorId           Int?               @map("anulado_por_id")
+  anuladoPor             Usuario?           @relation("IngresoAnuladoPor", fields: [anuladoPorId], references: [id])
+  anuladoPorAsignacionId Int?               @map("anulado_por_asignacion_id")
+  anuladoPorAsignacion   AsignacionUsuario? @relation("IngresoAnuladoPorAsig", fields: [anuladoPorAsignacionId], references: [id])
+  anuladoEn              DateTime?          @map("anulado_en") @db.Timestamptz(3)
+  motivoAnulacion        String?            @map("motivo_anulacion")
 
   detalles    IngresoDetalle[]
   movimientos MovimientoKardex[]
@@ -587,14 +669,19 @@ model Egreso {
   fechaEntrega DateTime? @map("fecha_entrega") @db.Timestamptz(3)
 
   /// Quien entrego (responsable del almacen).
-  entregadoPorId Int?     @map("entregado_por_id")
-  entregadoPor   Usuario? @relation("EgresoEntregadoPor", fields: [entregadoPorId], references: [id])
+  entregadoPorId           Int?               @map("entregado_por_id")
+  entregadoPor             Usuario?           @relation("EgresoEntregadoPor", fields: [entregadoPorId], references: [id])
+  /// La persona que entrego (ver `Ingreso.registradoPorAsignacion`).
+  entregadoPorAsignacionId Int?               @map("entregado_por_asignacion_id")
+  entregadoPorAsignacion   AsignacionUsuario? @relation("EgresoEntregadoPorAsig", fields: [entregadoPorAsignacionId], references: [id])
 
   // Anulacion: mismas reglas que el Ingreso (motivo obligatorio, sin plazo).
-  anuladoPorId    Int?      @map("anulado_por_id")
-  anuladoPor      Usuario?  @relation("EgresoAnuladoPor", fields: [anuladoPorId], references: [id])
-  anuladoEn       DateTime? @map("anulado_en") @db.Timestamptz(3)
-  motivoAnulacion String?   @map("motivo_anulacion")
+  anuladoPorId           Int?               @map("anulado_por_id")
+  anuladoPor             Usuario?           @relation("EgresoAnuladoPor", fields: [anuladoPorId], references: [id])
+  anuladoPorAsignacionId Int?               @map("anulado_por_asignacion_id")
+  anuladoPorAsignacion   AsignacionUsuario? @relation("EgresoAnuladoPorAsig", fields: [anuladoPorAsignacionId], references: [id])
+  anuladoEn              DateTime?          @map("anulado_en") @db.Timestamptz(3)
+  motivoAnulacion        String?            @map("motivo_anulacion")
 
   detalles    EgresoDetalle[]
   historial   EgresoHistorial[]
@@ -663,8 +750,11 @@ model EgresoHistorial {
   /// Null SOLO en los pasos que hace el sistema: el vaciado de un pedido cuya
   /// reserva de 48 h vencio sin enviarse. `onDelete: Restrict` explicito para
   /// conservar la FK como era cuando el campo era obligatorio.
-  usuarioId Int?     @map("usuario_id")
-  usuario   Usuario? @relation("EgresoHistorialUsuario", fields: [usuarioId], references: [id], onDelete: Restrict)
+  usuarioId           Int?               @map("usuario_id")
+  usuario             Usuario?           @relation("EgresoHistorialUsuario", fields: [usuarioId], references: [id], onDelete: Restrict)
+  /// La persona que decidio (null en los pasos del sistema).
+  usuarioAsignacionId Int?               @map("usuario_asignacion_id")
+  usuarioAsignacion   AsignacionUsuario? @relation("EgresoHistorialAsig", fields: [usuarioAsignacionId], references: [id])
 
   /// Obligatorio al rechazar y al anular (lo exige el service).
   motivo String?
@@ -767,8 +857,10 @@ model Traspaso {
   /// Por que se traspasa (ej. «CIERRE DEL ALMACEN ORURO»). Obligatoria.
   observacion String
 
-  registradoPorId Int     @map("registrado_por_id")
-  registradoPor   Usuario @relation("TraspasoRegistradoPor", fields: [registradoPorId], references: [id])
+  registradoPorId           Int               @map("registrado_por_id")
+  registradoPor             Usuario           @relation("TraspasoRegistradoPor", fields: [registradoPorId], references: [id])
+  registradoPorAsignacionId Int               @map("registrado_por_asignacion_id")
+  registradoPorAsignacion   AsignacionUsuario @relation("TraspasoRegistradoPorAsig", fields: [registradoPorAsignacionId], references: [id])
 
   detalles    TraspasoDetalle[]
   /// Los ingresos portadores de los lotes nuevos, en el destino.
@@ -824,9 +916,11 @@ model CierreGestion {
   /// congelado hasta el 1/1. Pensado para pruebas.
   anticipado Boolean @default(false)
 
-  cerradoPorId Int      @map("cerrado_por_id")
-  cerradoPor   Usuario  @relation("CierreGestionCerradoPor", fields: [cerradoPorId], references: [id])
-  cerradoEn    DateTime @default(now()) @map("cerrado_en") @db.Timestamptz(3)
+  cerradoPorId           Int               @map("cerrado_por_id")
+  cerradoPor             Usuario           @relation("CierreGestionCerradoPor", fields: [cerradoPorId], references: [id])
+  cerradoPorAsignacionId Int               @map("cerrado_por_asignacion_id")
+  cerradoPorAsignacion   AsignacionUsuario @relation("CierreGestionCerradoPorAsig", fields: [cerradoPorAsignacionId], references: [id])
+  cerradoEn              DateTime          @default(now()) @map("cerrado_en") @db.Timestamptz(3)
 
   // Totales valorizados de la foto (suma de cantidad x precio de cada lote).
   // Son redundantes con `saldos`, a proposito: el listado y el acta no tienen

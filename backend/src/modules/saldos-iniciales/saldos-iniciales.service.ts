@@ -4,6 +4,7 @@ import { bloquearSerie } from '../../common/correlativo/bloquear-serie';
 import { exigirGestionAbierta } from '../../common/cierre/gestion-cerrada';
 import { gestionDe, inicioDelDia } from '../../common/fechas/zona-horaria';
 import { EstadoIngreso, TipoMovimiento } from '../../generated/prisma/enums';
+import { asignacionVigente } from '../../common/firma/firma';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
 import { FilaSaldoDto, ImportarSaldosDto } from './dto/importar-saldos.dto';
@@ -161,6 +162,7 @@ export class SaldosInicialesService {
           await exigirGestionAbierta(tx, almacenId, [gestion]);
         }
 
+        const firma = await asignacionVigente(tx, user.id);
         let lotes = 0;
         for (const grupo of grupos.values()) {
           const { fila, almacenId, fuenteId } = grupo[0];
@@ -173,6 +175,7 @@ export class SaldosInicialesService {
               almacenId,
               fuenteFinanciamientoId: fuenteId,
               registradoPorId: user.id,
+              registradoPorAsignacionId: firma,
               numeroFactura: fila.factura || null,
               procesoC31: fila.procesoC31 || null,
               certificacion: fila.certificacion || null,

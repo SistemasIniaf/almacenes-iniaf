@@ -10,7 +10,10 @@ import {
   activarUsuario,
   actualizarClaveInicial,
   actualizarUsuario,
+  buscarPersonaPorCi,
+  cambiarTitular,
   crearUsuario,
+  listarTitulares,
   desactivarUsuario,
   listarUsuarios,
   obtenerClaveInicial,
@@ -20,6 +23,7 @@ import {
 import { getApiErrorMessage } from "@/lib/api"
 
 import type {
+  CambiarTitularPayload,
   CreateUsuarioPayload,
   QueryUsuarios,
   UpdateUsuarioPayload,
@@ -130,6 +134,40 @@ export function useDesactivarUsuario() {
     onSuccess: (usuario) => {
       invalidar()
       toast.success(`Usuario "${usuario.usuario}" desactivado`)
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  })
+}
+
+/** Historial de titulares de una cuenta. Se monta al abrir el panel. */
+export function useTitulares(id: number) {
+  return useQuery({
+    queryKey: ["usuarios", "titulares", id],
+    queryFn: () => listarTitulares(id),
+  })
+}
+
+/**
+ * La persona de un CI, mientras se tipea (el formulario pasa el valor ya
+ * diferido). Sin CI no consulta.
+ */
+export function usePersonaPorCi(ci: string) {
+  const limpio = ci.trim()
+  return useQuery({
+    queryKey: ["usuarios", "persona-por-ci", limpio.toUpperCase()],
+    queryFn: () => buscarPersonaPorCi(limpio),
+    enabled: limpio.length >= 3,
+  })
+}
+
+export function useCambiarTitular() {
+  const invalidar = useInvalidarUsuarios()
+  return useMutation({
+    mutationFn: ({ id, ...payload }: CambiarTitularPayload & { id: number }) =>
+      cambiarTitular(id, payload),
+    onSuccess: (usuario) => {
+      invalidar()
+      toast.success(`«${usuario.usuario}» ahora es de ${usuario.nombre}`)
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
   })

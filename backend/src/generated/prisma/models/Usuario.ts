@@ -24,6 +24,14 @@ import type * as Prisma from "../internal/prismaNamespace.js"
  * `cargo` es opcional en la BD porque los dos roles administrativos no lo
  * llevan; para el resto lo exige el service.
  * `nombre` y `cargo` se guardan SIEMPRE en MAYUSCULAS (normalizado en el service).
+ * 
+ * CUENTA ≠ PERSONA (2026-12-07). Las cuentas de PUESTO (responsable_almacen,
+ * aprobador, admin, super_admin: `resp.nacional`, `aprob.upgi`) pasan de una
+ * persona a otra; las de solicitador y observador son personales. `personaId`
+ * es el TITULAR VIGENTE, y `nombre` es una copia de su nombre (la mantiene el
+ * service) para no tener que unir con Persona en cada listado. El historial de
+ * titulares vive en `AsignacionUsuario`, y los documentos apuntan a la
+ * asignacion de quien actuo — asi un cambio de titular no reescribe lo emitido.
  */
 export type UsuarioModel = runtime.Types.Result.DefaultSelection<Prisma.$UsuarioPayload>
 
@@ -37,12 +45,16 @@ export type AggregateUsuario = {
 
 export type UsuarioAvgAggregateOutputType = {
   id: number | null
+  personaId: number | null
+  tokenVersion: number | null
   unidadId: number | null
   almacenId: number | null
 }
 
 export type UsuarioSumAggregateOutputType = {
   id: number | null
+  personaId: number | null
+  tokenVersion: number | null
   unidadId: number | null
   almacenId: number | null
 }
@@ -55,6 +67,8 @@ export type UsuarioMinAggregateOutputType = {
   password: string | null
   rol: $Enums.Rol | null
   activo: boolean | null
+  personaId: number | null
+  tokenVersion: number | null
   conClaveInicial: boolean | null
   unidadId: number | null
   almacenId: number | null
@@ -70,6 +84,8 @@ export type UsuarioMaxAggregateOutputType = {
   password: string | null
   rol: $Enums.Rol | null
   activo: boolean | null
+  personaId: number | null
+  tokenVersion: number | null
   conClaveInicial: boolean | null
   unidadId: number | null
   almacenId: number | null
@@ -85,6 +101,8 @@ export type UsuarioCountAggregateOutputType = {
   password: number
   rol: number
   activo: number
+  personaId: number
+  tokenVersion: number
   conClaveInicial: number
   unidadId: number
   almacenId: number
@@ -96,12 +114,16 @@ export type UsuarioCountAggregateOutputType = {
 
 export type UsuarioAvgAggregateInputType = {
   id?: true
+  personaId?: true
+  tokenVersion?: true
   unidadId?: true
   almacenId?: true
 }
 
 export type UsuarioSumAggregateInputType = {
   id?: true
+  personaId?: true
+  tokenVersion?: true
   unidadId?: true
   almacenId?: true
 }
@@ -114,6 +136,8 @@ export type UsuarioMinAggregateInputType = {
   password?: true
   rol?: true
   activo?: true
+  personaId?: true
+  tokenVersion?: true
   conClaveInicial?: true
   unidadId?: true
   almacenId?: true
@@ -129,6 +153,8 @@ export type UsuarioMaxAggregateInputType = {
   password?: true
   rol?: true
   activo?: true
+  personaId?: true
+  tokenVersion?: true
   conClaveInicial?: true
   unidadId?: true
   almacenId?: true
@@ -144,6 +170,8 @@ export type UsuarioCountAggregateInputType = {
   password?: true
   rol?: true
   activo?: true
+  personaId?: true
+  tokenVersion?: true
   conClaveInicial?: true
   unidadId?: true
   almacenId?: true
@@ -246,6 +274,8 @@ export type UsuarioGroupByOutputType = {
   password: string
   rol: $Enums.Rol
   activo: boolean
+  personaId: number
+  tokenVersion: number
   conClaveInicial: boolean
   unidadId: number | null
   almacenId: number | null
@@ -284,11 +314,15 @@ export type UsuarioWhereInput = {
   password?: Prisma.StringFilter<"Usuario"> | string
   rol?: Prisma.EnumRolFilter<"Usuario"> | $Enums.Rol
   activo?: Prisma.BoolFilter<"Usuario"> | boolean
+  personaId?: Prisma.IntFilter<"Usuario"> | number
+  tokenVersion?: Prisma.IntFilter<"Usuario"> | number
   conClaveInicial?: Prisma.BoolFilter<"Usuario"> | boolean
   unidadId?: Prisma.IntNullableFilter<"Usuario"> | number | null
   almacenId?: Prisma.IntNullableFilter<"Usuario"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
+  persona?: Prisma.XOR<Prisma.PersonaScalarRelationFilter, Prisma.PersonaWhereInput>
+  asignaciones?: Prisma.AsignacionUsuarioListRelationFilter
   unidad?: Prisma.XOR<Prisma.UnidadNullableScalarRelationFilter, Prisma.UnidadWhereInput> | null
   almacen?: Prisma.XOR<Prisma.AlmacenNullableScalarRelationFilter, Prisma.AlmacenWhereInput> | null
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoListRelationFilter
@@ -314,11 +348,15 @@ export type UsuarioOrderByWithRelationInput = {
   password?: Prisma.SortOrder
   rol?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  personaId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   conClaveInicial?: Prisma.SortOrder
   unidadId?: Prisma.SortOrderInput | Prisma.SortOrder
   almacenId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  persona?: Prisma.PersonaOrderByWithRelationInput
+  asignaciones?: Prisma.AsignacionUsuarioOrderByRelationAggregateInput
   unidad?: Prisma.UnidadOrderByWithRelationInput
   almacen?: Prisma.AlmacenOrderByWithRelationInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoOrderByRelationAggregateInput
@@ -347,11 +385,15 @@ export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
   password?: Prisma.StringFilter<"Usuario"> | string
   rol?: Prisma.EnumRolFilter<"Usuario"> | $Enums.Rol
   activo?: Prisma.BoolFilter<"Usuario"> | boolean
+  personaId?: Prisma.IntFilter<"Usuario"> | number
+  tokenVersion?: Prisma.IntFilter<"Usuario"> | number
   conClaveInicial?: Prisma.BoolFilter<"Usuario"> | boolean
   unidadId?: Prisma.IntNullableFilter<"Usuario"> | number | null
   almacenId?: Prisma.IntNullableFilter<"Usuario"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
+  persona?: Prisma.XOR<Prisma.PersonaScalarRelationFilter, Prisma.PersonaWhereInput>
+  asignaciones?: Prisma.AsignacionUsuarioListRelationFilter
   unidad?: Prisma.XOR<Prisma.UnidadNullableScalarRelationFilter, Prisma.UnidadWhereInput> | null
   almacen?: Prisma.XOR<Prisma.AlmacenNullableScalarRelationFilter, Prisma.AlmacenWhereInput> | null
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoListRelationFilter
@@ -377,6 +419,8 @@ export type UsuarioOrderByWithAggregationInput = {
   password?: Prisma.SortOrder
   rol?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  personaId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   conClaveInicial?: Prisma.SortOrder
   unidadId?: Prisma.SortOrderInput | Prisma.SortOrder
   almacenId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -400,6 +444,8 @@ export type UsuarioScalarWhereWithAggregatesInput = {
   password?: Prisma.StringWithAggregatesFilter<"Usuario"> | string
   rol?: Prisma.EnumRolWithAggregatesFilter<"Usuario"> | $Enums.Rol
   activo?: Prisma.BoolWithAggregatesFilter<"Usuario"> | boolean
+  personaId?: Prisma.IntWithAggregatesFilter<"Usuario"> | number
+  tokenVersion?: Prisma.IntWithAggregatesFilter<"Usuario"> | number
   conClaveInicial?: Prisma.BoolWithAggregatesFilter<"Usuario"> | boolean
   unidadId?: Prisma.IntNullableWithAggregatesFilter<"Usuario"> | number | null
   almacenId?: Prisma.IntNullableWithAggregatesFilter<"Usuario"> | number | null
@@ -414,9 +460,12 @@ export type UsuarioCreateInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -442,11 +491,14 @@ export type UsuarioUncheckedCreateInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -469,9 +521,12 @@ export type UsuarioUpdateInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -497,11 +552,14 @@ export type UsuarioUncheckedUpdateInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -525,6 +583,8 @@ export type UsuarioCreateManyInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
@@ -539,6 +599,7 @@ export type UsuarioUpdateManyMutationInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -552,6 +613,8 @@ export type UsuarioUncheckedUpdateManyInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -577,6 +640,8 @@ export type UsuarioCountOrderByAggregateInput = {
   password?: Prisma.SortOrder
   rol?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  personaId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   conClaveInicial?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
@@ -586,6 +651,8 @@ export type UsuarioCountOrderByAggregateInput = {
 
 export type UsuarioAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  personaId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
 }
@@ -598,6 +665,8 @@ export type UsuarioMaxOrderByAggregateInput = {
   password?: Prisma.SortOrder
   rol?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  personaId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   conClaveInicial?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
@@ -613,6 +682,8 @@ export type UsuarioMinOrderByAggregateInput = {
   password?: Prisma.SortOrder
   rol?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  personaId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   conClaveInicial?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
@@ -622,6 +693,8 @@ export type UsuarioMinOrderByAggregateInput = {
 
 export type UsuarioSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  personaId?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
 }
@@ -722,6 +795,62 @@ export type UsuarioUncheckedUpdateManyWithoutAlmacenNestedInput = {
 
 export type EnumRolFieldUpdateOperationsInput = {
   set?: $Enums.Rol
+}
+
+export type UsuarioCreateNestedManyWithoutPersonaInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutPersonaInput, Prisma.UsuarioUncheckedCreateWithoutPersonaInput> | Prisma.UsuarioCreateWithoutPersonaInput[] | Prisma.UsuarioUncheckedCreateWithoutPersonaInput[]
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutPersonaInput | Prisma.UsuarioCreateOrConnectWithoutPersonaInput[]
+  createMany?: Prisma.UsuarioCreateManyPersonaInputEnvelope
+  connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+}
+
+export type UsuarioUncheckedCreateNestedManyWithoutPersonaInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutPersonaInput, Prisma.UsuarioUncheckedCreateWithoutPersonaInput> | Prisma.UsuarioCreateWithoutPersonaInput[] | Prisma.UsuarioUncheckedCreateWithoutPersonaInput[]
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutPersonaInput | Prisma.UsuarioCreateOrConnectWithoutPersonaInput[]
+  createMany?: Prisma.UsuarioCreateManyPersonaInputEnvelope
+  connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+}
+
+export type UsuarioUpdateManyWithoutPersonaNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutPersonaInput, Prisma.UsuarioUncheckedCreateWithoutPersonaInput> | Prisma.UsuarioCreateWithoutPersonaInput[] | Prisma.UsuarioUncheckedCreateWithoutPersonaInput[]
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutPersonaInput | Prisma.UsuarioCreateOrConnectWithoutPersonaInput[]
+  upsert?: Prisma.UsuarioUpsertWithWhereUniqueWithoutPersonaInput | Prisma.UsuarioUpsertWithWhereUniqueWithoutPersonaInput[]
+  createMany?: Prisma.UsuarioCreateManyPersonaInputEnvelope
+  set?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  disconnect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  delete?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  update?: Prisma.UsuarioUpdateWithWhereUniqueWithoutPersonaInput | Prisma.UsuarioUpdateWithWhereUniqueWithoutPersonaInput[]
+  updateMany?: Prisma.UsuarioUpdateManyWithWhereWithoutPersonaInput | Prisma.UsuarioUpdateManyWithWhereWithoutPersonaInput[]
+  deleteMany?: Prisma.UsuarioScalarWhereInput | Prisma.UsuarioScalarWhereInput[]
+}
+
+export type UsuarioUncheckedUpdateManyWithoutPersonaNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutPersonaInput, Prisma.UsuarioUncheckedCreateWithoutPersonaInput> | Prisma.UsuarioCreateWithoutPersonaInput[] | Prisma.UsuarioUncheckedCreateWithoutPersonaInput[]
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutPersonaInput | Prisma.UsuarioCreateOrConnectWithoutPersonaInput[]
+  upsert?: Prisma.UsuarioUpsertWithWhereUniqueWithoutPersonaInput | Prisma.UsuarioUpsertWithWhereUniqueWithoutPersonaInput[]
+  createMany?: Prisma.UsuarioCreateManyPersonaInputEnvelope
+  set?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  disconnect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  delete?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  update?: Prisma.UsuarioUpdateWithWhereUniqueWithoutPersonaInput | Prisma.UsuarioUpdateWithWhereUniqueWithoutPersonaInput[]
+  updateMany?: Prisma.UsuarioUpdateManyWithWhereWithoutPersonaInput | Prisma.UsuarioUpdateManyWithWhereWithoutPersonaInput[]
+  deleteMany?: Prisma.UsuarioScalarWhereInput | Prisma.UsuarioScalarWhereInput[]
+}
+
+export type UsuarioCreateNestedOneWithoutAsignacionesInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutAsignacionesInput, Prisma.UsuarioUncheckedCreateWithoutAsignacionesInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutAsignacionesInput
+  connect?: Prisma.UsuarioWhereUniqueInput
+}
+
+export type UsuarioUpdateOneRequiredWithoutAsignacionesNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutAsignacionesInput, Prisma.UsuarioUncheckedCreateWithoutAsignacionesInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutAsignacionesInput
+  upsert?: Prisma.UsuarioUpsertWithoutAsignacionesInput
+  connect?: Prisma.UsuarioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutAsignacionesInput, Prisma.UsuarioUpdateWithoutAsignacionesInput>, Prisma.UsuarioUncheckedUpdateWithoutAsignacionesInput>
 }
 
 export type UsuarioCreateNestedOneWithoutAlmacenesObservadosInput = {
@@ -929,9 +1058,12 @@ export type UsuarioCreateWithoutUnidadInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
@@ -956,10 +1088,13 @@ export type UsuarioUncheckedCreateWithoutUnidadInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -1012,6 +1147,8 @@ export type UsuarioScalarWhereInput = {
   password?: Prisma.StringFilter<"Usuario"> | string
   rol?: Prisma.EnumRolFilter<"Usuario"> | $Enums.Rol
   activo?: Prisma.BoolFilter<"Usuario"> | boolean
+  personaId?: Prisma.IntFilter<"Usuario"> | number
+  tokenVersion?: Prisma.IntFilter<"Usuario"> | number
   conClaveInicial?: Prisma.BoolFilter<"Usuario"> | boolean
   unidadId?: Prisma.IntNullableFilter<"Usuario"> | number | null
   almacenId?: Prisma.IntNullableFilter<"Usuario"> | number | null
@@ -1026,9 +1163,12 @@ export type UsuarioCreateWithoutAlmacenInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
@@ -1053,10 +1193,13 @@ export type UsuarioUncheckedCreateWithoutAlmacenInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -1098,6 +1241,225 @@ export type UsuarioUpdateManyWithWhereWithoutAlmacenInput = {
   data: Prisma.XOR<Prisma.UsuarioUpdateManyMutationInput, Prisma.UsuarioUncheckedUpdateManyWithoutAlmacenInput>
 }
 
+export type UsuarioCreateWithoutPersonaInput = {
+  nombre: string
+  cargo?: string | null
+  usuario: string
+  password: string
+  rol: $Enums.Rol
+  activo?: boolean
+  tokenVersion?: number
+  conClaveInicial?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
+  unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
+  almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
+  ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
+  ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
+  egresosSolicitados?: Prisma.EgresoCreateNestedManyWithoutSolicitanteInput
+  egresosEntregados?: Prisma.EgresoCreateNestedManyWithoutEntregadoPorInput
+  egresosAnulados?: Prisma.EgresoCreateNestedManyWithoutAnuladoPorInput
+  decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioInput
+  logosActualizados?: Prisma.LogoInstitucionalCreateNestedManyWithoutActualizadoPorInput
+  logosSubidos?: Prisma.LogoVersionCreateNestedManyWithoutSubidoPorInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaCreateNestedManyWithoutActualizadoPorInput
+  traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorInput
+  cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorInput
+}
+
+export type UsuarioUncheckedCreateWithoutPersonaInput = {
+  id?: number
+  nombre: string
+  cargo?: string | null
+  usuario: string
+  password: string
+  rol: $Enums.Rol
+  activo?: boolean
+  tokenVersion?: number
+  conClaveInicial?: boolean
+  unidadId?: number | null
+  almacenId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
+  ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
+  ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
+  egresosSolicitados?: Prisma.EgresoUncheckedCreateNestedManyWithoutSolicitanteInput
+  egresosEntregados?: Prisma.EgresoUncheckedCreateNestedManyWithoutEntregadoPorInput
+  egresosAnulados?: Prisma.EgresoUncheckedCreateNestedManyWithoutAnuladoPorInput
+  decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioInput
+  logosActualizados?: Prisma.LogoInstitucionalUncheckedCreateNestedManyWithoutActualizadoPorInput
+  logosSubidos?: Prisma.LogoVersionUncheckedCreateNestedManyWithoutSubidoPorInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaUncheckedCreateNestedManyWithoutActualizadoPorInput
+  traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorInput
+  cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorInput
+}
+
+export type UsuarioCreateOrConnectWithoutPersonaInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutPersonaInput, Prisma.UsuarioUncheckedCreateWithoutPersonaInput>
+}
+
+export type UsuarioCreateManyPersonaInputEnvelope = {
+  data: Prisma.UsuarioCreateManyPersonaInput | Prisma.UsuarioCreateManyPersonaInput[]
+  skipDuplicates?: boolean
+}
+
+export type UsuarioUpsertWithWhereUniqueWithoutPersonaInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  update: Prisma.XOR<Prisma.UsuarioUpdateWithoutPersonaInput, Prisma.UsuarioUncheckedUpdateWithoutPersonaInput>
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutPersonaInput, Prisma.UsuarioUncheckedCreateWithoutPersonaInput>
+}
+
+export type UsuarioUpdateWithWhereUniqueWithoutPersonaInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateWithoutPersonaInput, Prisma.UsuarioUncheckedUpdateWithoutPersonaInput>
+}
+
+export type UsuarioUpdateManyWithWhereWithoutPersonaInput = {
+  where: Prisma.UsuarioScalarWhereInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateManyMutationInput, Prisma.UsuarioUncheckedUpdateManyWithoutPersonaInput>
+}
+
+export type UsuarioCreateWithoutAsignacionesInput = {
+  nombre: string
+  cargo?: string | null
+  usuario: string
+  password: string
+  rol: $Enums.Rol
+  activo?: boolean
+  tokenVersion?: number
+  conClaveInicial?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
+  almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
+  ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
+  ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
+  egresosSolicitados?: Prisma.EgresoCreateNestedManyWithoutSolicitanteInput
+  egresosEntregados?: Prisma.EgresoCreateNestedManyWithoutEntregadoPorInput
+  egresosAnulados?: Prisma.EgresoCreateNestedManyWithoutAnuladoPorInput
+  decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioInput
+  logosActualizados?: Prisma.LogoInstitucionalCreateNestedManyWithoutActualizadoPorInput
+  logosSubidos?: Prisma.LogoVersionCreateNestedManyWithoutSubidoPorInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaCreateNestedManyWithoutActualizadoPorInput
+  traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorInput
+  cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorInput
+}
+
+export type UsuarioUncheckedCreateWithoutAsignacionesInput = {
+  id?: number
+  nombre: string
+  cargo?: string | null
+  usuario: string
+  password: string
+  rol: $Enums.Rol
+  activo?: boolean
+  personaId: number
+  tokenVersion?: number
+  conClaveInicial?: boolean
+  unidadId?: number | null
+  almacenId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
+  ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
+  ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
+  egresosSolicitados?: Prisma.EgresoUncheckedCreateNestedManyWithoutSolicitanteInput
+  egresosEntregados?: Prisma.EgresoUncheckedCreateNestedManyWithoutEntregadoPorInput
+  egresosAnulados?: Prisma.EgresoUncheckedCreateNestedManyWithoutAnuladoPorInput
+  decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioInput
+  logosActualizados?: Prisma.LogoInstitucionalUncheckedCreateNestedManyWithoutActualizadoPorInput
+  logosSubidos?: Prisma.LogoVersionUncheckedCreateNestedManyWithoutSubidoPorInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaUncheckedCreateNestedManyWithoutActualizadoPorInput
+  traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorInput
+  cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorInput
+}
+
+export type UsuarioCreateOrConnectWithoutAsignacionesInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutAsignacionesInput, Prisma.UsuarioUncheckedCreateWithoutAsignacionesInput>
+}
+
+export type UsuarioUpsertWithoutAsignacionesInput = {
+  update: Prisma.XOR<Prisma.UsuarioUpdateWithoutAsignacionesInput, Prisma.UsuarioUncheckedUpdateWithoutAsignacionesInput>
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutAsignacionesInput, Prisma.UsuarioUncheckedCreateWithoutAsignacionesInput>
+  where?: Prisma.UsuarioWhereInput
+}
+
+export type UsuarioUpdateToOneWithWhereWithoutAsignacionesInput = {
+  where?: Prisma.UsuarioWhereInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateWithoutAsignacionesInput, Prisma.UsuarioUncheckedUpdateWithoutAsignacionesInput>
+}
+
+export type UsuarioUpdateWithoutAsignacionesInput = {
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  cargo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usuario?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
+  almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
+  ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
+  ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
+  egresosSolicitados?: Prisma.EgresoUpdateManyWithoutSolicitanteNestedInput
+  egresosEntregados?: Prisma.EgresoUpdateManyWithoutEntregadoPorNestedInput
+  egresosAnulados?: Prisma.EgresoUpdateManyWithoutAnuladoPorNestedInput
+  decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioNestedInput
+  logosActualizados?: Prisma.LogoInstitucionalUpdateManyWithoutActualizadoPorNestedInput
+  logosSubidos?: Prisma.LogoVersionUpdateManyWithoutSubidoPorNestedInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaUpdateManyWithoutActualizadoPorNestedInput
+  traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorNestedInput
+  cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorNestedInput
+}
+
+export type UsuarioUncheckedUpdateWithoutAsignacionesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  cargo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usuario?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
+  ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
+  ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
+  egresosSolicitados?: Prisma.EgresoUncheckedUpdateManyWithoutSolicitanteNestedInput
+  egresosEntregados?: Prisma.EgresoUncheckedUpdateManyWithoutEntregadoPorNestedInput
+  egresosAnulados?: Prisma.EgresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
+  decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioNestedInput
+  logosActualizados?: Prisma.LogoInstitucionalUncheckedUpdateManyWithoutActualizadoPorNestedInput
+  logosSubidos?: Prisma.LogoVersionUncheckedUpdateManyWithoutSubidoPorNestedInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaUncheckedUpdateManyWithoutActualizadoPorNestedInput
+  traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorNestedInput
+  cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorNestedInput
+}
+
 export type UsuarioCreateWithoutAlmacenesObservadosInput = {
   nombre: string
   cargo?: string | null
@@ -1105,9 +1467,12 @@ export type UsuarioCreateWithoutAlmacenesObservadosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
@@ -1132,11 +1497,14 @@ export type UsuarioUncheckedCreateWithoutAlmacenesObservadosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -1174,9 +1542,12 @@ export type UsuarioUpdateWithoutAlmacenesObservadosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
@@ -1201,11 +1572,14 @@ export type UsuarioUncheckedUpdateWithoutAlmacenesObservadosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -1227,9 +1601,12 @@ export type UsuarioCreateWithoutIngresosConformidadInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -1254,11 +1631,14 @@ export type UsuarioUncheckedCreateWithoutIngresosConformidadInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -1285,9 +1665,12 @@ export type UsuarioCreateWithoutIngresosRegistradosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -1312,11 +1695,14 @@ export type UsuarioUncheckedCreateWithoutIngresosRegistradosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -1343,9 +1729,12 @@ export type UsuarioCreateWithoutIngresosAnuladosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -1370,11 +1759,14 @@ export type UsuarioUncheckedCreateWithoutIngresosAnuladosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -1412,9 +1804,12 @@ export type UsuarioUpdateWithoutIngresosConformidadInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -1439,11 +1834,14 @@ export type UsuarioUncheckedUpdateWithoutIngresosConformidadInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -1476,9 +1874,12 @@ export type UsuarioUpdateWithoutIngresosRegistradosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -1503,11 +1904,14 @@ export type UsuarioUncheckedUpdateWithoutIngresosRegistradosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -1540,9 +1944,12 @@ export type UsuarioUpdateWithoutIngresosAnuladosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -1567,11 +1974,14 @@ export type UsuarioUncheckedUpdateWithoutIngresosAnuladosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -1593,9 +2003,12 @@ export type UsuarioCreateWithoutEgresosSolicitadosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -1620,11 +2033,14 @@ export type UsuarioUncheckedCreateWithoutEgresosSolicitadosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -1651,9 +2067,12 @@ export type UsuarioCreateWithoutEgresosEntregadosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -1678,11 +2097,14 @@ export type UsuarioUncheckedCreateWithoutEgresosEntregadosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -1709,9 +2131,12 @@ export type UsuarioCreateWithoutEgresosAnuladosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -1736,11 +2161,14 @@ export type UsuarioUncheckedCreateWithoutEgresosAnuladosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -1778,9 +2206,12 @@ export type UsuarioUpdateWithoutEgresosSolicitadosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -1805,11 +2236,14 @@ export type UsuarioUncheckedUpdateWithoutEgresosSolicitadosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -1842,9 +2276,12 @@ export type UsuarioUpdateWithoutEgresosEntregadosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -1869,11 +2306,14 @@ export type UsuarioUncheckedUpdateWithoutEgresosEntregadosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -1906,9 +2346,12 @@ export type UsuarioUpdateWithoutEgresosAnuladosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -1933,11 +2376,14 @@ export type UsuarioUncheckedUpdateWithoutEgresosAnuladosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -1959,9 +2405,12 @@ export type UsuarioCreateWithoutDecisionesEgresoInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -1986,11 +2435,14 @@ export type UsuarioUncheckedCreateWithoutDecisionesEgresoInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -2028,9 +2480,12 @@ export type UsuarioUpdateWithoutDecisionesEgresoInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -2055,11 +2510,14 @@ export type UsuarioUncheckedUpdateWithoutDecisionesEgresoInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -2081,9 +2539,12 @@ export type UsuarioCreateWithoutLogosActualizadosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -2108,11 +2569,14 @@ export type UsuarioUncheckedCreateWithoutLogosActualizadosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -2150,9 +2614,12 @@ export type UsuarioUpdateWithoutLogosActualizadosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -2177,11 +2644,14 @@ export type UsuarioUncheckedUpdateWithoutLogosActualizadosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -2203,9 +2673,12 @@ export type UsuarioCreateWithoutLogosSubidosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -2230,11 +2703,14 @@ export type UsuarioUncheckedCreateWithoutLogosSubidosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -2272,9 +2748,12 @@ export type UsuarioUpdateWithoutLogosSubidosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -2299,11 +2778,14 @@ export type UsuarioUncheckedUpdateWithoutLogosSubidosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -2325,9 +2807,12 @@ export type UsuarioCreateWithoutConfiguracionesActualizadasInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -2352,11 +2837,14 @@ export type UsuarioUncheckedCreateWithoutConfiguracionesActualizadasInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -2394,9 +2882,12 @@ export type UsuarioUpdateWithoutConfiguracionesActualizadasInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -2421,11 +2912,14 @@ export type UsuarioUncheckedUpdateWithoutConfiguracionesActualizadasInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -2447,9 +2941,12 @@ export type UsuarioCreateWithoutTraspasosRegistradosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -2474,11 +2971,14 @@ export type UsuarioUncheckedCreateWithoutTraspasosRegistradosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -2516,9 +3016,12 @@ export type UsuarioUpdateWithoutTraspasosRegistradosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -2543,11 +3046,14 @@ export type UsuarioUncheckedUpdateWithoutTraspasosRegistradosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -2569,9 +3075,12 @@ export type UsuarioCreateWithoutCierresEjecutadosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  tokenVersion?: number
   conClaveInicial?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
@@ -2596,11 +3105,14 @@ export type UsuarioUncheckedCreateWithoutCierresEjecutadosInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
@@ -2638,9 +3150,12 @@ export type UsuarioUpdateWithoutCierresEjecutadosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
@@ -2665,11 +3180,14 @@ export type UsuarioUncheckedUpdateWithoutCierresEjecutadosInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -2692,6 +3210,8 @@ export type UsuarioCreateManyUnidadInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   almacenId?: number | null
   createdAt?: Date | string
@@ -2705,9 +3225,12 @@ export type UsuarioUpdateWithoutUnidadInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
@@ -2732,10 +3255,13 @@ export type UsuarioUncheckedUpdateWithoutUnidadInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -2759,6 +3285,8 @@ export type UsuarioUncheckedUpdateManyWithoutUnidadInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2773,6 +3301,8 @@ export type UsuarioCreateManyAlmacenInput = {
   password: string
   rol: $Enums.Rol
   activo?: boolean
+  personaId: number
+  tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
   createdAt?: Date | string
@@ -2786,9 +3316,12 @@ export type UsuarioUpdateWithoutAlmacenInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
@@ -2813,10 +3346,13 @@ export type UsuarioUncheckedUpdateWithoutAlmacenInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
@@ -2840,8 +3376,101 @@ export type UsuarioUncheckedUpdateManyWithoutAlmacenInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type UsuarioCreateManyPersonaInput = {
+  id?: number
+  nombre: string
+  cargo?: string | null
+  usuario: string
+  password: string
+  rol: $Enums.Rol
+  activo?: boolean
+  tokenVersion?: number
+  conClaveInicial?: boolean
+  unidadId?: number | null
+  almacenId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UsuarioUpdateWithoutPersonaInput = {
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  cargo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usuario?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
+  unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
+  almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
+  ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
+  ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
+  egresosSolicitados?: Prisma.EgresoUpdateManyWithoutSolicitanteNestedInput
+  egresosEntregados?: Prisma.EgresoUpdateManyWithoutEntregadoPorNestedInput
+  egresosAnulados?: Prisma.EgresoUpdateManyWithoutAnuladoPorNestedInput
+  decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioNestedInput
+  logosActualizados?: Prisma.LogoInstitucionalUpdateManyWithoutActualizadoPorNestedInput
+  logosSubidos?: Prisma.LogoVersionUpdateManyWithoutSubidoPorNestedInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaUpdateManyWithoutActualizadoPorNestedInput
+  traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorNestedInput
+  cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorNestedInput
+}
+
+export type UsuarioUncheckedUpdateWithoutPersonaInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  cargo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usuario?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
+  ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
+  ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
+  egresosSolicitados?: Prisma.EgresoUncheckedUpdateManyWithoutSolicitanteNestedInput
+  egresosEntregados?: Prisma.EgresoUncheckedUpdateManyWithoutEntregadoPorNestedInput
+  egresosAnulados?: Prisma.EgresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
+  decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioNestedInput
+  logosActualizados?: Prisma.LogoInstitucionalUncheckedUpdateManyWithoutActualizadoPorNestedInput
+  logosSubidos?: Prisma.LogoVersionUncheckedUpdateManyWithoutSubidoPorNestedInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaUncheckedUpdateManyWithoutActualizadoPorNestedInput
+  traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorNestedInput
+  cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorNestedInput
+}
+
+export type UsuarioUncheckedUpdateManyWithoutPersonaInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  cargo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usuario?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2852,6 +3481,7 @@ export type UsuarioUncheckedUpdateManyWithoutAlmacenInput = {
  */
 
 export type UsuarioCountOutputType = {
+  asignaciones: number
   almacenesObservados: number
   ingresosRegistrados: number
   ingresosConformidad: number
@@ -2868,6 +3498,7 @@ export type UsuarioCountOutputType = {
 }
 
 export type UsuarioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  asignaciones?: boolean | UsuarioCountOutputTypeCountAsignacionesArgs
   almacenesObservados?: boolean | UsuarioCountOutputTypeCountAlmacenesObservadosArgs
   ingresosRegistrados?: boolean | UsuarioCountOutputTypeCountIngresosRegistradosArgs
   ingresosConformidad?: boolean | UsuarioCountOutputTypeCountIngresosConformidadArgs
@@ -2891,6 +3522,13 @@ export type UsuarioCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
    * Select specific fields to fetch from the UsuarioCountOutputType
    */
   select?: Prisma.UsuarioCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * UsuarioCountOutputType without action
+ */
+export type UsuarioCountOutputTypeCountAsignacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AsignacionUsuarioWhereInput
 }
 
 /**
@@ -2993,11 +3631,15 @@ export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   password?: boolean
   rol?: boolean
   activo?: boolean
+  personaId?: boolean
+  tokenVersion?: boolean
   conClaveInicial?: boolean
   unidadId?: boolean
   almacenId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  persona?: boolean | Prisma.PersonaDefaultArgs<ExtArgs>
+  asignaciones?: boolean | Prisma.Usuario$asignacionesArgs<ExtArgs>
   unidad?: boolean | Prisma.Usuario$unidadArgs<ExtArgs>
   almacen?: boolean | Prisma.Usuario$almacenArgs<ExtArgs>
   almacenesObservados?: boolean | Prisma.Usuario$almacenesObservadosArgs<ExtArgs>
@@ -3024,11 +3666,14 @@ export type UsuarioSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   password?: boolean
   rol?: boolean
   activo?: boolean
+  personaId?: boolean
+  tokenVersion?: boolean
   conClaveInicial?: boolean
   unidadId?: boolean
   almacenId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  persona?: boolean | Prisma.PersonaDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.Usuario$unidadArgs<ExtArgs>
   almacen?: boolean | Prisma.Usuario$almacenArgs<ExtArgs>
 }, ExtArgs["result"]["usuario"]>
@@ -3041,11 +3686,14 @@ export type UsuarioSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   password?: boolean
   rol?: boolean
   activo?: boolean
+  personaId?: boolean
+  tokenVersion?: boolean
   conClaveInicial?: boolean
   unidadId?: boolean
   almacenId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  persona?: boolean | Prisma.PersonaDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.Usuario$unidadArgs<ExtArgs>
   almacen?: boolean | Prisma.Usuario$almacenArgs<ExtArgs>
 }, ExtArgs["result"]["usuario"]>
@@ -3058,6 +3706,8 @@ export type UsuarioSelectScalar = {
   password?: boolean
   rol?: boolean
   activo?: boolean
+  personaId?: boolean
+  tokenVersion?: boolean
   conClaveInicial?: boolean
   unidadId?: boolean
   almacenId?: boolean
@@ -3065,8 +3715,10 @@ export type UsuarioSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UsuarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "cargo" | "usuario" | "password" | "rol" | "activo" | "conClaveInicial" | "unidadId" | "almacenId" | "createdAt" | "updatedAt", ExtArgs["result"]["usuario"]>
+export type UsuarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "cargo" | "usuario" | "password" | "rol" | "activo" | "personaId" | "tokenVersion" | "conClaveInicial" | "unidadId" | "almacenId" | "createdAt" | "updatedAt", ExtArgs["result"]["usuario"]>
 export type UsuarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  persona?: boolean | Prisma.PersonaDefaultArgs<ExtArgs>
+  asignaciones?: boolean | Prisma.Usuario$asignacionesArgs<ExtArgs>
   unidad?: boolean | Prisma.Usuario$unidadArgs<ExtArgs>
   almacen?: boolean | Prisma.Usuario$almacenArgs<ExtArgs>
   almacenesObservados?: boolean | Prisma.Usuario$almacenesObservadosArgs<ExtArgs>
@@ -3085,10 +3737,12 @@ export type UsuarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   _count?: boolean | Prisma.UsuarioCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UsuarioIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  persona?: boolean | Prisma.PersonaDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.Usuario$unidadArgs<ExtArgs>
   almacen?: boolean | Prisma.Usuario$almacenArgs<ExtArgs>
 }
 export type UsuarioIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  persona?: boolean | Prisma.PersonaDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.Usuario$unidadArgs<ExtArgs>
   almacen?: boolean | Prisma.Usuario$almacenArgs<ExtArgs>
 }
@@ -3096,6 +3750,8 @@ export type UsuarioIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Usuario"
   objects: {
+    persona: Prisma.$PersonaPayload<ExtArgs>
+    asignaciones: Prisma.$AsignacionUsuarioPayload<ExtArgs>[]
     unidad: Prisma.$UnidadPayload<ExtArgs> | null
     almacen: Prisma.$AlmacenPayload<ExtArgs> | null
     almacenesObservados: Prisma.$UsuarioAlmacenObservadoPayload<ExtArgs>[]
@@ -3120,6 +3776,12 @@ export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     password: string
     rol: $Enums.Rol
     activo: boolean
+    personaId: number
+    /**
+     * Sube al cambiar de titular: invalida los tokens emitidos antes (viajan
+     * con `tv`), asi la persona saliente no sigue entrando con su sesion abierta.
+     */
+    tokenVersion: number
     /**
      * true mientras la cuenta tenga una contraseña que le DIERON: la inicial
      * generica (al crearla o al restablecerla) o una puesta por el super_admin al
@@ -3526,6 +4188,8 @@ readonly fields: UsuarioFieldRefs;
  */
 export interface Prisma__UsuarioClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  persona<T extends Prisma.PersonaDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PersonaDefaultArgs<ExtArgs>>): Prisma.Prisma__PersonaClient<runtime.Types.Result.GetResult<Prisma.$PersonaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  asignaciones<T extends Prisma.Usuario$asignacionesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$asignacionesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AsignacionUsuarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   unidad<T extends Prisma.Usuario$unidadArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$unidadArgs<ExtArgs>>): Prisma.Prisma__UnidadClient<runtime.Types.Result.GetResult<Prisma.$UnidadPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   almacen<T extends Prisma.Usuario$almacenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$almacenArgs<ExtArgs>>): Prisma.Prisma__AlmacenClient<runtime.Types.Result.GetResult<Prisma.$AlmacenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   almacenesObservados<T extends Prisma.Usuario$almacenesObservadosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$almacenesObservadosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UsuarioAlmacenObservadoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3577,6 +4241,8 @@ export interface UsuarioFieldRefs {
   readonly password: Prisma.FieldRef<"Usuario", 'String'>
   readonly rol: Prisma.FieldRef<"Usuario", 'Rol'>
   readonly activo: Prisma.FieldRef<"Usuario", 'Boolean'>
+  readonly personaId: Prisma.FieldRef<"Usuario", 'Int'>
+  readonly tokenVersion: Prisma.FieldRef<"Usuario", 'Int'>
   readonly conClaveInicial: Prisma.FieldRef<"Usuario", 'Boolean'>
   readonly unidadId: Prisma.FieldRef<"Usuario", 'Int'>
   readonly almacenId: Prisma.FieldRef<"Usuario", 'Int'>
@@ -3980,6 +4646,30 @@ export type UsuarioDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Usuarios to delete.
    */
   limit?: number
+}
+
+/**
+ * Usuario.asignaciones
+ */
+export type Usuario$asignacionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AsignacionUsuario
+   */
+  select?: Prisma.AsignacionUsuarioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AsignacionUsuario
+   */
+  omit?: Prisma.AsignacionUsuarioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AsignacionUsuarioInclude<ExtArgs> | null
+  where?: Prisma.AsignacionUsuarioWhereInput
+  orderBy?: Prisma.AsignacionUsuarioOrderByWithRelationInput | Prisma.AsignacionUsuarioOrderByWithRelationInput[]
+  cursor?: Prisma.AsignacionUsuarioWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AsignacionUsuarioScalarFieldEnum | Prisma.AsignacionUsuarioScalarFieldEnum[]
 }
 
 /**

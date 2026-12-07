@@ -1,5 +1,6 @@
 import { useState } from "react"
 import {
+  History,
   KeyRound,
   Pencil,
   Plus,
@@ -7,6 +8,7 @@ import {
   PowerOff,
   RotateCcwKey,
   Search,
+  UserRoundPen,
   Warehouse,
 } from "lucide-react"
 
@@ -49,10 +51,13 @@ import {
   ROL_LABEL,
 } from "@/features/auth/lib/auth.types"
 import { tienePermiso } from "@/features/auth/lib/permisos"
+import { CambiarTitularDialog } from "@/features/usuarios/CambiarTitularDialog"
 import { ClaveInicialDialog } from "@/features/usuarios/ClaveInicialDialog"
 import { CopiarCredenciales } from "@/features/usuarios/CopiarCredenciales"
 import { CredencialesDialog } from "@/features/usuarios/CredencialesDialog"
+import { TitularesSheet } from "@/features/usuarios/TitularesSheet"
 import { UsuarioFormDialog } from "@/features/usuarios/UsuarioFormDialog"
+import { esCuentaDePuesto } from "@/features/usuarios/usuarios.types"
 import {
   useActivarUsuario,
   useDesactivarUsuario,
@@ -105,10 +110,15 @@ export function UsuariosPage() {
   const [usuarioARestablecer, setUsuarioARestablecer] =
     useState<Usuario | null>(null)
   const [viendoClaveInicial, setViendoClaveInicial] = useState(false)
+  // Cuentas de puesto (2026-12-07): cambiar de persona y ver quiénes pasaron.
+  const [cambiandoTitular, setCambiandoTitular] = useState<Usuario | null>(
+    null
+  )
+  const [viendoTitulares, setViendoTitulares] = useState<Usuario | null>(null)
   // Datos de acceso para copiar, justo después de crear o restablecer.
   const [credenciales, setCredenciales] = useState<{
     usuario: string
-    motivo: "creado" | "restablecido"
+    motivo: "creado" | "restablecido" | "titular"
   } | null>(null)
 
   const desactivar = useDesactivarUsuario()
@@ -330,7 +340,19 @@ export function UsuariosPage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col">
-                        <span className="font-medium">{usuario.nombre}</span>
+                        {/* En una cuenta de puesto el nombre es el del
+                            titular de HOY: el historial dice quién la tuvo
+                            antes. Lo ve también el admin, que solo lee. */}
+                        <span className="flex items-center gap-1 font-medium">
+                          {usuario.nombre}
+                          {esCuentaDePuesto(usuario.rol) && (
+                            <IconAction
+                              icono={History}
+                              etiqueta="Titulares anteriores"
+                              onClick={() => setViendoTitulares(usuario)}
+                            />
+                          )}
+                        </span>
                         {usuario.cargo && (
                           <span className="text-xs text-muted-foreground">
                             {usuario.cargo}
@@ -363,6 +385,13 @@ export function UsuariosPage() {
                             icono={Pencil}
                             etiqueta="Editar"
                             onClick={() => abrirEdicion(usuario)}
+                          />
+                        )}
+                        {esCuentaDePuesto(usuario.rol) && (
+                          <IconAction
+                            icono={UserRoundPen}
+                            etiqueta="Cambiar titular"
+                            onClick={() => setCambiandoTitular(usuario)}
                           />
                         )}
                         {/* La propia no: para eso está «Cambiar contraseña»
@@ -424,6 +453,24 @@ export function UsuariosPage() {
           usuario={credenciales.usuario}
           motivo={credenciales.motivo}
           onClose={() => setCredenciales(null)}
+        />
+      )}
+
+      {cambiandoTitular && (
+        <CambiarTitularDialog
+          usuario={cambiandoTitular}
+          onClose={() => setCambiandoTitular(null)}
+          onCambiado={(actualizado) => {
+            setCambiandoTitular(null)
+            setCredenciales({ usuario: actualizado.usuario, motivo: "titular" })
+          }}
+        />
+      )}
+
+      {viendoTitulares && (
+        <TitularesSheet
+          usuario={viendoTitulares}
+          onClose={() => setViendoTitulares(null)}
         />
       )}
 

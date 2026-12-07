@@ -8,6 +8,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  MaxLength,
   MinLength,
 } from 'class-validator';
 
@@ -23,6 +24,17 @@ export class CreateUsuarioDto {
   @Recortar()
   @IsNotEmpty({ message: 'El nombre es requerido' })
   nombre!: string;
+
+  /**
+   * Carnet de identidad de la PERSONA (2026-12-07). Es lo que reconoce que dos
+   * cuentas son de la misma persona (su cuenta de solicitador y la de puesto),
+   * asi que es obligatorio. Si ya existe, la cuenta se liga a esa persona.
+   */
+  @IsString()
+  @Recortar()
+  @IsNotEmpty({ message: 'El CI es requerido' })
+  @MaxLength(20, { message: 'El CI no puede superar 20 caracteres' })
+  ci!: string;
 
   // Obligatorio salvo para super_admin/admin (lo valida el service, porque
   // depende del rol). Se guarda en MAYUSCULAS.

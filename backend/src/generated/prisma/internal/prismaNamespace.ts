@@ -388,6 +388,8 @@ export const ModelName = {
   Almacen: 'Almacen',
   AlmacenUnidad: 'AlmacenUnidad',
   Usuario: 'Usuario',
+  Persona: 'Persona',
+  AsignacionUsuario: 'AsignacionUsuario',
   UsuarioAlmacenObservado: 'UsuarioAlmacenObservado',
   Partida: 'Partida',
   Proveedor: 'Proveedor',
@@ -421,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "unidad" | "almacen" | "almacenUnidad" | "usuario" | "usuarioAlmacenObservado" | "partida" | "proveedor" | "fuenteFinanciamiento" | "item" | "ingreso" | "ingresoDetalle" | "movimientoKardex" | "egreso" | "egresoDetalle" | "egresoHistorial" | "logoInstitucional" | "logoVersion" | "configuracionSistema" | "traspaso" | "traspasoDetalle" | "cierreGestion" | "cierreSaldo"
+    modelProps: "unidad" | "almacen" | "almacenUnidad" | "usuario" | "persona" | "asignacionUsuario" | "usuarioAlmacenObservado" | "partida" | "proveedor" | "fuenteFinanciamiento" | "item" | "ingreso" | "ingresoDetalle" | "movimientoKardex" | "egreso" | "egresoDetalle" | "egresoHistorial" | "logoInstitucional" | "logoVersion" | "configuracionSistema" | "traspaso" | "traspasoDetalle" | "cierreGestion" | "cierreSaldo"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -718,6 +720,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UsuarioCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UsuarioCountAggregateOutputType> | number
+        }
+      }
+    }
+    Persona: {
+      payload: Prisma.$PersonaPayload<ExtArgs>
+      fields: Prisma.PersonaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PersonaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PersonaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonaPayload>
+        }
+        findFirst: {
+          args: Prisma.PersonaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PersonaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonaPayload>
+        }
+        findMany: {
+          args: Prisma.PersonaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonaPayload>[]
+        }
+        create: {
+          args: Prisma.PersonaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonaPayload>
+        }
+        createMany: {
+          args: Prisma.PersonaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PersonaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonaPayload>[]
+        }
+        delete: {
+          args: Prisma.PersonaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonaPayload>
+        }
+        update: {
+          args: Prisma.PersonaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonaPayload>
+        }
+        deleteMany: {
+          args: Prisma.PersonaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PersonaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PersonaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonaPayload>[]
+        }
+        upsert: {
+          args: Prisma.PersonaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PersonaPayload>
+        }
+        aggregate: {
+          args: Prisma.PersonaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePersona>
+        }
+        groupBy: {
+          args: Prisma.PersonaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PersonaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PersonaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PersonaCountAggregateOutputType> | number
+        }
+      }
+    }
+    AsignacionUsuario: {
+      payload: Prisma.$AsignacionUsuarioPayload<ExtArgs>
+      fields: Prisma.AsignacionUsuarioFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AsignacionUsuarioFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsignacionUsuarioPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AsignacionUsuarioFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsignacionUsuarioPayload>
+        }
+        findFirst: {
+          args: Prisma.AsignacionUsuarioFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsignacionUsuarioPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AsignacionUsuarioFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsignacionUsuarioPayload>
+        }
+        findMany: {
+          args: Prisma.AsignacionUsuarioFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsignacionUsuarioPayload>[]
+        }
+        create: {
+          args: Prisma.AsignacionUsuarioCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsignacionUsuarioPayload>
+        }
+        createMany: {
+          args: Prisma.AsignacionUsuarioCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AsignacionUsuarioCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsignacionUsuarioPayload>[]
+        }
+        delete: {
+          args: Prisma.AsignacionUsuarioDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsignacionUsuarioPayload>
+        }
+        update: {
+          args: Prisma.AsignacionUsuarioUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsignacionUsuarioPayload>
+        }
+        deleteMany: {
+          args: Prisma.AsignacionUsuarioDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AsignacionUsuarioUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AsignacionUsuarioUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsignacionUsuarioPayload>[]
+        }
+        upsert: {
+          args: Prisma.AsignacionUsuarioUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsignacionUsuarioPayload>
+        }
+        aggregate: {
+          args: Prisma.AsignacionUsuarioAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAsignacionUsuario>
+        }
+        groupBy: {
+          args: Prisma.AsignacionUsuarioGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AsignacionUsuarioGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AsignacionUsuarioCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AsignacionUsuarioCountAggregateOutputType> | number
         }
       }
     }
@@ -2135,6 +2285,8 @@ export const UsuarioScalarFieldEnum = {
   password: 'password',
   rol: 'rol',
   activo: 'activo',
+  personaId: 'personaId',
+  tokenVersion: 'tokenVersion',
   conClaveInicial: 'conClaveInicial',
   unidadId: 'unidadId',
   almacenId: 'almacenId',
@@ -2143,6 +2295,32 @@ export const UsuarioScalarFieldEnum = {
 } as const
 
 export type UsuarioScalarFieldEnum = (typeof UsuarioScalarFieldEnum)[keyof typeof UsuarioScalarFieldEnum]
+
+
+export const PersonaScalarFieldEnum = {
+  id: 'id',
+  nombre: 'nombre',
+  ci: 'ci',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PersonaScalarFieldEnum = (typeof PersonaScalarFieldEnum)[keyof typeof PersonaScalarFieldEnum]
+
+
+export const AsignacionUsuarioScalarFieldEnum = {
+  id: 'id',
+  usuarioId: 'usuarioId',
+  personaId: 'personaId',
+  cargo: 'cargo',
+  desde: 'desde',
+  hasta: 'hasta',
+  motivo: 'motivo',
+  asignadoPorAsignacionId: 'asignadoPorAsignacionId',
+  createdAt: 'createdAt'
+} as const
+
+export type AsignacionUsuarioScalarFieldEnum = (typeof AsignacionUsuarioScalarFieldEnum)[keyof typeof AsignacionUsuarioScalarFieldEnum]
 
 
 export const UsuarioAlmacenObservadoScalarFieldEnum = {
@@ -2233,7 +2411,9 @@ export const IngresoScalarFieldEnum = {
   responsableConformidadId: 'responsableConformidadId',
   unidadSolicitanteId: 'unidadSolicitanteId',
   registradoPorId: 'registradoPorId',
+  registradoPorAsignacionId: 'registradoPorAsignacionId',
   anuladoPorId: 'anuladoPorId',
+  anuladoPorAsignacionId: 'anuladoPorAsignacionId',
   anuladoEn: 'anuladoEn',
   motivoAnulacion: 'motivoAnulacion',
   traspasoId: 'traspasoId',
@@ -2294,7 +2474,9 @@ export const EgresoScalarFieldEnum = {
   fechaEnvio: 'fechaEnvio',
   fechaEntrega: 'fechaEntrega',
   entregadoPorId: 'entregadoPorId',
+  entregadoPorAsignacionId: 'entregadoPorAsignacionId',
   anuladoPorId: 'anuladoPorId',
+  anuladoPorAsignacionId: 'anuladoPorAsignacionId',
   anuladoEn: 'anuladoEn',
   motivoAnulacion: 'motivoAnulacion',
   createdAt: 'createdAt',
@@ -2323,6 +2505,7 @@ export const EgresoHistorialScalarFieldEnum = {
   estadoAnterior: 'estadoAnterior',
   estadoNuevo: 'estadoNuevo',
   usuarioId: 'usuarioId',
+  usuarioAsignacionId: 'usuarioAsignacionId',
   motivo: 'motivo',
   createdAt: 'createdAt'
 } as const
@@ -2372,6 +2555,7 @@ export const TraspasoScalarFieldEnum = {
   fecha: 'fecha',
   observacion: 'observacion',
   registradoPorId: 'registradoPorId',
+  registradoPorAsignacionId: 'registradoPorAsignacionId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2397,6 +2581,7 @@ export const CierreGestionScalarFieldEnum = {
   almacenId: 'almacenId',
   anticipado: 'anticipado',
   cerradoPorId: 'cerradoPorId',
+  cerradoPorAsignacionId: 'cerradoPorAsignacionId',
   cerradoEn: 'cerradoEn',
   valorInicial: 'valorInicial',
   valorEntradas: 'valorEntradas',
@@ -2717,6 +2902,8 @@ export type GlobalOmitConfig = {
   almacen?: Prisma.AlmacenOmit
   almacenUnidad?: Prisma.AlmacenUnidadOmit
   usuario?: Prisma.UsuarioOmit
+  persona?: Prisma.PersonaOmit
+  asignacionUsuario?: Prisma.AsignacionUsuarioOmit
   usuarioAlmacenObservado?: Prisma.UsuarioAlmacenObservadoOmit
   partida?: Prisma.PartidaOmit
   proveedor?: Prisma.ProveedorOmit

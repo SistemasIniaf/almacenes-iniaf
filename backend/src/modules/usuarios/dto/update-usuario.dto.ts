@@ -8,6 +8,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  MaxLength,
   MinLength,
 } from 'class-validator';
 
@@ -26,6 +27,18 @@ export class UpdateUsuarioDto {
   @Recortar()
   @IsNotEmpty({ message: 'El nombre no puede estar vacio' })
   nombre?: string;
+
+  /**
+   * Corrige el CI de la persona titular (no la cambia de persona: para eso
+   * esta «cambiar titular»). Igual que `nombre`, corrige a la PERSONA, asi que
+   * rige en todas sus cuentas.
+   */
+  @OpcionalNoNulo()
+  @IsString()
+  @Recortar()
+  @IsNotEmpty({ message: 'El CI no puede estar vacio' })
+  @MaxLength(20, { message: 'El CI no puede superar 20 caracteres' })
+  ci?: string;
 
   @IsOptional()
   @IsString()

@@ -163,11 +163,68 @@ async function sembrarSuperAdmin() {
   const nombre = process.env.SEED_ADMIN_NOMBRE || 'SUPERADMIN SISTEMA';
 
   const password = await bcrypt.hash(passwordPlano, 10);
-  await prisma.usuario.create({
-    data: { nombre, usuario: username, password, rol: 'super_admin' },
+  // Cuenta ≠ persona (2026-12-07): nace con su persona (sin CI; se completa
+  // al editarla) y su primera asignacion como titular.
+  const creado = await prisma.usuario.create({
+    data: {
+      nombre,
+      usuario: username,
+      password,
+      rol: 'super_admin',
+      persona: { create: { nombre } },
+    },
+    select: { id: true, personaId: true },
+  });
+  await prisma.asignacionUsuario.create({
+    data: {
+      usuarioId: creado.id,
+      personaId: creado.personaId,
+      desde: new Date(),
+    },
   });
 
   console.log(`✅ super_admin inicial creado (usuario: "${username}").`);
+}
+
+/**
+ * La cuenta del administrador (2026-12-07, pedido del usuario: el padrón arranca
+ * con superadmin, admin y después los aprobadores, en ese orden). Cuenta de
+ * PUESTO, sin CI, con la contraseña inicial. Solo si no hay NINGÚN admin: el
+ * admin es único mientras está activo, y uno dado de baja ya es historia.
+ */
+async function sembrarAdmin() {
+  const yaExiste = await prisma.usuario.findFirst({
+    where: { rol: 'admin' },
+    select: { id: true },
+  });
+  if (yaExiste) {
+    console.log('ℹ️  Ya existe un admin, no se crea otro.');
+    return;
+  }
+  const config = await prisma.configuracionSistema.findUnique({
+    where: { id: 1 },
+    select: { claveInicial: true },
+  });
+  const nombre = 'ADMINISTRADOR';
+  const persona = await prisma.persona.create({
+    data: { nombre },
+    select: { id: true },
+  });
+  const creado = await prisma.usuario.create({
+    data: {
+      nombre,
+      usuario: 'admin',
+      password: await bcrypt.hash(config?.claveInicial ?? 'iniaf2026', 10),
+      conClaveInicial: true,
+      rol: 'admin',
+      personaId: persona.id,
+    },
+    select: { id: true },
+  });
+  await prisma.asignacionUsuario.create({
+    data: { usuarioId: creado.id, personaId: persona.id, desde: new Date() },
+  });
+  console.log('✅ admin creado (usuario: "admin").');
 }
 
 /**
@@ -212,6 +269,101 @@ async function sembrarUnidades() {
 }
 
 /**
+ * Una cuenta de aprobador por cada unidad raíz del organigrama (2026-12-07,
+ * pedido del usuario: toda unidad tiene que tener quien apruebe sus pedidos).
+ * Son cuentas de PUESTO: nacen con nombre y cargo genéricos («APROBADOR UPGI»)
+ * y sin CI, y el super_admin las completa al editarlas o con «Cambiar titular».
+ * Almacén: el de `SEED_APROBADORES_ALMACEN` (abreviatura, default OFNAL); si no
+ * existe todavía, no crea ninguna. Idempotente: no toca una cuenta que ya
+ * existe ni crea un segundo aprobador en una unidad que ya tiene uno activo.
+ */
+const APROBADORES: { usuario: string; sigla: string; etiqueta: string }[] = [
+  { usuario: 'aprob.coord', sigla: 'CO-DGE/', etiqueta: 'COORD' },
+  { usuario: 'aprob.daf', sigla: 'DAF/', etiqueta: 'DAF' },
+  { usuario: 'aprob.dge', sigla: 'INIAF/DGE/', etiqueta: 'DGE' },
+  { usuario: 'aprob.dni', sigla: 'DNI/', etiqueta: 'DNI' },
+  { usuario: 'aprob.dns', sigla: 'DNS/', etiqueta: 'DNS' },
+  { usuario: 'aprob.ual', sigla: 'UAL/', etiqueta: 'UAL' },
+  { usuario: 'aprob.uai', sigla: 'UAI/', etiqueta: 'UAI' },
+  { usuario: 'aprob.uiid', sigla: 'UIID/', etiqueta: 'UIID' },
+  { usuario: 'aprob.upgi', sigla: 'UPGI/', etiqueta: 'UPGI' },
+  { usuario: 'aprob.ut', sigla: 'UT/', etiqueta: 'UT' },
+  { usuario: 'aprob.sniaf', sigla: 'SNIAF/', etiqueta: 'SNIAF' },
+];
+
+async function sembrarAprobadores() {
+  const abreviatura = process.env.SEED_APROBADORES_ALMACEN || 'OFNAL';
+  const almacen = await prisma.almacen.findUnique({
+    where: { abreviatura },
+    select: { id: true },
+  });
+  if (!almacen) {
+    console.log(
+      `ℹ️  No existe el almacén «${abreviatura}»: no se crean los aprobadores (volvé a correr el seed después de crearlo).`,
+    );
+    return;
+  }
+
+  const config = await prisma.configuracionSistema.findUnique({
+    where: { id: 1 },
+    select: { claveInicial: true },
+  });
+  const password = await bcrypt.hash(config?.claveInicial ?? 'iniaf2026', 10);
+
+  let creados = 0;
+  for (const a of APROBADORES) {
+    const unidad = await prisma.unidad.findUnique({
+      where: { sigla: a.sigla },
+      select: { id: true, activo: true, unidadAprobadoraId: true },
+    });
+    if (!unidad?.activo || unidad.unidadAprobadoraId !== null) continue;
+    const yaHay = await prisma.usuario.findFirst({
+      where: {
+        OR: [
+          { usuario: a.usuario },
+          { rol: 'aprobador', activo: true, unidadId: unidad.id },
+        ],
+      },
+      select: { id: true },
+    });
+    if (yaHay) continue;
+
+    const nombre = `APROBADOR ${a.etiqueta}`;
+    const persona = await prisma.persona.create({
+      data: { nombre },
+      select: { id: true },
+    });
+    const creado = await prisma.usuario.create({
+      data: {
+        nombre,
+        cargo: nombre,
+        usuario: a.usuario,
+        password,
+        conClaveInicial: true,
+        rol: 'aprobador',
+        unidadId: unidad.id,
+        almacenId: almacen.id,
+        personaId: persona.id,
+      },
+      select: { id: true, personaId: true },
+    });
+    await prisma.asignacionUsuario.create({
+      data: {
+        usuarioId: creado.id,
+        personaId: creado.personaId,
+        cargo: nombre,
+        desde: new Date(),
+      },
+    });
+    creados++;
+  }
+
+  console.log(
+    `✅ Aprobadores de unidad: ${creados} creados, ${APROBADORES.length - creados} ya existían o no correspondían.`,
+  );
+}
+
+/**
  * Fuentes de financiamiento del INIAF. Idempotente (upsert por nombre) y SIN
  * pisar nada: una fuente que ya existe queda como está, así no se reactiva una
  * que la institución dio de baja a propósito.
@@ -232,7 +384,9 @@ async function sembrarFuentes() {
 
 async function main() {
   await sembrarSuperAdmin();
+  await sembrarAdmin();
   await sembrarUnidades();
+  await sembrarAprobadores();
   await sembrarFuentes();
 
   if (!existsSync(CSV_PATH)) {

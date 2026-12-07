@@ -115,12 +115,12 @@ export function EnviarDialog({
                   )}
                 </div>
               ) : (
-                // Sin aprobador activo el pedido se envía igual y queda esperando:
-                // no hay suplencia (decisión del encargado). Avisarlo antes evita
-                // que el solicitante se pregunte por qué no avanza.
+                // Sin aprobador activo NO se envía (2026-12-07, pedido del
+                // usuario; antes se enviaba y quedaba esperando a nadie). El
+                // backend lo rechaza igual: acá se avisa antes de intentarlo.
                 <p className="text-destructive">
-                  Tu unidad no tiene un aprobador activo designado. La solicitud
-                  quedará esperando hasta que se designe uno.
+                  Tu unidad no tiene un aprobador activo designado: no se puede
+                  enviar hasta que el administrador del sistema designe uno.
                 </p>
               )}
               <p>
@@ -135,7 +135,7 @@ export function EnviarDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={ocupado}>Cancelar</AlertDialogCancel>
           <AlertDialogAction
-            disabled={ocupado}
+            disabled={ocupado || isPending || !aprobador}
             onClick={(event) => {
               event.preventDefault()
               void confirmar()

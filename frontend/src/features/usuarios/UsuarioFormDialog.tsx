@@ -22,8 +22,10 @@ import { useAlmacenesActivos } from "@/features/almacenes/useAlmacenes"
 import { useAuth } from "@/features/auth/hooks/useAuth"
 import { ROLES, ROL_LABEL } from "@/features/auth/lib/auth.types"
 import { useUnidadesActivas } from "@/features/unidades/useUnidades"
+import { PersonaPorCiAviso } from "@/features/usuarios/PersonaPorCiAviso"
 import { usuarioSchema } from "@/features/usuarios/usuarios.schema"
 import {
+  esCuentaDePuesto,
   permiteObservados,
   requiereAlmacen,
   requiereCargo,
@@ -53,6 +55,7 @@ interface UsuarioFormDialogProps {
 
 const VALORES_INICIALES: UsuarioFormValues = {
   nombre: "",
+  ci: "",
   cargo: "",
   usuario: "",
   password: "",
@@ -103,13 +106,15 @@ export function UsuarioFormDialog({
   // sin nadie que pueda reponerlo.
   const rolFijo = usuario?.rol === "super_admin"
 
-  const { control, handleSubmit, reset } = useForm<UsuarioFormValues>({
+  const { control, handleSubmit, reset, setValue } = useForm<UsuarioFormValues>({
     resolver: zodResolver(usuarioSchema(esEdicion)),
     defaultValues: VALORES_INICIALES,
   })
 
   // Los campos de unidad/almacen/observados dependen del rol elegido.
   const rol = useWatch({ control, name: "rol" })
+  const ci = useWatch({ control, name: "ci" })
+  const nombre = useWatch({ control, name: "nombre" })
 
   useEffect(() => {
     if (!open) return
@@ -117,6 +122,7 @@ export function UsuarioFormDialog({
       usuario
         ? {
             nombre: usuario.nombre,
+            ci: usuario.persona.ci ?? "",
             cargo: usuario.cargo ?? "",
             usuario: usuario.usuario,
             password: "",
@@ -138,6 +144,7 @@ export function UsuarioFormDialog({
     // valores viejos de un rol elegido antes.
     const payload: CreateUsuarioPayload = {
       nombre: valores.nombre,
+      ci: valores.ci,
       cargo: valores.cargo || null,
       usuario: valores.usuario,
       rol: valores.rol,
@@ -184,6 +191,9 @@ export function UsuarioFormDialog({
           {/* Dos columnas en pantallas medianas; los bloques anchos (lista de
               observados, activo y footer) ocupan el ancho completo. */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* Rol ⅓ y almacén ⅔ (pedido del usuario): el rol es una palabra,
+                los nombres de almacén son largos. */}
+            <div className="grid grid-cols-1 items-start gap-4 sm:col-span-2 sm:grid-cols-3">
             <SelectField
               name="rol"
               label="Rol"
@@ -211,8 +221,10 @@ export function UsuarioFormDialog({
                   label: almacen.nombre,
                 }))}
                 description={DESC_ALMACEN[rol]}
+                className="sm:col-span-2"
               />
             )}
+            </div>
 
             {requiereUnidad(rol) && (
               <ComboboxField
@@ -235,12 +247,47 @@ export function UsuarioFormDialog({
               />
             )}
 
-            <InputField
-              name="nombre"
-              label="Nombre completo"
-              control={control}
-              disabled={guardando}
-              mayusculas
+            {/* Nombre y CI son de la PERSONA (2026-12-07): al editar se
+                corrigen en todas sus cuentas. Cambiar de persona es otra
+                cosa: «Cambiar titular». */}
+            {esEdicion && (
+              <p className="rounded-md border bg-muted/30 p-3 text-sm text-muted-foreground sm:col-span-2">
+                Nombre y CI son de la persona: corregirlos rige en todas sus
+                cuentas y en lo que ya firmó.
+                {esCuentaDePuesto(usuario.rol) &&
+                  " Si este puesto pasa a otra persona, no lo edites: usá «Cambiar titular» en la tabla, así lo firmado sigue a nombre de quien lo firmó."}
+              </p>
+            )}
+
+            {/* Nombre ¾ y CI ¼ en la misma fila (pedido del usuario). */}
+            <div className="grid grid-cols-1 items-start gap-4 sm:col-span-2 sm:grid-cols-4">
+              <InputField
+                name="nombre"
+                label="Nombre completo"
+                control={control}
+                disabled={guardando}
+                mayusculas
+                className="sm:col-span-3"
+              />
+
+              <InputField
+                name="ci"
+                label="CI"
+                control={control}
+                placeholder="4567890 LP"
+                autoComplete="off"
+                disabled={guardando}
+              />
+            </div>
+
+            <PersonaPorCiAviso
+              ci={ci}
+              nombre={nombre}
+              personaPropiaId={usuario?.personaId}
+              modo={esEdicion ? "corregir" : "vincular"}
+              onUsarNombre={(registrado) =>
+                setValue("nombre", registrado, { shouldValidate: true })
+              }
             />
 
             <InputField
@@ -250,6 +297,7 @@ export function UsuarioFormDialog({
               disabled={guardando}
               required={requiereCargo(rol)}
               mayusculas
+              className="sm:col-span-2"
             />
 
             {/* SIN mayúsculas automáticas: es un identificador técnico, no un

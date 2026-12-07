@@ -50,8 +50,35 @@ export type AlmacenUnidad = Prisma.AlmacenUnidadModel
  * `cargo` es opcional en la BD porque los dos roles administrativos no lo
  * llevan; para el resto lo exige el service.
  * `nombre` y `cargo` se guardan SIEMPRE en MAYUSCULAS (normalizado en el service).
+ * 
+ * CUENTA ≠ PERSONA (2026-12-07). Las cuentas de PUESTO (responsable_almacen,
+ * aprobador, admin, super_admin: `resp.nacional`, `aprob.upgi`) pasan de una
+ * persona a otra; las de solicitador y observador son personales. `personaId`
+ * es el TITULAR VIGENTE, y `nombre` es una copia de su nombre (la mantiene el
+ * service) para no tener que unir con Persona en cada listado. El historial de
+ * titulares vive en `AsignacionUsuario`, y los documentos apuntan a la
+ * asignacion de quien actuo — asi un cambio de titular no reescribe lo emitido.
  */
 export type Usuario = Prisma.UsuarioModel
+/**
+ * Model Persona
+ * La PERSONA que firma (2026-12-07). Una misma persona puede tener varias
+ * cuentas (su cuenta de solicitador y la de puesto que ocupa) y pasar por
+ * varios puestos en el tiempo. El CI es lo que la identifica: sin el, la misma
+ * persona cargada dos veces seria dos personas, y la regla de no aprobar ni
+ * entregar el propio pedido no la reconoceria. Nullable en la BD solo por el
+ * super_admin del seed; el DTO lo exige al crear y al cambiar de titular.
+ */
+export type Persona = Prisma.PersonaModel
+/**
+ * Model AsignacionUsuario
+ * Quien ocupo una cuenta y cuando: el HISTORIAL DE TITULARES (2026-12-07).
+ * La vigente es la de `hasta` nulo (una sola por cuenta, indice parcial en la
+ * migracion). Los documentos apuntan a la asignacion de quien actuo, no solo a
+ * la cuenta: `resp.nacional` en 2026 y en 2028 pueden ser dos personas.
+ * `cargo` es el que tuvo en ESE periodo.
+ */
+export type AsignacionUsuario = Prisma.AsignacionUsuarioModel
 /**
  * Model UsuarioAlmacenObservado
  * Tabla intermedia (muchos-a-muchos) para los almacenes que un observador_almacen puede ver.

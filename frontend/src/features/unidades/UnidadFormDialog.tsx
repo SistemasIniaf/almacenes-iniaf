@@ -15,6 +15,7 @@ import {
 import { FieldGroup } from "@/components/ui/field"
 import { CheckboxField } from "@/components/form/CheckboxField"
 import { ComboboxField } from "@/components/form/ComboboxField"
+import type { ComboboxOption } from "@/components/form/ComboboxField"
 import { InputField } from "@/components/form/InputField"
 import { SelectField } from "@/components/form/SelectField"
 import {
@@ -30,6 +31,7 @@ import {
   useGruposUnidades,
   useUnidadesParaSelector,
 } from "@/features/unidades/useUnidades"
+import { useUsuarios } from "@/features/usuarios/useUsuarios"
 
 import type { UnidadFormValues } from "@/features/unidades/unidades.schema"
 import type { UnidadArbol } from "@/features/unidades/unidades.types"
@@ -64,6 +66,13 @@ export function UnidadFormDialog({
   const { data: unidadesParaSelector = [], isLoading: cargandoUnidades } =
     useUnidadesParaSelector()
   const { data: grupos = [] } = useGruposUnidades()
+  // Los aprobadores ACTIVOS: son lo que se elige en «Pedidos aprobados por».
+  const { data: aprobadoresPagina, isLoading: cargandoAprobadores } =
+    useUsuarios({ rol: "aprobador", activo: true, page: 1, pageSize: 100 })
+  const aprobadores = useMemo(
+    () => (aprobadoresPagina?.data ?? []).filter((a) => a.unidadId !== null),
+    [aprobadoresPagina]
+  )
 
   const { control, handleSubmit, reset, setValue } =
     useForm<UnidadFormValues>({
@@ -132,20 +141,81 @@ export function UnidadFormDialog({
     ]
   }, [unidadesParaSelector, esEdicion, unidad])
 
-  // Quién aprueba sus pedidos. No se ofrece la propia unidad ni las que delegan
-  // a su vez (sin cadenas; el backend lo valida igual).
+  // Quién aprueba sus pedidos: se elige al APROBADOR, pero lo que se guarda es
+  // SU UNIDAD (2026-12-07, pedido del usuario). Así, si la cuenta cambia de
+  // titular o se designa otro aprobador en esa unidad, la delegación sigue sola.
+  // Solo aparecen unidades con aprobador activo, que por regla no delegan: no
+  // hay cadenas (el backend lo valida igual).
+  const unidadAprobadoraActual = useWatch({ control, name: "unidadAprobadoraId" })
   const opcionesAprobadora = useMemo(() => {
-    return [
-      { value: "", label: "Su propio aprobador de unidad" },
-      ...unidadesParaSelector
-        .filter((u) => u.id !== unidad?.id && u.unidadAprobadoraId === null)
-        .map((u) => ({
+    const opciones: ComboboxOption[] = aprobadores
+      .filter((a) => a.unidadId !== unidad?.id)
+      .map((a) => ({
+        value: String(a.unidadId),
+        prefijo: a.usuario,
+        label: a.nombre,
+        detalle: a.unidad
+          ? `Aprobador de ${a.unidad.nombre} (${a.unidad.sigla})`
+          : undefined,
+        busqueda: `${a.usuario} ${a.unidad?.sigla ?? ""} ${a.unidad?.nombre ?? ""}`,
+      }))
+    // Una delegación ya guardada a una unidad que HOY no tiene aprobador activo
+    // se sigue mostrando, para que el campo no aparezca vacío al editar.
+    if (
+      unidadAprobadoraActual !== "" &&
+      !opciones.some((o) => o.value === unidadAprobadoraActual)
+    ) {
+      const u = unidadesParaSelector.find(
+        (x) => String(x.id) === unidadAprobadoraActual
+      )
+      if (u) {
+        opciones.unshift({
           value: String(u.id),
-          label: `${u.nombreIndentado} (${u.sigla})`,
+          label: `${u.nombre} (${u.sigla})`,
+          detalle: "Sin aprobador activo: sus pedidos van a esperar",
           busqueda: u.sigla,
-        })),
-    ]
-  }, [unidadesParaSelector, unidad])
+        })
+      }
+    }
+    // «Sin delegar» se nombra con la persona: el aprobador PROPIO de la unidad
+    // si lo tiene, o el aviso de que no hay ninguno (pedido del usuario: «Su
+    // propio aprobador» no decía quién).
+    const propio = aprobadores.find((a) => a.unidadId === unidad?.id)
+    const sinDelegar: ComboboxOption = propio
+      ? {
+          value: "",
+          prefijo: propio.usuario,
+          label: propio.nombre,
+          detalle: "Aprobador propio de esta unidad",
+          busqueda: propio.usuario,
+        }
+      : {
+          value: "",
+          label: "Sin aprobador asignado",
+          detalle: esEdicion
+            ? "Sus pedidos esperan hasta que se cree un aprobador en esta unidad o elijas uno de la lista"
+            : "Creá después un aprobador en esta unidad, o elegí uno de la lista",
+        }
+    return [sinDelegar, ...opciones]
+  }, [aprobadores, unidadesParaSelector, unidad, unidadAprobadoraActual, esEdicion])
+
+  /**
+   * Al CREAR una unidad hija se propone el aprobador del padre: el suyo propio
+   * o, si el padre a su vez delega, aquel en quien delega. Solo al elegir el
+   * padre (no en un efecto), así no pisa lo que el usuario cambie después.
+   */
+  function proponerAprobadorDelPadre(padreId: string) {
+    if (esEdicion) return
+    const padre = unidadesParaSelector.find((u) => String(u.id) === padreId)
+    const candidata = padre
+      ? aprobadores.some((a) => a.unidadId === padre.id)
+        ? padre.id
+        : padre.unidadAprobadoraId
+      : null
+    const conAprobador =
+      candidata !== null && aprobadores.some((a) => a.unidadId === candidata)
+    setValue("unidadAprobadoraId", conAprobador ? String(candidata) : "")
+  }
 
   async function onSubmit(values: UnidadFormValues) {
     try {
@@ -192,6 +262,7 @@ export function UnidadFormDialog({
               label="Depende de"
               control={control}
               options={opcionesPadre}
+              onSelectOption={(o) => proponerAprobadorDelPadre(o.value)}
               placeholder="Seleccionar unidad padre..."
               vacio="No hay unidades que coincidan."
               disabled={guardando || cargandoUnidades}
@@ -267,11 +338,15 @@ export function UnidadFormDialog({
               label="Pedidos aprobados por"
               control={control}
               options={opcionesAprobadora}
-              placeholder="Su propio aprobador de unidad"
-              vacio="No hay unidades que coincidan."
-              disabled={guardando || cargandoUnidades}
+              placeholder="Sin aprobador asignado"
+              vacio="No hay aprobadores que coincidan."
+              disabled={guardando || cargandoUnidades || cargandoAprobadores}
               required={false}
-              description="Para unidades de una sola persona (ej. Transparencia): sus pedidos los aprueba el aprobador de la unidad elegida y la unidad no lleva aprobador propio. Así nadie aprueba sus propios pedidos."
+              description={
+                esEdicion
+                  ? "Elegí otro aprobador si la unidad no va a tener uno propio (ej. Transparencia, de una sola persona): así nadie aprueba sus propios pedidos."
+                  : "Al elegir «Depende de» se propone el aprobador de la unidad padre. Dejalo «Sin aprobador asignado» si la unidad va a tener uno propio."
+              }
             />
 
             <CheckboxField

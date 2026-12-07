@@ -15,6 +15,13 @@ export interface Usuario {
    * obligatorio.
    */
   conClaveInicial: boolean
+  /**
+   * La PERSONA titular de la cuenta (2026-12-07). Una persona puede tener dos
+   * cuentas (la suya de solicitador y la del puesto que ocupa). `ci` es null
+   * solo en cuentas creadas antes de que existiera: se completa al editar.
+   */
+  personaId: number
+  persona: { id: number; ci: string | null }
   unidadId: number | null
   almacenId: number | null
   unidad: { id: number; nombre: string; sigla: string } | null
@@ -34,6 +41,8 @@ export interface QueryUsuarios extends PaginationQuery {
 
 export interface CreateUsuarioPayload {
   nombre: string
+  /** CI de la persona: si ya existe, la cuenta se liga a ella. */
+  ci: string
   cargo?: string | null
   usuario: string
   // Sin contraseña: la cuenta nace con la inicial (ver `ClaveInicial`).
@@ -61,6 +70,62 @@ export interface ClaveInicial {
   claveInicial: string
   updatedAt: string
   actualizadoPor: { id: number; nombre: string } | null
+}
+
+// ---------------------------------------------------------------------------
+// Cuentas de puesto y titulares (2026-12-07)
+// ---------------------------------------------------------------------------
+
+/**
+ * Cuentas de PUESTO: la cuenta es el puesto (`resp.nacional`, `aprob.upgi`,
+ * el admin) y por ella pasan distintas personas, con historial. Espejo de
+ * ROLES_DE_PUESTO del backend. Las de solicitador y observador son personales.
+ */
+export const ROLES_DE_PUESTO: Rol[] = [
+  "responsable_almacen",
+  "aprobador",
+  "admin",
+  "super_admin",
+]
+
+export function esCuentaDePuesto(rol: Rol): boolean {
+  return ROLES_DE_PUESTO.includes(rol)
+}
+
+/** Quien firma: la forma con la que la API devuelve a un firmante. */
+export interface Firmante {
+  id: number
+  nombre: string
+  cargo: string | null
+  usuario: string
+}
+
+/** Un periodo de una persona en una cuenta (`GET /usuarios/:id/titulares`). */
+export interface Titular {
+  id: number
+  cargo: string | null
+  desde: string
+  /** `null` = es el titular vigente. */
+  hasta: string | null
+  motivo: string | null
+  persona: { id: number; nombre: string; ci: string | null }
+  /** Quien hizo el cambio (null en el primero de las cuentas viejas). */
+  asignadoPor: Firmante | null
+}
+
+/** Lo que se sabe de un CI ya registrado (`GET /usuarios/personas/por-ci`). */
+export interface PersonaPorCi {
+  id: number
+  nombre: string
+  ci: string
+  cuentas: { id: number; usuario: string; rol: Rol; activo: boolean }[]
+}
+
+export interface CambiarTitularPayload {
+  ci: string
+  nombre: string
+  cargo?: string | null
+  motivo?: string | null
 }
 
 // ---------------------------------------------------------------------------

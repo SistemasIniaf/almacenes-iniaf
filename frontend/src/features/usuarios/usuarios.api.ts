@@ -2,8 +2,11 @@ import { api } from "@/lib/api"
 
 import type { PaginatedResult } from "@/lib/types"
 import type {
+  CambiarTitularPayload,
   ClaveInicial,
   CreateUsuarioPayload,
+  PersonaPorCi,
+  Titular,
   QueryUsuarios,
   UpdateUsuarioPayload,
   Usuario,
@@ -104,6 +107,39 @@ export async function obtenerCredenciales(
 export async function restablecerClaveUsuario(id: number): Promise<Usuario> {
   const { data } = await api.post<Usuario>(`/usuarios/${id}/restablecer-clave`)
   return data
+}
+
+/**
+ * Pasa una cuenta de puesto a otra persona: cierra las sesiones de quien sale
+ * y vuelve la contraseña a la inicial.
+ */
+export async function cambiarTitular(
+  id: number,
+  payload: CambiarTitularPayload
+): Promise<Usuario> {
+  const { data } = await api.post<Usuario>(
+    `/usuarios/${id}/cambiar-titular`,
+    payload
+  )
+  return data
+}
+
+/** Quiénes ocuparon la cuenta, del actual al primero. */
+export async function listarTitulares(id: number): Promise<Titular[]> {
+  const { data } = await api.get<Titular[]>(`/usuarios/${id}/titulares`)
+  return data
+}
+
+/** La persona de un CI, o `null` si no está registrado. */
+export async function buscarPersonaPorCi(
+  ci: string
+): Promise<PersonaPorCi | null> {
+  const { data } = await api.get<PersonaPorCi | null>(
+    "/usuarios/personas/por-ci",
+    { params: { ci } }
+  )
+  // Nest responde un cuerpo vacío cuando el handler devuelve null.
+  return data || null
 }
 
 /** Reactiva (inverso de la baja logica). */

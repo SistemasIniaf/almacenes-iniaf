@@ -30,10 +30,12 @@ import {
   useArbolUnidades,
   useDesactivarUnidad,
 } from "@/features/unidades/useUnidades"
+import { useUsuarios } from "@/features/usuarios/useUsuarios"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { getApiErrorMessage } from "@/lib/api"
 
 import type { UnidadArbol } from "@/features/unidades/unidades.types"
+import type { Usuario } from "@/features/usuarios/usuarios.types"
 
 export function UnidadesPage() {
   const { user } = useAuth()
@@ -68,6 +70,22 @@ export function UnidadesPage() {
     recorrer(arbol ?? [])
     return mapa
   }, [arbol])
+
+  // unidad → su aprobador ACTIVO: la fila de una unidad que delega nombra a la
+  // CUENTA que aprueba (aprob.ual), no la sigla de su unidad.
+  const { data: aprobadoresPagina } = useUsuarios({
+    rol: "aprobador",
+    activo: true,
+    page: 1,
+    pageSize: 100,
+  })
+  const aprobadorDe = useMemo(() => {
+    const mapa = new Map<number, Usuario>()
+    for (const a of aprobadoresPagina?.data ?? []) {
+      if (a.unidadId !== null) mapa.set(a.unidadId, a)
+    }
+    return mapa
+  }, [aprobadoresPagina])
 
   const arbolFiltrado = useMemo(
     () => filtrarArbol(arbol ?? [], busquedaDiferida, soloActivas),
@@ -238,6 +256,7 @@ export function UnidadesPage() {
                 onActivar={handleActivar}
                 onDesactivar={setADesactivar}
                 porId={porId}
+                aprobadorDe={aprobadorDe}
               />
             ))}
           </div>

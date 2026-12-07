@@ -34,6 +34,17 @@ export interface ComboboxOption {
    * pasaba desapercibido — que es justo lo contrario de para qué está.
    */
   nota?: string
+  /**
+   * Segundo renglón, en gris y solo en la LISTA (ej. «Aprobador de UPGI»): el
+   * botón cerrado muestra únicamente el `label`, así no crece de alto.
+   */
+  detalle?: string
+  /**
+   * Identificador que va ANTES del `label`, resaltado como etiqueta (ej. la
+   * cuenta `aprob.upgi` delante del nombre de la persona): es lo que se busca
+   * con la vista y en texto corrido se perdía.
+   */
+  prefijo?: string
   /** Texto extra por el que también se puede buscar (ej. el código). */
   busqueda?: string
   /**
@@ -124,6 +135,11 @@ function Miniatura({ url, alt }: { url?: string | null; alt: string }) {
 function EtiquetaOpcion({ opcion }: { opcion: ComboboxOption }) {
   return (
     <>
+      {opcion.prefijo && (
+        <span className="mr-1.5 rounded bg-primary/15 px-1.5 py-0.5 font-mono text-xs font-semibold text-primary group-data-[selected=true]/opcion:bg-accent-foreground/20 group-data-[selected=true]/opcion:text-accent-foreground dark:text-primary-foreground dark:bg-primary/60">
+          {opcion.prefijo}
+        </span>
+      )}
       {opcion.label}
       {opcion.nota && (
         // Etiqueta NEUTRA (gris), no del color de acción: la fila resaltada de la
@@ -206,7 +222,7 @@ export function ComboboxField<T extends FieldValues>({
   // Incluye la nota: es parte de lo que se ve, así que tiene que ser parte de lo
   // que el filtro local encuentra.
   const textoCmdk = (o: ComboboxOption) =>
-    `${o.busqueda ?? ""} ${o.label} ${o.nota ?? ""} ${o.descripcion ?? ""}`
+    `${o.busqueda ?? ""} ${o.label} ${o.nota ?? ""} ${o.descripcion ?? ""} ${o.detalle ?? ""} ${o.prefijo ?? ""}`
 
   // Dentro de un Dialog, el popover se portaliza a `body`, fuera del bloqueo de
   // scroll (`react-remove-scroll`) del diálogo: la barra funciona pero la rueda
@@ -376,8 +392,15 @@ export function ComboboxField<T extends FieldValues>({
                           {conImagenes && (
                             <Miniatura url={opcion.imagen} alt={opcion.label} />
                           )}
-                          <span className="min-w-0 truncate">
-                            <EtiquetaOpcion opcion={opcion} />
+                          <span className="flex min-w-0 flex-col">
+                            <span className="truncate">
+                              <EtiquetaOpcion opcion={opcion} />
+                            </span>
+                            {opcion.detalle && (
+                              <span className="truncate text-xs text-muted-foreground group-data-[selected=true]/opcion:text-accent-foreground">
+                                {opcion.detalle}
+                              </span>
+                            )}
                           </span>
                         </CommandItem>
                       ))}

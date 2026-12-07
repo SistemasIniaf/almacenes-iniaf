@@ -33,12 +33,14 @@ export type EgresoHistorialAvgAggregateOutputType = {
   id: number | null
   egresoId: number | null
   usuarioId: number | null
+  usuarioAsignacionId: number | null
 }
 
 export type EgresoHistorialSumAggregateOutputType = {
   id: number | null
   egresoId: number | null
   usuarioId: number | null
+  usuarioAsignacionId: number | null
 }
 
 export type EgresoHistorialMinAggregateOutputType = {
@@ -47,6 +49,7 @@ export type EgresoHistorialMinAggregateOutputType = {
   estadoAnterior: $Enums.EstadoEgreso | null
   estadoNuevo: $Enums.EstadoEgreso | null
   usuarioId: number | null
+  usuarioAsignacionId: number | null
   motivo: string | null
   createdAt: Date | null
 }
@@ -57,6 +60,7 @@ export type EgresoHistorialMaxAggregateOutputType = {
   estadoAnterior: $Enums.EstadoEgreso | null
   estadoNuevo: $Enums.EstadoEgreso | null
   usuarioId: number | null
+  usuarioAsignacionId: number | null
   motivo: string | null
   createdAt: Date | null
 }
@@ -67,6 +71,7 @@ export type EgresoHistorialCountAggregateOutputType = {
   estadoAnterior: number
   estadoNuevo: number
   usuarioId: number
+  usuarioAsignacionId: number
   motivo: number
   createdAt: number
   _all: number
@@ -77,12 +82,14 @@ export type EgresoHistorialAvgAggregateInputType = {
   id?: true
   egresoId?: true
   usuarioId?: true
+  usuarioAsignacionId?: true
 }
 
 export type EgresoHistorialSumAggregateInputType = {
   id?: true
   egresoId?: true
   usuarioId?: true
+  usuarioAsignacionId?: true
 }
 
 export type EgresoHistorialMinAggregateInputType = {
@@ -91,6 +98,7 @@ export type EgresoHistorialMinAggregateInputType = {
   estadoAnterior?: true
   estadoNuevo?: true
   usuarioId?: true
+  usuarioAsignacionId?: true
   motivo?: true
   createdAt?: true
 }
@@ -101,6 +109,7 @@ export type EgresoHistorialMaxAggregateInputType = {
   estadoAnterior?: true
   estadoNuevo?: true
   usuarioId?: true
+  usuarioAsignacionId?: true
   motivo?: true
   createdAt?: true
 }
@@ -111,6 +120,7 @@ export type EgresoHistorialCountAggregateInputType = {
   estadoAnterior?: true
   estadoNuevo?: true
   usuarioId?: true
+  usuarioAsignacionId?: true
   motivo?: true
   createdAt?: true
   _all?: true
@@ -208,6 +218,7 @@ export type EgresoHistorialGroupByOutputType = {
   estadoAnterior: $Enums.EstadoEgreso | null
   estadoNuevo: $Enums.EstadoEgreso
   usuarioId: number | null
+  usuarioAsignacionId: number | null
   motivo: string | null
   createdAt: Date
   _count: EgresoHistorialCountAggregateOutputType | null
@@ -241,10 +252,12 @@ export type EgresoHistorialWhereInput = {
   estadoAnterior?: Prisma.EnumEstadoEgresoNullableFilter<"EgresoHistorial"> | $Enums.EstadoEgreso | null
   estadoNuevo?: Prisma.EnumEstadoEgresoFilter<"EgresoHistorial"> | $Enums.EstadoEgreso
   usuarioId?: Prisma.IntNullableFilter<"EgresoHistorial"> | number | null
+  usuarioAsignacionId?: Prisma.IntNullableFilter<"EgresoHistorial"> | number | null
   motivo?: Prisma.StringNullableFilter<"EgresoHistorial"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EgresoHistorial"> | Date | string
   egreso?: Prisma.XOR<Prisma.EgresoScalarRelationFilter, Prisma.EgresoWhereInput>
   usuario?: Prisma.XOR<Prisma.UsuarioNullableScalarRelationFilter, Prisma.UsuarioWhereInput> | null
+  usuarioAsignacion?: Prisma.XOR<Prisma.AsignacionUsuarioNullableScalarRelationFilter, Prisma.AsignacionUsuarioWhereInput> | null
 }
 
 export type EgresoHistorialOrderByWithRelationInput = {
@@ -253,10 +266,12 @@ export type EgresoHistorialOrderByWithRelationInput = {
   estadoAnterior?: Prisma.SortOrderInput | Prisma.SortOrder
   estadoNuevo?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrderInput | Prisma.SortOrder
+  usuarioAsignacionId?: Prisma.SortOrderInput | Prisma.SortOrder
   motivo?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   egreso?: Prisma.EgresoOrderByWithRelationInput
   usuario?: Prisma.UsuarioOrderByWithRelationInput
+  usuarioAsignacion?: Prisma.AsignacionUsuarioOrderByWithRelationInput
 }
 
 export type EgresoHistorialWhereUniqueInput = Prisma.AtLeast<{
@@ -268,10 +283,12 @@ export type EgresoHistorialWhereUniqueInput = Prisma.AtLeast<{
   estadoAnterior?: Prisma.EnumEstadoEgresoNullableFilter<"EgresoHistorial"> | $Enums.EstadoEgreso | null
   estadoNuevo?: Prisma.EnumEstadoEgresoFilter<"EgresoHistorial"> | $Enums.EstadoEgreso
   usuarioId?: Prisma.IntNullableFilter<"EgresoHistorial"> | number | null
+  usuarioAsignacionId?: Prisma.IntNullableFilter<"EgresoHistorial"> | number | null
   motivo?: Prisma.StringNullableFilter<"EgresoHistorial"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EgresoHistorial"> | Date | string
   egreso?: Prisma.XOR<Prisma.EgresoScalarRelationFilter, Prisma.EgresoWhereInput>
   usuario?: Prisma.XOR<Prisma.UsuarioNullableScalarRelationFilter, Prisma.UsuarioWhereInput> | null
+  usuarioAsignacion?: Prisma.XOR<Prisma.AsignacionUsuarioNullableScalarRelationFilter, Prisma.AsignacionUsuarioWhereInput> | null
 }, "id">
 
 export type EgresoHistorialOrderByWithAggregationInput = {
@@ -280,6 +297,7 @@ export type EgresoHistorialOrderByWithAggregationInput = {
   estadoAnterior?: Prisma.SortOrderInput | Prisma.SortOrder
   estadoNuevo?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrderInput | Prisma.SortOrder
+  usuarioAsignacionId?: Prisma.SortOrderInput | Prisma.SortOrder
   motivo?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.EgresoHistorialCountOrderByAggregateInput
@@ -298,6 +316,7 @@ export type EgresoHistorialScalarWhereWithAggregatesInput = {
   estadoAnterior?: Prisma.EnumEstadoEgresoNullableWithAggregatesFilter<"EgresoHistorial"> | $Enums.EstadoEgreso | null
   estadoNuevo?: Prisma.EnumEstadoEgresoWithAggregatesFilter<"EgresoHistorial"> | $Enums.EstadoEgreso
   usuarioId?: Prisma.IntNullableWithAggregatesFilter<"EgresoHistorial"> | number | null
+  usuarioAsignacionId?: Prisma.IntNullableWithAggregatesFilter<"EgresoHistorial"> | number | null
   motivo?: Prisma.StringNullableWithAggregatesFilter<"EgresoHistorial"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EgresoHistorial"> | Date | string
 }
@@ -309,6 +328,7 @@ export type EgresoHistorialCreateInput = {
   createdAt?: Date | string
   egreso: Prisma.EgresoCreateNestedOneWithoutHistorialInput
   usuario?: Prisma.UsuarioCreateNestedOneWithoutDecisionesEgresoInput
+  usuarioAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutDecisionesEgresoInput
 }
 
 export type EgresoHistorialUncheckedCreateInput = {
@@ -317,6 +337,7 @@ export type EgresoHistorialUncheckedCreateInput = {
   estadoAnterior?: $Enums.EstadoEgreso | null
   estadoNuevo: $Enums.EstadoEgreso
   usuarioId?: number | null
+  usuarioAsignacionId?: number | null
   motivo?: string | null
   createdAt?: Date | string
 }
@@ -328,6 +349,7 @@ export type EgresoHistorialUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   egreso?: Prisma.EgresoUpdateOneRequiredWithoutHistorialNestedInput
   usuario?: Prisma.UsuarioUpdateOneWithoutDecisionesEgresoNestedInput
+  usuarioAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutDecisionesEgresoNestedInput
 }
 
 export type EgresoHistorialUncheckedUpdateInput = {
@@ -336,6 +358,7 @@ export type EgresoHistorialUncheckedUpdateInput = {
   estadoAnterior?: Prisma.NullableEnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso | null
   estadoNuevo?: Prisma.EnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso
   usuarioId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usuarioAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -346,6 +369,7 @@ export type EgresoHistorialCreateManyInput = {
   estadoAnterior?: $Enums.EstadoEgreso | null
   estadoNuevo: $Enums.EstadoEgreso
   usuarioId?: number | null
+  usuarioAsignacionId?: number | null
   motivo?: string | null
   createdAt?: Date | string
 }
@@ -363,6 +387,7 @@ export type EgresoHistorialUncheckedUpdateManyInput = {
   estadoAnterior?: Prisma.NullableEnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso | null
   estadoNuevo?: Prisma.EnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso
   usuarioId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usuarioAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -383,6 +408,7 @@ export type EgresoHistorialCountOrderByAggregateInput = {
   estadoAnterior?: Prisma.SortOrder
   estadoNuevo?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
+  usuarioAsignacionId?: Prisma.SortOrder
   motivo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -391,6 +417,7 @@ export type EgresoHistorialAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   egresoId?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
+  usuarioAsignacionId?: Prisma.SortOrder
 }
 
 export type EgresoHistorialMaxOrderByAggregateInput = {
@@ -399,6 +426,7 @@ export type EgresoHistorialMaxOrderByAggregateInput = {
   estadoAnterior?: Prisma.SortOrder
   estadoNuevo?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
+  usuarioAsignacionId?: Prisma.SortOrder
   motivo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -409,6 +437,7 @@ export type EgresoHistorialMinOrderByAggregateInput = {
   estadoAnterior?: Prisma.SortOrder
   estadoNuevo?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
+  usuarioAsignacionId?: Prisma.SortOrder
   motivo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -417,6 +446,7 @@ export type EgresoHistorialSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   egresoId?: Prisma.SortOrder
   usuarioId?: Prisma.SortOrder
+  usuarioAsignacionId?: Prisma.SortOrder
 }
 
 export type EgresoHistorialCreateNestedManyWithoutUsuarioInput = {
@@ -458,6 +488,48 @@ export type EgresoHistorialUncheckedUpdateManyWithoutUsuarioNestedInput = {
   connect?: Prisma.EgresoHistorialWhereUniqueInput | Prisma.EgresoHistorialWhereUniqueInput[]
   update?: Prisma.EgresoHistorialUpdateWithWhereUniqueWithoutUsuarioInput | Prisma.EgresoHistorialUpdateWithWhereUniqueWithoutUsuarioInput[]
   updateMany?: Prisma.EgresoHistorialUpdateManyWithWhereWithoutUsuarioInput | Prisma.EgresoHistorialUpdateManyWithWhereWithoutUsuarioInput[]
+  deleteMany?: Prisma.EgresoHistorialScalarWhereInput | Prisma.EgresoHistorialScalarWhereInput[]
+}
+
+export type EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput = {
+  create?: Prisma.XOR<Prisma.EgresoHistorialCreateWithoutUsuarioAsignacionInput, Prisma.EgresoHistorialUncheckedCreateWithoutUsuarioAsignacionInput> | Prisma.EgresoHistorialCreateWithoutUsuarioAsignacionInput[] | Prisma.EgresoHistorialUncheckedCreateWithoutUsuarioAsignacionInput[]
+  connectOrCreate?: Prisma.EgresoHistorialCreateOrConnectWithoutUsuarioAsignacionInput | Prisma.EgresoHistorialCreateOrConnectWithoutUsuarioAsignacionInput[]
+  createMany?: Prisma.EgresoHistorialCreateManyUsuarioAsignacionInputEnvelope
+  connect?: Prisma.EgresoHistorialWhereUniqueInput | Prisma.EgresoHistorialWhereUniqueInput[]
+}
+
+export type EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput = {
+  create?: Prisma.XOR<Prisma.EgresoHistorialCreateWithoutUsuarioAsignacionInput, Prisma.EgresoHistorialUncheckedCreateWithoutUsuarioAsignacionInput> | Prisma.EgresoHistorialCreateWithoutUsuarioAsignacionInput[] | Prisma.EgresoHistorialUncheckedCreateWithoutUsuarioAsignacionInput[]
+  connectOrCreate?: Prisma.EgresoHistorialCreateOrConnectWithoutUsuarioAsignacionInput | Prisma.EgresoHistorialCreateOrConnectWithoutUsuarioAsignacionInput[]
+  createMany?: Prisma.EgresoHistorialCreateManyUsuarioAsignacionInputEnvelope
+  connect?: Prisma.EgresoHistorialWhereUniqueInput | Prisma.EgresoHistorialWhereUniqueInput[]
+}
+
+export type EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput = {
+  create?: Prisma.XOR<Prisma.EgresoHistorialCreateWithoutUsuarioAsignacionInput, Prisma.EgresoHistorialUncheckedCreateWithoutUsuarioAsignacionInput> | Prisma.EgresoHistorialCreateWithoutUsuarioAsignacionInput[] | Prisma.EgresoHistorialUncheckedCreateWithoutUsuarioAsignacionInput[]
+  connectOrCreate?: Prisma.EgresoHistorialCreateOrConnectWithoutUsuarioAsignacionInput | Prisma.EgresoHistorialCreateOrConnectWithoutUsuarioAsignacionInput[]
+  upsert?: Prisma.EgresoHistorialUpsertWithWhereUniqueWithoutUsuarioAsignacionInput | Prisma.EgresoHistorialUpsertWithWhereUniqueWithoutUsuarioAsignacionInput[]
+  createMany?: Prisma.EgresoHistorialCreateManyUsuarioAsignacionInputEnvelope
+  set?: Prisma.EgresoHistorialWhereUniqueInput | Prisma.EgresoHistorialWhereUniqueInput[]
+  disconnect?: Prisma.EgresoHistorialWhereUniqueInput | Prisma.EgresoHistorialWhereUniqueInput[]
+  delete?: Prisma.EgresoHistorialWhereUniqueInput | Prisma.EgresoHistorialWhereUniqueInput[]
+  connect?: Prisma.EgresoHistorialWhereUniqueInput | Prisma.EgresoHistorialWhereUniqueInput[]
+  update?: Prisma.EgresoHistorialUpdateWithWhereUniqueWithoutUsuarioAsignacionInput | Prisma.EgresoHistorialUpdateWithWhereUniqueWithoutUsuarioAsignacionInput[]
+  updateMany?: Prisma.EgresoHistorialUpdateManyWithWhereWithoutUsuarioAsignacionInput | Prisma.EgresoHistorialUpdateManyWithWhereWithoutUsuarioAsignacionInput[]
+  deleteMany?: Prisma.EgresoHistorialScalarWhereInput | Prisma.EgresoHistorialScalarWhereInput[]
+}
+
+export type EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput = {
+  create?: Prisma.XOR<Prisma.EgresoHistorialCreateWithoutUsuarioAsignacionInput, Prisma.EgresoHistorialUncheckedCreateWithoutUsuarioAsignacionInput> | Prisma.EgresoHistorialCreateWithoutUsuarioAsignacionInput[] | Prisma.EgresoHistorialUncheckedCreateWithoutUsuarioAsignacionInput[]
+  connectOrCreate?: Prisma.EgresoHistorialCreateOrConnectWithoutUsuarioAsignacionInput | Prisma.EgresoHistorialCreateOrConnectWithoutUsuarioAsignacionInput[]
+  upsert?: Prisma.EgresoHistorialUpsertWithWhereUniqueWithoutUsuarioAsignacionInput | Prisma.EgresoHistorialUpsertWithWhereUniqueWithoutUsuarioAsignacionInput[]
+  createMany?: Prisma.EgresoHistorialCreateManyUsuarioAsignacionInputEnvelope
+  set?: Prisma.EgresoHistorialWhereUniqueInput | Prisma.EgresoHistorialWhereUniqueInput[]
+  disconnect?: Prisma.EgresoHistorialWhereUniqueInput | Prisma.EgresoHistorialWhereUniqueInput[]
+  delete?: Prisma.EgresoHistorialWhereUniqueInput | Prisma.EgresoHistorialWhereUniqueInput[]
+  connect?: Prisma.EgresoHistorialWhereUniqueInput | Prisma.EgresoHistorialWhereUniqueInput[]
+  update?: Prisma.EgresoHistorialUpdateWithWhereUniqueWithoutUsuarioAsignacionInput | Prisma.EgresoHistorialUpdateWithWhereUniqueWithoutUsuarioAsignacionInput[]
+  updateMany?: Prisma.EgresoHistorialUpdateManyWithWhereWithoutUsuarioAsignacionInput | Prisma.EgresoHistorialUpdateManyWithWhereWithoutUsuarioAsignacionInput[]
   deleteMany?: Prisma.EgresoHistorialScalarWhereInput | Prisma.EgresoHistorialScalarWhereInput[]
 }
 
@@ -513,6 +585,7 @@ export type EgresoHistorialCreateWithoutUsuarioInput = {
   motivo?: string | null
   createdAt?: Date | string
   egreso: Prisma.EgresoCreateNestedOneWithoutHistorialInput
+  usuarioAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutDecisionesEgresoInput
 }
 
 export type EgresoHistorialUncheckedCreateWithoutUsuarioInput = {
@@ -520,6 +593,7 @@ export type EgresoHistorialUncheckedCreateWithoutUsuarioInput = {
   egresoId: number
   estadoAnterior?: $Enums.EstadoEgreso | null
   estadoNuevo: $Enums.EstadoEgreso
+  usuarioAsignacionId?: number | null
   motivo?: string | null
   createdAt?: Date | string
 }
@@ -559,8 +633,54 @@ export type EgresoHistorialScalarWhereInput = {
   estadoAnterior?: Prisma.EnumEstadoEgresoNullableFilter<"EgresoHistorial"> | $Enums.EstadoEgreso | null
   estadoNuevo?: Prisma.EnumEstadoEgresoFilter<"EgresoHistorial"> | $Enums.EstadoEgreso
   usuarioId?: Prisma.IntNullableFilter<"EgresoHistorial"> | number | null
+  usuarioAsignacionId?: Prisma.IntNullableFilter<"EgresoHistorial"> | number | null
   motivo?: Prisma.StringNullableFilter<"EgresoHistorial"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EgresoHistorial"> | Date | string
+}
+
+export type EgresoHistorialCreateWithoutUsuarioAsignacionInput = {
+  estadoAnterior?: $Enums.EstadoEgreso | null
+  estadoNuevo: $Enums.EstadoEgreso
+  motivo?: string | null
+  createdAt?: Date | string
+  egreso: Prisma.EgresoCreateNestedOneWithoutHistorialInput
+  usuario?: Prisma.UsuarioCreateNestedOneWithoutDecisionesEgresoInput
+}
+
+export type EgresoHistorialUncheckedCreateWithoutUsuarioAsignacionInput = {
+  id?: number
+  egresoId: number
+  estadoAnterior?: $Enums.EstadoEgreso | null
+  estadoNuevo: $Enums.EstadoEgreso
+  usuarioId?: number | null
+  motivo?: string | null
+  createdAt?: Date | string
+}
+
+export type EgresoHistorialCreateOrConnectWithoutUsuarioAsignacionInput = {
+  where: Prisma.EgresoHistorialWhereUniqueInput
+  create: Prisma.XOR<Prisma.EgresoHistorialCreateWithoutUsuarioAsignacionInput, Prisma.EgresoHistorialUncheckedCreateWithoutUsuarioAsignacionInput>
+}
+
+export type EgresoHistorialCreateManyUsuarioAsignacionInputEnvelope = {
+  data: Prisma.EgresoHistorialCreateManyUsuarioAsignacionInput | Prisma.EgresoHistorialCreateManyUsuarioAsignacionInput[]
+  skipDuplicates?: boolean
+}
+
+export type EgresoHistorialUpsertWithWhereUniqueWithoutUsuarioAsignacionInput = {
+  where: Prisma.EgresoHistorialWhereUniqueInput
+  update: Prisma.XOR<Prisma.EgresoHistorialUpdateWithoutUsuarioAsignacionInput, Prisma.EgresoHistorialUncheckedUpdateWithoutUsuarioAsignacionInput>
+  create: Prisma.XOR<Prisma.EgresoHistorialCreateWithoutUsuarioAsignacionInput, Prisma.EgresoHistorialUncheckedCreateWithoutUsuarioAsignacionInput>
+}
+
+export type EgresoHistorialUpdateWithWhereUniqueWithoutUsuarioAsignacionInput = {
+  where: Prisma.EgresoHistorialWhereUniqueInput
+  data: Prisma.XOR<Prisma.EgresoHistorialUpdateWithoutUsuarioAsignacionInput, Prisma.EgresoHistorialUncheckedUpdateWithoutUsuarioAsignacionInput>
+}
+
+export type EgresoHistorialUpdateManyWithWhereWithoutUsuarioAsignacionInput = {
+  where: Prisma.EgresoHistorialScalarWhereInput
+  data: Prisma.XOR<Prisma.EgresoHistorialUpdateManyMutationInput, Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionInput>
 }
 
 export type EgresoHistorialCreateWithoutEgresoInput = {
@@ -569,6 +689,7 @@ export type EgresoHistorialCreateWithoutEgresoInput = {
   motivo?: string | null
   createdAt?: Date | string
   usuario?: Prisma.UsuarioCreateNestedOneWithoutDecisionesEgresoInput
+  usuarioAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutDecisionesEgresoInput
 }
 
 export type EgresoHistorialUncheckedCreateWithoutEgresoInput = {
@@ -576,6 +697,7 @@ export type EgresoHistorialUncheckedCreateWithoutEgresoInput = {
   estadoAnterior?: $Enums.EstadoEgreso | null
   estadoNuevo: $Enums.EstadoEgreso
   usuarioId?: number | null
+  usuarioAsignacionId?: number | null
   motivo?: string | null
   createdAt?: Date | string
 }
@@ -611,6 +733,7 @@ export type EgresoHistorialCreateManyUsuarioInput = {
   egresoId: number
   estadoAnterior?: $Enums.EstadoEgreso | null
   estadoNuevo: $Enums.EstadoEgreso
+  usuarioAsignacionId?: number | null
   motivo?: string | null
   createdAt?: Date | string
 }
@@ -621,6 +744,7 @@ export type EgresoHistorialUpdateWithoutUsuarioInput = {
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   egreso?: Prisma.EgresoUpdateOneRequiredWithoutHistorialNestedInput
+  usuarioAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutDecisionesEgresoNestedInput
 }
 
 export type EgresoHistorialUncheckedUpdateWithoutUsuarioInput = {
@@ -628,6 +752,7 @@ export type EgresoHistorialUncheckedUpdateWithoutUsuarioInput = {
   egresoId?: Prisma.IntFieldUpdateOperationsInput | number
   estadoAnterior?: Prisma.NullableEnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso | null
   estadoNuevo?: Prisma.EnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso
+  usuarioAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -637,6 +762,46 @@ export type EgresoHistorialUncheckedUpdateManyWithoutUsuarioInput = {
   egresoId?: Prisma.IntFieldUpdateOperationsInput | number
   estadoAnterior?: Prisma.NullableEnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso | null
   estadoNuevo?: Prisma.EnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso
+  usuarioAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EgresoHistorialCreateManyUsuarioAsignacionInput = {
+  id?: number
+  egresoId: number
+  estadoAnterior?: $Enums.EstadoEgreso | null
+  estadoNuevo: $Enums.EstadoEgreso
+  usuarioId?: number | null
+  motivo?: string | null
+  createdAt?: Date | string
+}
+
+export type EgresoHistorialUpdateWithoutUsuarioAsignacionInput = {
+  estadoAnterior?: Prisma.NullableEnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso | null
+  estadoNuevo?: Prisma.EnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso
+  motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  egreso?: Prisma.EgresoUpdateOneRequiredWithoutHistorialNestedInput
+  usuario?: Prisma.UsuarioUpdateOneWithoutDecisionesEgresoNestedInput
+}
+
+export type EgresoHistorialUncheckedUpdateWithoutUsuarioAsignacionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  egresoId?: Prisma.IntFieldUpdateOperationsInput | number
+  estadoAnterior?: Prisma.NullableEnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso | null
+  estadoNuevo?: Prisma.EnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso
+  usuarioId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  egresoId?: Prisma.IntFieldUpdateOperationsInput | number
+  estadoAnterior?: Prisma.NullableEnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso | null
+  estadoNuevo?: Prisma.EnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso
+  usuarioId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -646,6 +811,7 @@ export type EgresoHistorialCreateManyEgresoInput = {
   estadoAnterior?: $Enums.EstadoEgreso | null
   estadoNuevo: $Enums.EstadoEgreso
   usuarioId?: number | null
+  usuarioAsignacionId?: number | null
   motivo?: string | null
   createdAt?: Date | string
 }
@@ -656,6 +822,7 @@ export type EgresoHistorialUpdateWithoutEgresoInput = {
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuario?: Prisma.UsuarioUpdateOneWithoutDecisionesEgresoNestedInput
+  usuarioAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutDecisionesEgresoNestedInput
 }
 
 export type EgresoHistorialUncheckedUpdateWithoutEgresoInput = {
@@ -663,6 +830,7 @@ export type EgresoHistorialUncheckedUpdateWithoutEgresoInput = {
   estadoAnterior?: Prisma.NullableEnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso | null
   estadoNuevo?: Prisma.EnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso
   usuarioId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usuarioAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -672,6 +840,7 @@ export type EgresoHistorialUncheckedUpdateManyWithoutEgresoInput = {
   estadoAnterior?: Prisma.NullableEnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso | null
   estadoNuevo?: Prisma.EnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso
   usuarioId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usuarioAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -684,10 +853,12 @@ export type EgresoHistorialSelect<ExtArgs extends runtime.Types.Extensions.Inter
   estadoAnterior?: boolean
   estadoNuevo?: boolean
   usuarioId?: boolean
+  usuarioAsignacionId?: boolean
   motivo?: boolean
   createdAt?: boolean
   egreso?: boolean | Prisma.EgresoDefaultArgs<ExtArgs>
   usuario?: boolean | Prisma.EgresoHistorial$usuarioArgs<ExtArgs>
+  usuarioAsignacion?: boolean | Prisma.EgresoHistorial$usuarioAsignacionArgs<ExtArgs>
 }, ExtArgs["result"]["egresoHistorial"]>
 
 export type EgresoHistorialSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -696,10 +867,12 @@ export type EgresoHistorialSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   estadoAnterior?: boolean
   estadoNuevo?: boolean
   usuarioId?: boolean
+  usuarioAsignacionId?: boolean
   motivo?: boolean
   createdAt?: boolean
   egreso?: boolean | Prisma.EgresoDefaultArgs<ExtArgs>
   usuario?: boolean | Prisma.EgresoHistorial$usuarioArgs<ExtArgs>
+  usuarioAsignacion?: boolean | Prisma.EgresoHistorial$usuarioAsignacionArgs<ExtArgs>
 }, ExtArgs["result"]["egresoHistorial"]>
 
 export type EgresoHistorialSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -708,10 +881,12 @@ export type EgresoHistorialSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   estadoAnterior?: boolean
   estadoNuevo?: boolean
   usuarioId?: boolean
+  usuarioAsignacionId?: boolean
   motivo?: boolean
   createdAt?: boolean
   egreso?: boolean | Prisma.EgresoDefaultArgs<ExtArgs>
   usuario?: boolean | Prisma.EgresoHistorial$usuarioArgs<ExtArgs>
+  usuarioAsignacion?: boolean | Prisma.EgresoHistorial$usuarioAsignacionArgs<ExtArgs>
 }, ExtArgs["result"]["egresoHistorial"]>
 
 export type EgresoHistorialSelectScalar = {
@@ -720,22 +895,26 @@ export type EgresoHistorialSelectScalar = {
   estadoAnterior?: boolean
   estadoNuevo?: boolean
   usuarioId?: boolean
+  usuarioAsignacionId?: boolean
   motivo?: boolean
   createdAt?: boolean
 }
 
-export type EgresoHistorialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "egresoId" | "estadoAnterior" | "estadoNuevo" | "usuarioId" | "motivo" | "createdAt", ExtArgs["result"]["egresoHistorial"]>
+export type EgresoHistorialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "egresoId" | "estadoAnterior" | "estadoNuevo" | "usuarioId" | "usuarioAsignacionId" | "motivo" | "createdAt", ExtArgs["result"]["egresoHistorial"]>
 export type EgresoHistorialInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   egreso?: boolean | Prisma.EgresoDefaultArgs<ExtArgs>
   usuario?: boolean | Prisma.EgresoHistorial$usuarioArgs<ExtArgs>
+  usuarioAsignacion?: boolean | Prisma.EgresoHistorial$usuarioAsignacionArgs<ExtArgs>
 }
 export type EgresoHistorialIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   egreso?: boolean | Prisma.EgresoDefaultArgs<ExtArgs>
   usuario?: boolean | Prisma.EgresoHistorial$usuarioArgs<ExtArgs>
+  usuarioAsignacion?: boolean | Prisma.EgresoHistorial$usuarioAsignacionArgs<ExtArgs>
 }
 export type EgresoHistorialIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   egreso?: boolean | Prisma.EgresoDefaultArgs<ExtArgs>
   usuario?: boolean | Prisma.EgresoHistorial$usuarioArgs<ExtArgs>
+  usuarioAsignacion?: boolean | Prisma.EgresoHistorial$usuarioAsignacionArgs<ExtArgs>
 }
 
 export type $EgresoHistorialPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -743,6 +922,7 @@ export type $EgresoHistorialPayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     egreso: Prisma.$EgresoPayload<ExtArgs>
     usuario: Prisma.$UsuarioPayload<ExtArgs> | null
+    usuarioAsignacion: Prisma.$AsignacionUsuarioPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -758,6 +938,10 @@ export type $EgresoHistorialPayload<ExtArgs extends runtime.Types.Extensions.Int
      * conservar la FK como era cuando el campo era obligatorio.
      */
     usuarioId: number | null
+    /**
+     * La persona que decidio (null en los pasos del sistema).
+     */
+    usuarioAsignacionId: number | null
     /**
      * Obligatorio al rechazar y al anular (lo exige el service).
      */
@@ -1159,6 +1343,7 @@ export interface Prisma__EgresoHistorialClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   egreso<T extends Prisma.EgresoDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EgresoDefaultArgs<ExtArgs>>): Prisma.Prisma__EgresoClient<runtime.Types.Result.GetResult<Prisma.$EgresoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   usuario<T extends Prisma.EgresoHistorial$usuarioArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EgresoHistorial$usuarioArgs<ExtArgs>>): Prisma.Prisma__UsuarioClient<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  usuarioAsignacion<T extends Prisma.EgresoHistorial$usuarioAsignacionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EgresoHistorial$usuarioAsignacionArgs<ExtArgs>>): Prisma.Prisma__AsignacionUsuarioClient<runtime.Types.Result.GetResult<Prisma.$AsignacionUsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1193,6 +1378,7 @@ export interface EgresoHistorialFieldRefs {
   readonly estadoAnterior: Prisma.FieldRef<"EgresoHistorial", 'EstadoEgreso'>
   readonly estadoNuevo: Prisma.FieldRef<"EgresoHistorial", 'EstadoEgreso'>
   readonly usuarioId: Prisma.FieldRef<"EgresoHistorial", 'Int'>
+  readonly usuarioAsignacionId: Prisma.FieldRef<"EgresoHistorial", 'Int'>
   readonly motivo: Prisma.FieldRef<"EgresoHistorial", 'String'>
   readonly createdAt: Prisma.FieldRef<"EgresoHistorial", 'DateTime'>
 }
@@ -1612,6 +1798,25 @@ export type EgresoHistorial$usuarioArgs<ExtArgs extends runtime.Types.Extensions
    */
   include?: Prisma.UsuarioInclude<ExtArgs> | null
   where?: Prisma.UsuarioWhereInput
+}
+
+/**
+ * EgresoHistorial.usuarioAsignacion
+ */
+export type EgresoHistorial$usuarioAsignacionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AsignacionUsuario
+   */
+  select?: Prisma.AsignacionUsuarioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AsignacionUsuario
+   */
+  omit?: Prisma.AsignacionUsuarioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AsignacionUsuarioInclude<ExtArgs> | null
+  where?: Prisma.AsignacionUsuarioWhereInput
 }
 
 /**

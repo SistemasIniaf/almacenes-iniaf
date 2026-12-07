@@ -18,6 +18,13 @@ import {
  */
 const base = z.object({
   nombre: z.string().trim().min(1, "El nombre es requerido"),
+  // CI de la persona: es lo que reconoce que dos cuentas son de la misma
+  // persona. Obligatorio, también al editar una cuenta vieja que no lo tenía.
+  ci: z
+    .string()
+    .trim()
+    .min(1, "El CI es requerido")
+    .max(20, "El CI no puede superar 20 caracteres"),
   cargo: z.string().trim(),
   usuario: z
     .string()

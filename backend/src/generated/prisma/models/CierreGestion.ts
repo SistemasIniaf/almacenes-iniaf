@@ -39,6 +39,7 @@ export type CierreGestionAvgAggregateOutputType = {
   gestion: number | null
   almacenId: number | null
   cerradoPorId: number | null
+  cerradoPorAsignacionId: number | null
   valorInicial: runtime.Decimal | null
   valorEntradas: runtime.Decimal | null
   valorSalidas: runtime.Decimal | null
@@ -50,6 +51,7 @@ export type CierreGestionSumAggregateOutputType = {
   gestion: number | null
   almacenId: number | null
   cerradoPorId: number | null
+  cerradoPorAsignacionId: number | null
   valorInicial: runtime.Decimal | null
   valorEntradas: runtime.Decimal | null
   valorSalidas: runtime.Decimal | null
@@ -62,6 +64,7 @@ export type CierreGestionMinAggregateOutputType = {
   almacenId: number | null
   anticipado: boolean | null
   cerradoPorId: number | null
+  cerradoPorAsignacionId: number | null
   cerradoEn: Date | null
   valorInicial: runtime.Decimal | null
   valorEntradas: runtime.Decimal | null
@@ -76,6 +79,7 @@ export type CierreGestionMaxAggregateOutputType = {
   almacenId: number | null
   anticipado: boolean | null
   cerradoPorId: number | null
+  cerradoPorAsignacionId: number | null
   cerradoEn: Date | null
   valorInicial: runtime.Decimal | null
   valorEntradas: runtime.Decimal | null
@@ -90,6 +94,7 @@ export type CierreGestionCountAggregateOutputType = {
   almacenId: number
   anticipado: number
   cerradoPorId: number
+  cerradoPorAsignacionId: number
   cerradoEn: number
   valorInicial: number
   valorEntradas: number
@@ -105,6 +110,7 @@ export type CierreGestionAvgAggregateInputType = {
   gestion?: true
   almacenId?: true
   cerradoPorId?: true
+  cerradoPorAsignacionId?: true
   valorInicial?: true
   valorEntradas?: true
   valorSalidas?: true
@@ -116,6 +122,7 @@ export type CierreGestionSumAggregateInputType = {
   gestion?: true
   almacenId?: true
   cerradoPorId?: true
+  cerradoPorAsignacionId?: true
   valorInicial?: true
   valorEntradas?: true
   valorSalidas?: true
@@ -128,6 +135,7 @@ export type CierreGestionMinAggregateInputType = {
   almacenId?: true
   anticipado?: true
   cerradoPorId?: true
+  cerradoPorAsignacionId?: true
   cerradoEn?: true
   valorInicial?: true
   valorEntradas?: true
@@ -142,6 +150,7 @@ export type CierreGestionMaxAggregateInputType = {
   almacenId?: true
   anticipado?: true
   cerradoPorId?: true
+  cerradoPorAsignacionId?: true
   cerradoEn?: true
   valorInicial?: true
   valorEntradas?: true
@@ -156,6 +165,7 @@ export type CierreGestionCountAggregateInputType = {
   almacenId?: true
   anticipado?: true
   cerradoPorId?: true
+  cerradoPorAsignacionId?: true
   cerradoEn?: true
   valorInicial?: true
   valorEntradas?: true
@@ -257,6 +267,7 @@ export type CierreGestionGroupByOutputType = {
   almacenId: number
   anticipado: boolean
   cerradoPorId: number
+  cerradoPorAsignacionId: number
   cerradoEn: Date
   valorInicial: runtime.Decimal
   valorEntradas: runtime.Decimal
@@ -294,6 +305,7 @@ export type CierreGestionWhereInput = {
   almacenId?: Prisma.IntFilter<"CierreGestion"> | number
   anticipado?: Prisma.BoolFilter<"CierreGestion"> | boolean
   cerradoPorId?: Prisma.IntFilter<"CierreGestion"> | number
+  cerradoPorAsignacionId?: Prisma.IntFilter<"CierreGestion"> | number
   cerradoEn?: Prisma.DateTimeFilter<"CierreGestion"> | Date | string
   valorInicial?: Prisma.DecimalFilter<"CierreGestion"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas?: Prisma.DecimalFilter<"CierreGestion"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -302,6 +314,7 @@ export type CierreGestionWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"CierreGestion"> | Date | string
   almacen?: Prisma.XOR<Prisma.AlmacenScalarRelationFilter, Prisma.AlmacenWhereInput>
   cerradoPor?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
+  cerradoPorAsignacion?: Prisma.XOR<Prisma.AsignacionUsuarioScalarRelationFilter, Prisma.AsignacionUsuarioWhereInput>
   saldos?: Prisma.CierreSaldoListRelationFilter
 }
 
@@ -311,6 +324,7 @@ export type CierreGestionOrderByWithRelationInput = {
   almacenId?: Prisma.SortOrder
   anticipado?: Prisma.SortOrder
   cerradoPorId?: Prisma.SortOrder
+  cerradoPorAsignacionId?: Prisma.SortOrder
   cerradoEn?: Prisma.SortOrder
   valorInicial?: Prisma.SortOrder
   valorEntradas?: Prisma.SortOrder
@@ -319,6 +333,7 @@ export type CierreGestionOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   almacen?: Prisma.AlmacenOrderByWithRelationInput
   cerradoPor?: Prisma.UsuarioOrderByWithRelationInput
+  cerradoPorAsignacion?: Prisma.AsignacionUsuarioOrderByWithRelationInput
   saldos?: Prisma.CierreSaldoOrderByRelationAggregateInput
 }
 
@@ -332,6 +347,7 @@ export type CierreGestionWhereUniqueInput = Prisma.AtLeast<{
   almacenId?: Prisma.IntFilter<"CierreGestion"> | number
   anticipado?: Prisma.BoolFilter<"CierreGestion"> | boolean
   cerradoPorId?: Prisma.IntFilter<"CierreGestion"> | number
+  cerradoPorAsignacionId?: Prisma.IntFilter<"CierreGestion"> | number
   cerradoEn?: Prisma.DateTimeFilter<"CierreGestion"> | Date | string
   valorInicial?: Prisma.DecimalFilter<"CierreGestion"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas?: Prisma.DecimalFilter<"CierreGestion"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -340,6 +356,7 @@ export type CierreGestionWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"CierreGestion"> | Date | string
   almacen?: Prisma.XOR<Prisma.AlmacenScalarRelationFilter, Prisma.AlmacenWhereInput>
   cerradoPor?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
+  cerradoPorAsignacion?: Prisma.XOR<Prisma.AsignacionUsuarioScalarRelationFilter, Prisma.AsignacionUsuarioWhereInput>
   saldos?: Prisma.CierreSaldoListRelationFilter
 }, "id" | "almacenId_gestion">
 
@@ -349,6 +366,7 @@ export type CierreGestionOrderByWithAggregationInput = {
   almacenId?: Prisma.SortOrder
   anticipado?: Prisma.SortOrder
   cerradoPorId?: Prisma.SortOrder
+  cerradoPorAsignacionId?: Prisma.SortOrder
   cerradoEn?: Prisma.SortOrder
   valorInicial?: Prisma.SortOrder
   valorEntradas?: Prisma.SortOrder
@@ -371,6 +389,7 @@ export type CierreGestionScalarWhereWithAggregatesInput = {
   almacenId?: Prisma.IntWithAggregatesFilter<"CierreGestion"> | number
   anticipado?: Prisma.BoolWithAggregatesFilter<"CierreGestion"> | boolean
   cerradoPorId?: Prisma.IntWithAggregatesFilter<"CierreGestion"> | number
+  cerradoPorAsignacionId?: Prisma.IntWithAggregatesFilter<"CierreGestion"> | number
   cerradoEn?: Prisma.DateTimeWithAggregatesFilter<"CierreGestion"> | Date | string
   valorInicial?: Prisma.DecimalWithAggregatesFilter<"CierreGestion"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas?: Prisma.DecimalWithAggregatesFilter<"CierreGestion"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -390,6 +409,7 @@ export type CierreGestionCreateInput = {
   createdAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutCierresInput
   cerradoPor: Prisma.UsuarioCreateNestedOneWithoutCierresEjecutadosInput
+  cerradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutCierresEjecutadosInput
   saldos?: Prisma.CierreSaldoCreateNestedManyWithoutCierreInput
 }
 
@@ -399,6 +419,7 @@ export type CierreGestionUncheckedCreateInput = {
   almacenId: number
   anticipado?: boolean
   cerradoPorId: number
+  cerradoPorAsignacionId: number
   cerradoEn?: Date | string
   valorInicial: runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -419,6 +440,7 @@ export type CierreGestionUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutCierresNestedInput
   cerradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutCierresEjecutadosNestedInput
+  cerradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutCierresEjecutadosNestedInput
   saldos?: Prisma.CierreSaldoUpdateManyWithoutCierreNestedInput
 }
 
@@ -428,6 +450,7 @@ export type CierreGestionUncheckedUpdateInput = {
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   anticipado?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cerradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  cerradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   cerradoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valorInicial?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -443,6 +466,7 @@ export type CierreGestionCreateManyInput = {
   almacenId: number
   anticipado?: boolean
   cerradoPorId: number
+  cerradoPorAsignacionId: number
   cerradoEn?: Date | string
   valorInicial: runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -468,6 +492,7 @@ export type CierreGestionUncheckedUpdateManyInput = {
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   anticipado?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cerradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  cerradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   cerradoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valorInicial?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -497,6 +522,7 @@ export type CierreGestionCountOrderByAggregateInput = {
   almacenId?: Prisma.SortOrder
   anticipado?: Prisma.SortOrder
   cerradoPorId?: Prisma.SortOrder
+  cerradoPorAsignacionId?: Prisma.SortOrder
   cerradoEn?: Prisma.SortOrder
   valorInicial?: Prisma.SortOrder
   valorEntradas?: Prisma.SortOrder
@@ -510,6 +536,7 @@ export type CierreGestionAvgOrderByAggregateInput = {
   gestion?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
   cerradoPorId?: Prisma.SortOrder
+  cerradoPorAsignacionId?: Prisma.SortOrder
   valorInicial?: Prisma.SortOrder
   valorEntradas?: Prisma.SortOrder
   valorSalidas?: Prisma.SortOrder
@@ -522,6 +549,7 @@ export type CierreGestionMaxOrderByAggregateInput = {
   almacenId?: Prisma.SortOrder
   anticipado?: Prisma.SortOrder
   cerradoPorId?: Prisma.SortOrder
+  cerradoPorAsignacionId?: Prisma.SortOrder
   cerradoEn?: Prisma.SortOrder
   valorInicial?: Prisma.SortOrder
   valorEntradas?: Prisma.SortOrder
@@ -536,6 +564,7 @@ export type CierreGestionMinOrderByAggregateInput = {
   almacenId?: Prisma.SortOrder
   anticipado?: Prisma.SortOrder
   cerradoPorId?: Prisma.SortOrder
+  cerradoPorAsignacionId?: Prisma.SortOrder
   cerradoEn?: Prisma.SortOrder
   valorInicial?: Prisma.SortOrder
   valorEntradas?: Prisma.SortOrder
@@ -549,6 +578,7 @@ export type CierreGestionSumOrderByAggregateInput = {
   gestion?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
   cerradoPorId?: Prisma.SortOrder
+  cerradoPorAsignacionId?: Prisma.SortOrder
   valorInicial?: Prisma.SortOrder
   valorEntradas?: Prisma.SortOrder
   valorSalidas?: Prisma.SortOrder
@@ -644,6 +674,48 @@ export type CierreGestionUncheckedUpdateManyWithoutCerradoPorNestedInput = {
   deleteMany?: Prisma.CierreGestionScalarWhereInput | Prisma.CierreGestionScalarWhereInput[]
 }
 
+export type CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput = {
+  create?: Prisma.XOR<Prisma.CierreGestionCreateWithoutCerradoPorAsignacionInput, Prisma.CierreGestionUncheckedCreateWithoutCerradoPorAsignacionInput> | Prisma.CierreGestionCreateWithoutCerradoPorAsignacionInput[] | Prisma.CierreGestionUncheckedCreateWithoutCerradoPorAsignacionInput[]
+  connectOrCreate?: Prisma.CierreGestionCreateOrConnectWithoutCerradoPorAsignacionInput | Prisma.CierreGestionCreateOrConnectWithoutCerradoPorAsignacionInput[]
+  createMany?: Prisma.CierreGestionCreateManyCerradoPorAsignacionInputEnvelope
+  connect?: Prisma.CierreGestionWhereUniqueInput | Prisma.CierreGestionWhereUniqueInput[]
+}
+
+export type CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput = {
+  create?: Prisma.XOR<Prisma.CierreGestionCreateWithoutCerradoPorAsignacionInput, Prisma.CierreGestionUncheckedCreateWithoutCerradoPorAsignacionInput> | Prisma.CierreGestionCreateWithoutCerradoPorAsignacionInput[] | Prisma.CierreGestionUncheckedCreateWithoutCerradoPorAsignacionInput[]
+  connectOrCreate?: Prisma.CierreGestionCreateOrConnectWithoutCerradoPorAsignacionInput | Prisma.CierreGestionCreateOrConnectWithoutCerradoPorAsignacionInput[]
+  createMany?: Prisma.CierreGestionCreateManyCerradoPorAsignacionInputEnvelope
+  connect?: Prisma.CierreGestionWhereUniqueInput | Prisma.CierreGestionWhereUniqueInput[]
+}
+
+export type CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput = {
+  create?: Prisma.XOR<Prisma.CierreGestionCreateWithoutCerradoPorAsignacionInput, Prisma.CierreGestionUncheckedCreateWithoutCerradoPorAsignacionInput> | Prisma.CierreGestionCreateWithoutCerradoPorAsignacionInput[] | Prisma.CierreGestionUncheckedCreateWithoutCerradoPorAsignacionInput[]
+  connectOrCreate?: Prisma.CierreGestionCreateOrConnectWithoutCerradoPorAsignacionInput | Prisma.CierreGestionCreateOrConnectWithoutCerradoPorAsignacionInput[]
+  upsert?: Prisma.CierreGestionUpsertWithWhereUniqueWithoutCerradoPorAsignacionInput | Prisma.CierreGestionUpsertWithWhereUniqueWithoutCerradoPorAsignacionInput[]
+  createMany?: Prisma.CierreGestionCreateManyCerradoPorAsignacionInputEnvelope
+  set?: Prisma.CierreGestionWhereUniqueInput | Prisma.CierreGestionWhereUniqueInput[]
+  disconnect?: Prisma.CierreGestionWhereUniqueInput | Prisma.CierreGestionWhereUniqueInput[]
+  delete?: Prisma.CierreGestionWhereUniqueInput | Prisma.CierreGestionWhereUniqueInput[]
+  connect?: Prisma.CierreGestionWhereUniqueInput | Prisma.CierreGestionWhereUniqueInput[]
+  update?: Prisma.CierreGestionUpdateWithWhereUniqueWithoutCerradoPorAsignacionInput | Prisma.CierreGestionUpdateWithWhereUniqueWithoutCerradoPorAsignacionInput[]
+  updateMany?: Prisma.CierreGestionUpdateManyWithWhereWithoutCerradoPorAsignacionInput | Prisma.CierreGestionUpdateManyWithWhereWithoutCerradoPorAsignacionInput[]
+  deleteMany?: Prisma.CierreGestionScalarWhereInput | Prisma.CierreGestionScalarWhereInput[]
+}
+
+export type CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput = {
+  create?: Prisma.XOR<Prisma.CierreGestionCreateWithoutCerradoPorAsignacionInput, Prisma.CierreGestionUncheckedCreateWithoutCerradoPorAsignacionInput> | Prisma.CierreGestionCreateWithoutCerradoPorAsignacionInput[] | Prisma.CierreGestionUncheckedCreateWithoutCerradoPorAsignacionInput[]
+  connectOrCreate?: Prisma.CierreGestionCreateOrConnectWithoutCerradoPorAsignacionInput | Prisma.CierreGestionCreateOrConnectWithoutCerradoPorAsignacionInput[]
+  upsert?: Prisma.CierreGestionUpsertWithWhereUniqueWithoutCerradoPorAsignacionInput | Prisma.CierreGestionUpsertWithWhereUniqueWithoutCerradoPorAsignacionInput[]
+  createMany?: Prisma.CierreGestionCreateManyCerradoPorAsignacionInputEnvelope
+  set?: Prisma.CierreGestionWhereUniqueInput | Prisma.CierreGestionWhereUniqueInput[]
+  disconnect?: Prisma.CierreGestionWhereUniqueInput | Prisma.CierreGestionWhereUniqueInput[]
+  delete?: Prisma.CierreGestionWhereUniqueInput | Prisma.CierreGestionWhereUniqueInput[]
+  connect?: Prisma.CierreGestionWhereUniqueInput | Prisma.CierreGestionWhereUniqueInput[]
+  update?: Prisma.CierreGestionUpdateWithWhereUniqueWithoutCerradoPorAsignacionInput | Prisma.CierreGestionUpdateWithWhereUniqueWithoutCerradoPorAsignacionInput[]
+  updateMany?: Prisma.CierreGestionUpdateManyWithWhereWithoutCerradoPorAsignacionInput | Prisma.CierreGestionUpdateManyWithWhereWithoutCerradoPorAsignacionInput[]
+  deleteMany?: Prisma.CierreGestionScalarWhereInput | Prisma.CierreGestionScalarWhereInput[]
+}
+
 export type CierreGestionCreateNestedOneWithoutSaldosInput = {
   create?: Prisma.XOR<Prisma.CierreGestionCreateWithoutSaldosInput, Prisma.CierreGestionUncheckedCreateWithoutSaldosInput>
   connectOrCreate?: Prisma.CierreGestionCreateOrConnectWithoutSaldosInput
@@ -668,6 +740,7 @@ export type CierreGestionCreateWithoutAlmacenInput = {
   valorFinal: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   cerradoPor: Prisma.UsuarioCreateNestedOneWithoutCierresEjecutadosInput
+  cerradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutCierresEjecutadosInput
   saldos?: Prisma.CierreSaldoCreateNestedManyWithoutCierreInput
 }
 
@@ -676,6 +749,7 @@ export type CierreGestionUncheckedCreateWithoutAlmacenInput = {
   gestion: number
   anticipado?: boolean
   cerradoPorId: number
+  cerradoPorAsignacionId: number
   cerradoEn?: Date | string
   valorInicial: runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -720,6 +794,7 @@ export type CierreGestionScalarWhereInput = {
   almacenId?: Prisma.IntFilter<"CierreGestion"> | number
   anticipado?: Prisma.BoolFilter<"CierreGestion"> | boolean
   cerradoPorId?: Prisma.IntFilter<"CierreGestion"> | number
+  cerradoPorAsignacionId?: Prisma.IntFilter<"CierreGestion"> | number
   cerradoEn?: Prisma.DateTimeFilter<"CierreGestion"> | Date | string
   valorInicial?: Prisma.DecimalFilter<"CierreGestion"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas?: Prisma.DecimalFilter<"CierreGestion"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -738,6 +813,7 @@ export type CierreGestionCreateWithoutCerradoPorInput = {
   valorFinal: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutCierresInput
+  cerradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutCierresEjecutadosInput
   saldos?: Prisma.CierreSaldoCreateNestedManyWithoutCierreInput
 }
 
@@ -746,6 +822,7 @@ export type CierreGestionUncheckedCreateWithoutCerradoPorInput = {
   gestion: number
   almacenId: number
   anticipado?: boolean
+  cerradoPorAsignacionId: number
   cerradoEn?: Date | string
   valorInicial: runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -781,6 +858,61 @@ export type CierreGestionUpdateManyWithWhereWithoutCerradoPorInput = {
   data: Prisma.XOR<Prisma.CierreGestionUpdateManyMutationInput, Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorInput>
 }
 
+export type CierreGestionCreateWithoutCerradoPorAsignacionInput = {
+  gestion: number
+  anticipado?: boolean
+  cerradoEn?: Date | string
+  valorInicial: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorEntradas: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorSalidas: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorFinal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Date | string
+  almacen: Prisma.AlmacenCreateNestedOneWithoutCierresInput
+  cerradoPor: Prisma.UsuarioCreateNestedOneWithoutCierresEjecutadosInput
+  saldos?: Prisma.CierreSaldoCreateNestedManyWithoutCierreInput
+}
+
+export type CierreGestionUncheckedCreateWithoutCerradoPorAsignacionInput = {
+  id?: number
+  gestion: number
+  almacenId: number
+  anticipado?: boolean
+  cerradoPorId: number
+  cerradoEn?: Date | string
+  valorInicial: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorEntradas: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorSalidas: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorFinal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Date | string
+  saldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutCierreInput
+}
+
+export type CierreGestionCreateOrConnectWithoutCerradoPorAsignacionInput = {
+  where: Prisma.CierreGestionWhereUniqueInput
+  create: Prisma.XOR<Prisma.CierreGestionCreateWithoutCerradoPorAsignacionInput, Prisma.CierreGestionUncheckedCreateWithoutCerradoPorAsignacionInput>
+}
+
+export type CierreGestionCreateManyCerradoPorAsignacionInputEnvelope = {
+  data: Prisma.CierreGestionCreateManyCerradoPorAsignacionInput | Prisma.CierreGestionCreateManyCerradoPorAsignacionInput[]
+  skipDuplicates?: boolean
+}
+
+export type CierreGestionUpsertWithWhereUniqueWithoutCerradoPorAsignacionInput = {
+  where: Prisma.CierreGestionWhereUniqueInput
+  update: Prisma.XOR<Prisma.CierreGestionUpdateWithoutCerradoPorAsignacionInput, Prisma.CierreGestionUncheckedUpdateWithoutCerradoPorAsignacionInput>
+  create: Prisma.XOR<Prisma.CierreGestionCreateWithoutCerradoPorAsignacionInput, Prisma.CierreGestionUncheckedCreateWithoutCerradoPorAsignacionInput>
+}
+
+export type CierreGestionUpdateWithWhereUniqueWithoutCerradoPorAsignacionInput = {
+  where: Prisma.CierreGestionWhereUniqueInput
+  data: Prisma.XOR<Prisma.CierreGestionUpdateWithoutCerradoPorAsignacionInput, Prisma.CierreGestionUncheckedUpdateWithoutCerradoPorAsignacionInput>
+}
+
+export type CierreGestionUpdateManyWithWhereWithoutCerradoPorAsignacionInput = {
+  where: Prisma.CierreGestionScalarWhereInput
+  data: Prisma.XOR<Prisma.CierreGestionUpdateManyMutationInput, Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionInput>
+}
+
 export type CierreGestionCreateWithoutSaldosInput = {
   gestion: number
   anticipado?: boolean
@@ -792,6 +924,7 @@ export type CierreGestionCreateWithoutSaldosInput = {
   createdAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutCierresInput
   cerradoPor: Prisma.UsuarioCreateNestedOneWithoutCierresEjecutadosInput
+  cerradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutCierresEjecutadosInput
 }
 
 export type CierreGestionUncheckedCreateWithoutSaldosInput = {
@@ -800,6 +933,7 @@ export type CierreGestionUncheckedCreateWithoutSaldosInput = {
   almacenId: number
   anticipado?: boolean
   cerradoPorId: number
+  cerradoPorAsignacionId: number
   cerradoEn?: Date | string
   valorInicial: runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -835,6 +969,7 @@ export type CierreGestionUpdateWithoutSaldosInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutCierresNestedInput
   cerradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutCierresEjecutadosNestedInput
+  cerradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutCierresEjecutadosNestedInput
 }
 
 export type CierreGestionUncheckedUpdateWithoutSaldosInput = {
@@ -843,6 +978,7 @@ export type CierreGestionUncheckedUpdateWithoutSaldosInput = {
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   anticipado?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cerradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  cerradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   cerradoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valorInicial?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -856,6 +992,7 @@ export type CierreGestionCreateManyAlmacenInput = {
   gestion: number
   anticipado?: boolean
   cerradoPorId: number
+  cerradoPorAsignacionId: number
   cerradoEn?: Date | string
   valorInicial: runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -874,6 +1011,7 @@ export type CierreGestionUpdateWithoutAlmacenInput = {
   valorFinal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cerradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutCierresEjecutadosNestedInput
+  cerradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutCierresEjecutadosNestedInput
   saldos?: Prisma.CierreSaldoUpdateManyWithoutCierreNestedInput
 }
 
@@ -882,6 +1020,7 @@ export type CierreGestionUncheckedUpdateWithoutAlmacenInput = {
   gestion?: Prisma.IntFieldUpdateOperationsInput | number
   anticipado?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cerradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  cerradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   cerradoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valorInicial?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -896,6 +1035,7 @@ export type CierreGestionUncheckedUpdateManyWithoutAlmacenInput = {
   gestion?: Prisma.IntFieldUpdateOperationsInput | number
   anticipado?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cerradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  cerradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   cerradoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valorInicial?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -909,6 +1049,7 @@ export type CierreGestionCreateManyCerradoPorInput = {
   gestion: number
   almacenId: number
   anticipado?: boolean
+  cerradoPorAsignacionId: number
   cerradoEn?: Date | string
   valorInicial: runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -927,6 +1068,7 @@ export type CierreGestionUpdateWithoutCerradoPorInput = {
   valorFinal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutCierresNestedInput
+  cerradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutCierresEjecutadosNestedInput
   saldos?: Prisma.CierreSaldoUpdateManyWithoutCierreNestedInput
 }
 
@@ -935,6 +1077,7 @@ export type CierreGestionUncheckedUpdateWithoutCerradoPorInput = {
   gestion?: Prisma.IntFieldUpdateOperationsInput | number
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   anticipado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cerradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   cerradoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valorInicial?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -949,6 +1092,64 @@ export type CierreGestionUncheckedUpdateManyWithoutCerradoPorInput = {
   gestion?: Prisma.IntFieldUpdateOperationsInput | number
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   anticipado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cerradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
+  cerradoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valorInicial?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorEntradas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorSalidas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorFinal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CierreGestionCreateManyCerradoPorAsignacionInput = {
+  id?: number
+  gestion: number
+  almacenId: number
+  anticipado?: boolean
+  cerradoPorId: number
+  cerradoEn?: Date | string
+  valorInicial: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorEntradas: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorSalidas: runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorFinal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Date | string
+}
+
+export type CierreGestionUpdateWithoutCerradoPorAsignacionInput = {
+  gestion?: Prisma.IntFieldUpdateOperationsInput | number
+  anticipado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cerradoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valorInicial?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorEntradas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorSalidas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorFinal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  almacen?: Prisma.AlmacenUpdateOneRequiredWithoutCierresNestedInput
+  cerradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutCierresEjecutadosNestedInput
+  saldos?: Prisma.CierreSaldoUpdateManyWithoutCierreNestedInput
+}
+
+export type CierreGestionUncheckedUpdateWithoutCerradoPorAsignacionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  gestion?: Prisma.IntFieldUpdateOperationsInput | number
+  almacenId?: Prisma.IntFieldUpdateOperationsInput | number
+  anticipado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cerradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  cerradoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  valorInicial?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorEntradas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorSalidas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  valorFinal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  saldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutCierreNestedInput
+}
+
+export type CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  gestion?: Prisma.IntFieldUpdateOperationsInput | number
+  almacenId?: Prisma.IntFieldUpdateOperationsInput | number
+  anticipado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cerradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
   cerradoEn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valorInicial?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   valorEntradas?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -994,6 +1195,7 @@ export type CierreGestionSelect<ExtArgs extends runtime.Types.Extensions.Interna
   almacenId?: boolean
   anticipado?: boolean
   cerradoPorId?: boolean
+  cerradoPorAsignacionId?: boolean
   cerradoEn?: boolean
   valorInicial?: boolean
   valorEntradas?: boolean
@@ -1002,6 +1204,7 @@ export type CierreGestionSelect<ExtArgs extends runtime.Types.Extensions.Interna
   createdAt?: boolean
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   cerradoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  cerradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
   saldos?: boolean | Prisma.CierreGestion$saldosArgs<ExtArgs>
   _count?: boolean | Prisma.CierreGestionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cierreGestion"]>
@@ -1012,6 +1215,7 @@ export type CierreGestionSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   almacenId?: boolean
   anticipado?: boolean
   cerradoPorId?: boolean
+  cerradoPorAsignacionId?: boolean
   cerradoEn?: boolean
   valorInicial?: boolean
   valorEntradas?: boolean
@@ -1020,6 +1224,7 @@ export type CierreGestionSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   cerradoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  cerradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cierreGestion"]>
 
 export type CierreGestionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1028,6 +1233,7 @@ export type CierreGestionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   almacenId?: boolean
   anticipado?: boolean
   cerradoPorId?: boolean
+  cerradoPorAsignacionId?: boolean
   cerradoEn?: boolean
   valorInicial?: boolean
   valorEntradas?: boolean
@@ -1036,6 +1242,7 @@ export type CierreGestionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   createdAt?: boolean
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   cerradoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  cerradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cierreGestion"]>
 
 export type CierreGestionSelectScalar = {
@@ -1044,6 +1251,7 @@ export type CierreGestionSelectScalar = {
   almacenId?: boolean
   anticipado?: boolean
   cerradoPorId?: boolean
+  cerradoPorAsignacionId?: boolean
   cerradoEn?: boolean
   valorInicial?: boolean
   valorEntradas?: boolean
@@ -1052,20 +1260,23 @@ export type CierreGestionSelectScalar = {
   createdAt?: boolean
 }
 
-export type CierreGestionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gestion" | "almacenId" | "anticipado" | "cerradoPorId" | "cerradoEn" | "valorInicial" | "valorEntradas" | "valorSalidas" | "valorFinal" | "createdAt", ExtArgs["result"]["cierreGestion"]>
+export type CierreGestionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gestion" | "almacenId" | "anticipado" | "cerradoPorId" | "cerradoPorAsignacionId" | "cerradoEn" | "valorInicial" | "valorEntradas" | "valorSalidas" | "valorFinal" | "createdAt", ExtArgs["result"]["cierreGestion"]>
 export type CierreGestionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   cerradoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  cerradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
   saldos?: boolean | Prisma.CierreGestion$saldosArgs<ExtArgs>
   _count?: boolean | Prisma.CierreGestionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CierreGestionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   cerradoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  cerradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
 }
 export type CierreGestionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   cerradoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  cerradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
 }
 
 export type $CierreGestionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1073,6 +1284,7 @@ export type $CierreGestionPayload<ExtArgs extends runtime.Types.Extensions.Inter
   objects: {
     almacen: Prisma.$AlmacenPayload<ExtArgs>
     cerradoPor: Prisma.$UsuarioPayload<ExtArgs>
+    cerradoPorAsignacion: Prisma.$AsignacionUsuarioPayload<ExtArgs>
     saldos: Prisma.$CierreSaldoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1085,6 +1297,7 @@ export type $CierreGestionPayload<ExtArgs extends runtime.Types.Extensions.Inter
      */
     anticipado: boolean
     cerradoPorId: number
+    cerradoPorAsignacionId: number
     cerradoEn: Date
     valorInicial: runtime.Decimal
     valorEntradas: runtime.Decimal
@@ -1487,6 +1700,7 @@ export interface Prisma__CierreGestionClient<T, Null = never, ExtArgs extends ru
   readonly [Symbol.toStringTag]: "PrismaPromise"
   almacen<T extends Prisma.AlmacenDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AlmacenDefaultArgs<ExtArgs>>): Prisma.Prisma__AlmacenClient<runtime.Types.Result.GetResult<Prisma.$AlmacenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   cerradoPor<T extends Prisma.UsuarioDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UsuarioDefaultArgs<ExtArgs>>): Prisma.Prisma__UsuarioClient<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  cerradoPorAsignacion<T extends Prisma.AsignacionUsuarioDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>>): Prisma.Prisma__AsignacionUsuarioClient<runtime.Types.Result.GetResult<Prisma.$AsignacionUsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   saldos<T extends Prisma.CierreGestion$saldosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CierreGestion$saldosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CierreSaldoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1522,6 +1736,7 @@ export interface CierreGestionFieldRefs {
   readonly almacenId: Prisma.FieldRef<"CierreGestion", 'Int'>
   readonly anticipado: Prisma.FieldRef<"CierreGestion", 'Boolean'>
   readonly cerradoPorId: Prisma.FieldRef<"CierreGestion", 'Int'>
+  readonly cerradoPorAsignacionId: Prisma.FieldRef<"CierreGestion", 'Int'>
   readonly cerradoEn: Prisma.FieldRef<"CierreGestion", 'DateTime'>
   readonly valorInicial: Prisma.FieldRef<"CierreGestion", 'Decimal'>
   readonly valorEntradas: Prisma.FieldRef<"CierreGestion", 'Decimal'>

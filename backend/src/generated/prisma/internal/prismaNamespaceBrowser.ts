@@ -55,6 +55,8 @@ export const ModelName = {
   Almacen: 'Almacen',
   AlmacenUnidad: 'AlmacenUnidad',
   Usuario: 'Usuario',
+  Persona: 'Persona',
+  AsignacionUsuario: 'AsignacionUsuario',
   UsuarioAlmacenObservado: 'UsuarioAlmacenObservado',
   Partida: 'Partida',
   Proveedor: 'Proveedor',
@@ -134,6 +136,8 @@ export const UsuarioScalarFieldEnum = {
   password: 'password',
   rol: 'rol',
   activo: 'activo',
+  personaId: 'personaId',
+  tokenVersion: 'tokenVersion',
   conClaveInicial: 'conClaveInicial',
   unidadId: 'unidadId',
   almacenId: 'almacenId',
@@ -142,6 +146,32 @@ export const UsuarioScalarFieldEnum = {
 } as const
 
 export type UsuarioScalarFieldEnum = (typeof UsuarioScalarFieldEnum)[keyof typeof UsuarioScalarFieldEnum]
+
+
+export const PersonaScalarFieldEnum = {
+  id: 'id',
+  nombre: 'nombre',
+  ci: 'ci',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PersonaScalarFieldEnum = (typeof PersonaScalarFieldEnum)[keyof typeof PersonaScalarFieldEnum]
+
+
+export const AsignacionUsuarioScalarFieldEnum = {
+  id: 'id',
+  usuarioId: 'usuarioId',
+  personaId: 'personaId',
+  cargo: 'cargo',
+  desde: 'desde',
+  hasta: 'hasta',
+  motivo: 'motivo',
+  asignadoPorAsignacionId: 'asignadoPorAsignacionId',
+  createdAt: 'createdAt'
+} as const
+
+export type AsignacionUsuarioScalarFieldEnum = (typeof AsignacionUsuarioScalarFieldEnum)[keyof typeof AsignacionUsuarioScalarFieldEnum]
 
 
 export const UsuarioAlmacenObservadoScalarFieldEnum = {
@@ -232,7 +262,9 @@ export const IngresoScalarFieldEnum = {
   responsableConformidadId: 'responsableConformidadId',
   unidadSolicitanteId: 'unidadSolicitanteId',
   registradoPorId: 'registradoPorId',
+  registradoPorAsignacionId: 'registradoPorAsignacionId',
   anuladoPorId: 'anuladoPorId',
+  anuladoPorAsignacionId: 'anuladoPorAsignacionId',
   anuladoEn: 'anuladoEn',
   motivoAnulacion: 'motivoAnulacion',
   traspasoId: 'traspasoId',
@@ -293,7 +325,9 @@ export const EgresoScalarFieldEnum = {
   fechaEnvio: 'fechaEnvio',
   fechaEntrega: 'fechaEntrega',
   entregadoPorId: 'entregadoPorId',
+  entregadoPorAsignacionId: 'entregadoPorAsignacionId',
   anuladoPorId: 'anuladoPorId',
+  anuladoPorAsignacionId: 'anuladoPorAsignacionId',
   anuladoEn: 'anuladoEn',
   motivoAnulacion: 'motivoAnulacion',
   createdAt: 'createdAt',
@@ -322,6 +356,7 @@ export const EgresoHistorialScalarFieldEnum = {
   estadoAnterior: 'estadoAnterior',
   estadoNuevo: 'estadoNuevo',
   usuarioId: 'usuarioId',
+  usuarioAsignacionId: 'usuarioAsignacionId',
   motivo: 'motivo',
   createdAt: 'createdAt'
 } as const
@@ -371,6 +406,7 @@ export const TraspasoScalarFieldEnum = {
   fecha: 'fecha',
   observacion: 'observacion',
   registradoPorId: 'registradoPorId',
+  registradoPorAsignacionId: 'registradoPorAsignacionId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -396,6 +432,7 @@ export const CierreGestionScalarFieldEnum = {
   almacenId: 'almacenId',
   anticipado: 'anticipado',
   cerradoPorId: 'cerradoPorId',
+  cerradoPorAsignacionId: 'cerradoPorAsignacionId',
   cerradoEn: 'cerradoEn',
   valorInicial: 'valorInicial',
   valorEntradas: 'valorEntradas',

@@ -1,4 +1,11 @@
-import { ChevronDown, ChevronRight, Pencil, Power, PowerOff } from "lucide-react"
+import {
+  ChevronDown,
+  ChevronRight,
+  CornerDownRight,
+  Pencil,
+  Power,
+  PowerOff,
+} from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -6,6 +13,7 @@ import { IconAction } from "@/components/data/IconAction"
 import { cn } from "@/lib/utils"
 
 import type { UnidadArbol } from "@/features/unidades/unidades.types"
+import type { Usuario } from "@/features/usuarios/usuarios.types"
 
 interface UnidadNodoProps {
   unidad: UnidadArbol
@@ -19,6 +27,8 @@ interface UnidadNodoProps {
   onDesactivar: (unidad: UnidadArbol) => void
   /** id → unidad, para nombrar a la unidad que aprueba sus pedidos. */
   porId: Map<number, UnidadArbol>
+  /** id de unidad → su aprobador activo, para nombrar la CUENTA que aprueba. */
+  aprobadorDe: Map<number, Usuario>
 }
 
 export function UnidadNodo({
@@ -31,12 +41,16 @@ export function UnidadNodo({
   onActivar,
   onDesactivar,
   porId,
+  aprobadorDe,
 }: UnidadNodoProps) {
   const tieneHijos = unidad.hijos.length > 0
   const aprobadora =
     unidad.unidadAprobadoraId != null
       ? porId.get(unidad.unidadAprobadoraId)
       : undefined
+  // Quién aprueba sus pedidos: el aprobador de la unidad en la que delega, o
+  // el PROPIO. Se muestra en todas las filas, igual que en el formulario.
+  const aprobador = aprobadorDe.get(aprobadora?.id ?? unidad.id)
   const expandido = expandidos.has(unidad.id)
 
   return (
@@ -76,14 +90,47 @@ export function UnidadNodo({
           {unidad.sigla}
         </Badge>
 
-        {aprobadora && (
+        {aprobador ? (
           <Badge
             variant="secondary"
             className="shrink-0"
-            title={`Sus pedidos los aprueba el aprobador de «${aprobadora.nombre}»`}
+            title={
+              aprobadora
+                ? `Delega: sus pedidos los aprueba ${aprobador.nombre}, aprobador de «${aprobadora.nombre}»`
+                : `Sus pedidos los aprueba ${aprobador.nombre}, aprobador propio de la unidad`
+            }
           >
-            Aprueba: {aprobadora.sigla}
+            {/* La flecha distingue al aprobador PRESTADO de otra unidad. */}
+            {aprobadora && <CornerDownRight className="size-3" />}
+            Aprueba:{" "}
+            {/* La cuenta en una etiqueta verde institucional: en el mismo tono
+                que «Aprueba:» se perdía (pedido del usuario). */}
+            <span className="rounded bg-primary px-1.5 py-px font-mono font-semibold text-primary-foreground">
+              {aprobador.usuario}
+            </span>
           </Badge>
+        ) : aprobadora ? (
+          (
+            // Delega en una unidad que hoy no tiene aprobador activo: sus
+            // pedidos esperan, y eso se tiene que ver.
+            <Badge
+              variant="destructive"
+              className="shrink-0"
+              title={`Delega en «${aprobadora.nombre}», que no tiene aprobador activo: sus pedidos esperan`}
+            >
+              Aprueba: sin aprobador ({aprobadora.sigla})
+            </Badge>
+          )
+        ) : (
+          unidad.activo && (
+            <Badge
+              variant="outline"
+              className="shrink-0 text-muted-foreground"
+              title="La unidad no tiene aprobador activo ni delega: sus pedidos esperan"
+            >
+              Sin aprobador
+            </Badge>
+          )
         )}
 
         {!unidad.activo && (
@@ -131,6 +178,7 @@ export function UnidadNodo({
             onActivar={onActivar}
             onDesactivar={onDesactivar}
             porId={porId}
+            aprobadorDe={aprobadorDe}
           />
         ))}
     </>

@@ -15,6 +15,7 @@ import {
   PackageCheck,
   Save,
   Send,
+  UserX,
   X,
 } from "lucide-react"
 
@@ -56,6 +57,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth"
 import { AvisoReserva } from "@/features/egresos/components/AvisoReserva"
 import { EgresoLineas } from "@/features/egresos/components/EgresoLineas"
 import { EnviarDialog } from "@/features/egresos/components/EnviarDialog"
+import { useMiAprobador } from "@/features/usuarios/useUsuarios"
 import { EsperaPedido } from "@/features/egresos/components/EsperaPedido"
 import { HistorialSheet } from "@/features/egresos/components/HistorialSheet"
 import {
@@ -233,12 +235,24 @@ export function EgresoFormPage() {
       esPropio &&
       !deGestionTerminada)
 
+  // Sin aprobador activo en la unidad no se registra ni se envía (2026-12-07,
+  // pedido del usuario). El backend lo rechaza igual; acá se avisa ANTES de
+  // que el solicitante arme todo el pedido.
+  const { data: miAprobador, isPending: buscandoAprobador } =
+    useMiAprobador(editable)
+  const sinAprobador = editable && !buscandoAprobador && miAprobador == null
+
+  // Nadie decide SU PROPIO pedido, aunque lo haya hecho con otra cuenta
+  // (2026-12-07): lo resuelve el administrador. Mismo chequeo que el backend.
+  const pedidoDeLaMismaPersona = egreso?.propio === true
   const decideAprobacion =
+    !pedidoDeLaMismaPersona &&
     estado === "PENDIENTE_APROBADOR" &&
     (user?.rol === "aprobador" ||
       user?.rol === "admin" ||
       user?.rol === "super_admin")
   const decideEntrega =
+    !pedidoDeLaMismaPersona &&
     estado === "PENDIENTE_RESPONSABLE_ALMACEN" &&
     (user?.rol === "responsable_almacen" ||
       user?.rol === "admin" ||
@@ -542,6 +556,16 @@ export function EgresoFormPage() {
           <span className="font-medium">Anulado:</span> {egreso.motivoAnulacion}
         </div>
       )}
+      {pedidoDeLaMismaPersona &&
+        (estado === "PENDIENTE_APROBADOR" ||
+          estado === "PENDIENTE_RESPONSABLE_ALMACEN") &&
+        !esPropio && (
+          <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
+            <span className="font-medium">Este pedido es tuyo</span> (lo
+            hiciste con tu cuenta de solicitante): no lo podés aprobar ni
+            entregar. Lo resuelve el administrador.
+          </div>
+        )}
       {deGestionTerminada &&
         estado !== undefined &&
         !["ENTREGADO", "ANULADO", "DESISTIDO"].includes(estado) && (
@@ -634,6 +658,16 @@ export function EgresoFormPage() {
             onSubmit={handleSubmit(guardar, avisarInvalido)}
             className="flex flex-col gap-4 p-4"
           >
+            {sinAprobador && (
+              <div className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
+                <UserX className="mt-0.5 size-4 shrink-0 text-destructive" />
+                <p>
+                  Tu unidad no tiene un aprobador de unidad activo, así que no
+                  se pueden registrar ni enviar pedidos. Avisá al administrador
+                  del sistema para que designe uno.
+                </p>
+              </div>
+            )}
             <TextareaField
               name="justificacion"
               label="Justificación"
@@ -665,7 +699,13 @@ export function EgresoFormPage() {
                 después. Las dos vuelven al listado. Un devuelto se «reenvía»:
                 conserva su número. */}
             <div className="mt-2 flex flex-col-reverse justify-end gap-2 sm:flex-row">
-              <Button type="submit" variant="outline" disabled={ocupado}>
+              <Button
+                type="submit"
+                variant="outline"
+                // Editar un pedido ya creado sí se puede: lo que se frena es
+                // crearlo (y enviarlo), igual que en el backend.
+                disabled={ocupado || (sinAprobador && esNuevo)}
+              >
                 {ocupado ? (
                   <Loader2 className="size-4 animate-spin" />
                 ) : (
@@ -675,7 +715,7 @@ export function EgresoFormPage() {
               </Button>
               <Button
                 type="button"
-                disabled={ocupado}
+                disabled={ocupado || sinAprobador}
                 onClick={handleSubmit(setParaEnviar, avisarInvalido)}
               >
                 <Send className="size-4" />

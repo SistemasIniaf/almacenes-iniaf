@@ -8,11 +8,19 @@ import {
 import * as bcrypt from 'bcrypt';
 
 import { paginated } from '../../common/dto/paginated-result';
+import { resolutorDeConflicto } from '../../common/firma/autoaprobacion';
+import {
+  asignacionVigente,
+  conFirmantes,
+  FIRMA,
+} from '../../common/firma/firma';
 import { buscarIdsPorTexto } from '../../common/search/busqueda-texto';
 import { unidadAprobadoraDe } from '../../common/scope/unidad-aprobadora';
+import type { Prisma } from '../../generated/prisma/client';
 import { Rol } from '../../generated/prisma/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
+import { CambiarTitularDto } from './dto/cambiar-titular.dto';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { QueryUsuariosDto } from './dto/query-usuarios.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
@@ -39,6 +47,23 @@ const ROLES_UNICOS_POR_ALMACEN: Rol[] = [Rol.responsable_almacen];
 const ROLES_SIN_CARGO: Rol[] = [Rol.super_admin, Rol.admin];
 
 /**
+ * Cuentas de PUESTO (2026-12-07): la cuenta es el puesto (`resp.nacional`,
+ * `aprob.upgi`, el admin) y por ella pasan distintas personas, con historial.
+ * Las de solicitador y observador son PERSONALES: no cambian de titular.
+ */
+export const ROLES_DE_PUESTO: Rol[] = [
+  Rol.responsable_almacen,
+  Rol.aprobador,
+  Rol.admin,
+  Rol.super_admin,
+];
+
+/** El CI se compara sin espacios de mas y en mayusculas (`4567890 LP`). */
+function normalizarCi(ci: string): string {
+  return ci.trim().replace(/\s+/g, ' ').toUpperCase();
+}
+
+/**
  * `nombre` y `cargo` se guardan en MAYUSCULAS (pedido de la institucion: es como
  * figuran en los documentos oficiales). El frontend ademas lo fuerza al escribir,
  * pero se normaliza aca tambien porque la API es la fuente de verdad.
@@ -57,6 +82,8 @@ const usuarioSelect = {
   activo: true,
   // Para que la tabla marque quien todavia no cambio la contraseña inicial.
   conClaveInicial: true,
+  personaId: true,
+  persona: { select: { id: true, ci: true } },
   unidadId: true,
   almacenId: true,
   unidad: { select: { id: true, nombre: true, sigla: true } },
@@ -78,7 +105,7 @@ interface CamposRol {
 export class UsuariosService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateUsuarioDto) {
+  async create(dto: CreateUsuarioDto, actingUser: AuthenticatedUser) {
     await this.validarUsernameLibre(dto.usuario);
     const activo = dto.activo ?? true;
     await this.validarSuperAdminUnico(dto.rol);
@@ -93,9 +120,11 @@ export class UsuariosService {
     const password = await bcrypt.hash(await this.claveInicial(), 10);
 
     const id = await this.prisma.$transaction(async (tx) => {
+      const persona = await this.resolverPersona(tx, dto.ci, dto.nombre);
       const usuario = await tx.usuario.create({
         data: {
-          nombre: aMayusculas(dto.nombre),
+          nombre: persona.nombre,
+          personaId: persona.id,
           cargo,
           usuario: dto.usuario,
           password,
@@ -106,6 +135,16 @@ export class UsuariosService {
           almacenId: campos.almacenId,
         },
         select: { id: true },
+      });
+      // Su primer titular: la persona con la que se creo.
+      await tx.asignacionUsuario.create({
+        data: {
+          usuarioId: usuario.id,
+          personaId: persona.id,
+          cargo,
+          desde: new Date(),
+          asignadoPorAsignacionId: await asignacionVigente(tx, actingUser.id),
+        },
       });
       if (campos.observados.length > 0) {
         await tx.usuarioAlmacenObservado.createMany({
@@ -188,14 +227,26 @@ export class UsuariosService {
    * y todavia no se designo el reemplazo. Ahi los pedidos esperan (no hay
    * suplencia, decision del encargado), y avisarlo ANTES de enviar le ahorra al
    * solicitante preguntarse por que su pedido no avanza.
+   *
+   * Si el titular de ese aprobador es la MISMA persona que pide (el jefe que
+   * pide para si), el pedido lo resuelve el administrador: devuelve a ese.
    */
-  async aprobadorDeUnidad(unidadId: number) {
+  async aprobadorDeUnidad(unidadId: number, personaId: number) {
     // Si la unidad delega la aprobación, es el aprobador de la otra unidad.
     const aprobadora = await unidadAprobadoraDe(this.prisma, unidadId);
-    return this.prisma.usuario.findFirst({
+    const aprobador = await this.prisma.usuario.findFirst({
       where: { rol: Rol.aprobador, activo: true, unidadId: aprobadora },
-      select: { id: true, nombre: true, cargo: true },
+      select: { id: true, nombre: true, cargo: true, personaId: true },
     });
+    if (aprobador?.personaId === personaId) {
+      const resolutor = await resolutorDeConflicto(this.prisma);
+      return resolutor
+        ? { id: resolutor.id, nombre: resolutor.nombre, cargo: resolutor.cargo }
+        : null;
+    }
+    return aprobador
+      ? { id: aprobador.id, nombre: aprobador.nombre, cargo: aprobador.cargo }
+      : null;
   }
 
   async update(
@@ -234,6 +285,7 @@ export class UsuariosService {
     if (dto.usuario && dto.usuario !== existente.usuario) {
       await this.validarUsernameLibre(dto.usuario);
     }
+    await this.validarCambioDeCategoria(id, existente.rol, rolFinal);
 
     await this.validarSuperAdminUnico(rolFinal, id);
     await this.validarAdminUnico(rolFinal, activoFinal, id);
@@ -273,12 +325,20 @@ export class UsuariosService {
       : undefined;
 
     await this.prisma.$transaction(async (tx) => {
+      // Nombre y CI son de la PERSONA: corregirlos rige en todas sus cuentas.
+      // No es cambiar de persona (eso es «cambiar titular»).
+      await this.corregirPersona(tx, existente.personaId, dto);
+      // El cargo es el del titular en ESTE puesto: se corrige tambien en su
+      // asignacion vigente, que es lo que muestra el historial.
+      if (cargo !== existente.cargo) {
+        await tx.asignacionUsuario.updateMany({
+          where: { usuarioId: id, hasta: null },
+          data: { cargo },
+        });
+      }
       await tx.usuario.update({
         where: { id },
         data: {
-          ...(dto.nombre !== undefined
-            ? { nombre: aMayusculas(dto.nombre) }
-            : {}),
           // `cargo` se recalcula siempre: al cambiar de rol puede pasar a ser
           // requerido (o dejar de serlo) sin que el cliente lo mande.
           cargo,
@@ -385,6 +445,127 @@ export class UsuariosService {
   }
 
   // ---------------------------------------------------------------------------
+  // Titulares (2026-12-07)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Pasa una cuenta de PUESTO a otra persona. En una transaccion: cierra la
+   * asignacion vigente, abre la nueva, pone el nombre y el cargo del nuevo
+   * titular, vuelve la contraseña a la inicial y sube `tokenVersion`, que
+   * invalida las sesiones abiertas de la persona saliente (si no, seguiria
+   * entrando hasta 7 dias con su refresh token).
+   *
+   * Los pedidos pendientes siguen en la cuenta: los atiende la persona nueva
+   * sin hacer nada. Lo ya firmado no cambia: los documentos apuntan a la
+   * asignacion de quien actuo.
+   */
+  async cambiarTitular(
+    id: number,
+    dto: CambiarTitularDto,
+    actingUser: AuthenticatedUser,
+  ) {
+    const existente = await this.prisma.usuario.findUnique({
+      where: { id },
+      select: { id: true, rol: true, personaId: true },
+    });
+    if (!existente) {
+      throw new NotFoundException(`No existe el usuario con id ${id}`);
+    }
+    if (!ROLES_DE_PUESTO.includes(existente.rol)) {
+      throw new BadRequestException(
+        'Esta cuenta es personal: no cambia de titular. Si es otra persona, dala de baja y creá una cuenta nueva.',
+      );
+    }
+    const cargo = this.resolverCargo(existente.rol, dto.cargo, null);
+    const password = await bcrypt.hash(await this.claveInicial(), 10);
+    const ahora = new Date();
+
+    await this.prisma.$transaction(async (tx) => {
+      const persona = await this.resolverPersona(tx, dto.ci, dto.nombre);
+      if (persona.id === existente.personaId) {
+        throw new BadRequestException(
+          `${persona.nombre} ya es el titular de esta cuenta`,
+        );
+      }
+      // La de quien hace el cambio, ANTES de cerrar nada: si el super_admin
+      // cambia el titular de su propia cuenta, firma el que sale.
+      const asignadoPor = await asignacionVigente(tx, actingUser.id);
+
+      await tx.asignacionUsuario.updateMany({
+        where: { usuarioId: id, hasta: null },
+        data: { hasta: ahora },
+      });
+      await tx.asignacionUsuario.create({
+        data: {
+          usuarioId: id,
+          personaId: persona.id,
+          cargo,
+          desde: ahora,
+          motivo: dto.motivo?.trim() ? aMayusculas(dto.motivo) : null,
+          asignadoPorAsignacionId: asignadoPor,
+        },
+      });
+      await tx.usuario.update({
+        where: { id },
+        data: {
+          personaId: persona.id,
+          nombre: persona.nombre,
+          cargo,
+          password,
+          conClaveInicial: true,
+          tokenVersion: { increment: 1 },
+        },
+      });
+    });
+
+    return this.findOne(id);
+  }
+
+  /** Quienes ocuparon la cuenta, del actual al primero. */
+  async titulares(id: number) {
+    const existe = await this.prisma.usuario.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!existe) {
+      throw new NotFoundException(`No existe el usuario con id ${id}`);
+    }
+    const filas = await this.prisma.asignacionUsuario.findMany({
+      where: { usuarioId: id },
+      select: {
+        id: true,
+        cargo: true,
+        desde: true,
+        hasta: true,
+        motivo: true,
+        persona: { select: { id: true, nombre: true, ci: true } },
+        asignadoPorAsignacion: FIRMA,
+      },
+      orderBy: [{ desde: 'desc' }, { id: 'desc' }],
+    });
+    return conFirmantes(filas);
+  }
+
+  /**
+   * Busca una persona por CI, para que el formulario la reconozca al tipear el
+   * CI (llena el nombre y dice que cuentas tiene). `null` si no existe.
+   */
+  async personaPorCi(ci: string) {
+    return this.prisma.persona.findUnique({
+      where: { ci: normalizarCi(ci) },
+      select: {
+        id: true,
+        nombre: true,
+        ci: true,
+        cuentas: {
+          select: { id: true, usuario: true, rol: true, activo: true },
+          orderBy: { id: 'asc' },
+        },
+      },
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // Contraseña inicial (2026-10-29)
   // ---------------------------------------------------------------------------
 
@@ -482,8 +663,104 @@ export class UsuariosService {
   }
 
   // ---------------------------------------------------------------------------
+  // Personas
+  // ---------------------------------------------------------------------------
+
+  /**
+   * La persona de ese CI: la existente o una nueva. Si ya existe, el nombre
+   * tiene que coincidir — un CI mal tipeado que coincide con otra persona la
+   * ligaria en silencio a una cuenta que no es suya.
+   */
+  private async resolverPersona(
+    tx: Prisma.TransactionClient,
+    ci: string,
+    nombre: string,
+  ) {
+    const ciNorm = normalizarCi(ci);
+    const nombreNorm = aMayusculas(nombre);
+    const existente = await tx.persona.findUnique({
+      where: { ci: ciNorm },
+      select: { id: true, nombre: true },
+    });
+    if (existente) {
+      if (existente.nombre !== nombreNorm) {
+        throw new ConflictException(
+          `El CI ${ciNorm} ya está registrado a nombre de ${existente.nombre}. Si es esa persona, usá ese nombre; si no, revisá el CI.`,
+        );
+      }
+      return existente;
+    }
+    return tx.persona.create({
+      data: { ci: ciNorm, nombre: nombreNorm },
+      select: { id: true, nombre: true },
+    });
+  }
+
+  /**
+   * Corrige nombre y/o CI de una persona y copia el nombre a TODAS sus cuentas
+   * (`Usuario.nombre` es una copia del titular). Lo ya firmado lo muestra
+   * corregido tambien: es la misma persona, no otra.
+   */
+  private async corregirPersona(
+    tx: Prisma.TransactionClient,
+    personaId: number,
+    dto: { nombre?: string; ci?: string },
+  ) {
+    const data: { nombre?: string; ci?: string } = {};
+    if (dto.nombre !== undefined) data.nombre = aMayusculas(dto.nombre);
+    if (dto.ci !== undefined) {
+      const ci = normalizarCi(dto.ci);
+      const otra = await tx.persona.findFirst({
+        where: { ci, id: { not: personaId } },
+        select: { nombre: true },
+      });
+      if (otra) {
+        throw new ConflictException(
+          `El CI ${ci} ya pertenece a ${otra.nombre}. Si esta cuenta pasa a esa persona, usá «Cambiar titular».`,
+        );
+      }
+      data.ci = ci;
+    }
+    if (Object.keys(data).length === 0) return;
+    await tx.persona.update({ where: { id: personaId }, data });
+    if (data.nombre) {
+      await tx.usuario.updateMany({
+        where: { personaId },
+        data: { nombre: data.nombre },
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // Validaciones
   // ---------------------------------------------------------------------------
+
+  /**
+   * Una cuenta PERSONAL que ya pidio material no pasa a ser de puesto: el dia
+   * que cambiara de titular, sus pedidos (que leen el nombre de la cuenta)
+   * mostrarian a la persona nueva como solicitante. Para eso, una cuenta nueva.
+   */
+  private async validarCambioDeCategoria(
+    id: number,
+    rolActual: Rol,
+    rolNuevo: Rol,
+  ) {
+    if (
+      ROLES_DE_PUESTO.includes(rolActual) ||
+      !ROLES_DE_PUESTO.includes(rolNuevo)
+    ) {
+      return;
+    }
+    const [pedidos, recepciones] = await Promise.all([
+      this.prisma.egreso.count({ where: { solicitanteId: id } }),
+      this.prisma.ingreso.count({ where: { responsableConformidadId: id } }),
+    ]);
+    if (pedidos + recepciones > 0) {
+      throw new ConflictException(
+        'Esta cuenta personal ya figura en pedidos o ingresos: no puede pasar a ser una cuenta de puesto. Creá una cuenta nueva para el puesto.',
+      );
+    }
+  }
 
   /**
    * Solo puede existir un super_admin en todo el sistema (mismo criterio que

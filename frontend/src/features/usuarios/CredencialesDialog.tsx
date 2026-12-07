@@ -20,7 +20,7 @@ interface CredencialesDialogProps {
   /** El usuario recién creado o restablecido: su contraseña ES la inicial. */
   usuario: string
   /** Para el título: no es lo mismo una cuenta nueva que una restablecida. */
-  motivo: "creado" | "restablecido"
+  motivo: "creado" | "restablecido" | "titular"
   onClose: () => void
 }
 
@@ -59,7 +59,11 @@ export function CredencialesDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {motivo === "creado" ? "Usuario creado" : "Contraseña restablecida"}
+            {motivo === "creado"
+              ? "Usuario creado"
+              : motivo === "titular"
+                ? "Titular cambiado"
+                : "Contraseña restablecida"}
           </DialogTitle>
           <DialogDescription>
             Copiá los datos de acceso para mandárselos por WhatsApp o correo.

@@ -13,6 +13,11 @@ import { almacenesPermitidos } from '../../common/scope/almacenes-permitidos';
 import { disponibleDe, reservadoPorLote } from '../../common/stock/reserva';
 import type { Prisma } from '../../generated/prisma/client';
 import { EstadoIngreso, TipoMovimiento } from '../../generated/prisma/enums';
+import {
+  asignacionVigente,
+  conFirmantes,
+  FIRMA,
+} from '../../common/firma/firma';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
 import { CreateTraspasoDto } from './dto/create-traspaso.dto';
@@ -70,7 +75,7 @@ const listSelect = {
   observacion: true,
   almacenOrigen: { select: { id: true, nombre: true, abreviatura: true } },
   almacenDestino: { select: { id: true, nombre: true, abreviatura: true } },
-  registradoPor: { select: { id: true, nombre: true } },
+  registradoPorAsignacion: FIRMA,
   detalles: {
     select: {
       cantidad: true,
@@ -154,7 +159,7 @@ export class TraspasosService {
         0,
       ),
     }));
-    return paginated(filas, total, page, pageSize);
+    return paginated(conFirmantes(filas), total, page, pageSize);
   }
 
   async findOne(id: number, user: AuthenticatedUser) {
@@ -173,7 +178,7 @@ export class TraspasosService {
         almacenDestino: {
           select: { id: true, nombre: true, abreviatura: true },
         },
-        registradoPor: { select: { id: true, nombre: true, cargo: true } },
+        registradoPorAsignacion: FIRMA,
         detalles: {
           select: {
             id: true,
@@ -186,7 +191,7 @@ export class TraspasosService {
       },
     });
     if (!traspaso) throw new NotFoundException('No existe el traspaso');
-    return traspaso;
+    return conFirmantes(traspaso);
   }
 
   /**
@@ -343,6 +348,7 @@ export class TraspasosService {
           );
         }
 
+        const firma = await asignacionVigente(tx, user.id);
         await bloquearSerie(tx, 'traspasos', dto.almacenOrigenId);
         const agg = await tx.traspaso.aggregate({
           _max: { numero: true },
@@ -357,6 +363,7 @@ export class TraspasosService {
             fecha,
             observacion,
             registradoPorId: user.id,
+            registradoPorAsignacionId: firma,
           },
           select: { id: true },
         });
@@ -381,6 +388,7 @@ export class TraspasosService {
               fechaIngreso: fecha,
               almacenId: dto.almacenDestinoId,
               registradoPorId: user.id,
+              registradoPorAsignacionId: firma,
               traspasoId: traspaso.id,
             },
             select: { id: true },

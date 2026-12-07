@@ -255,12 +255,20 @@ interface RefPersona extends RefNombre {
 }
 
 /** A qué rol le toca el pedido ahora (ver `EsperaEgreso`). */
-export type RolEspera = "solicitante" | "aprobador" | "responsable_almacen"
+export type RolEspera =
+  | "solicitante"
+  | "aprobador"
+  | "responsable_almacen"
+  // Quien tenía que decidir es la MISMA persona que pidió (el jefe que pide
+  // para sí, el encargado que pide de su almacén): lo resuelve el
+  // administrador (2026-12-07).
+  | "administrador"
 
 export const ROL_ESPERA_LABEL: Record<RolEspera, string> = {
   solicitante: "solicitante",
   aprobador: "aprobador de unidad",
   responsable_almacen: "encargado de almacén",
+  administrador: "administrador",
 }
 
 /**
@@ -395,6 +403,11 @@ export interface Egreso {
   detalles: EgresoDetalle[]
   historial: EgresoHistorial[]
   _count: { detalles: number }
+  /**
+   * El pedido es de la MISMA persona que lo mira (aunque con otra cuenta): no
+   * lo puede aprobar, rechazar ni entregar. Lo calcula el backend.
+   */
+  propio: boolean
 }
 
 /** Forma liviana del listado (GET /egresos). */
