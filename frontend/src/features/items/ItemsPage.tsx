@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ImageOff, Pencil, Plus, PowerOff, Search } from "lucide-react"
+import { ImageOff, Pencil, Plus, Search } from "lucide-react"
 
 import { AvisoImagenReferencial } from "@/components/data/AvisoImagenReferencial"
 import {
@@ -30,6 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
 import {
   Table,
   TableBody,
@@ -43,7 +44,11 @@ import { IconAction } from "@/components/data/IconAction"
 import { useAuth } from "@/features/auth/hooks/useAuth"
 import { tienePermiso } from "@/features/auth/lib/permisos"
 import { ItemFormDialog } from "@/features/items/ItemFormDialog"
-import { useDesactivarItem, useItems } from "@/features/items/useItems"
+import {
+  useActualizarItem,
+  useDesactivarItem,
+  useItems,
+} from "@/features/items/useItems"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { getApiErrorMessage } from "@/lib/api"
 import { usePagination } from "@/hooks/use-pagination"
@@ -125,6 +130,7 @@ export function ItemsPage() {
   const [itemADesactivar, setItemADesactivar] = useState<Item | null>(null)
 
   const desactivar = useDesactivarItem()
+  const activar = useActualizarItem()
 
   const { data, isPending, isError, error } = useItems({
     page,
@@ -146,6 +152,14 @@ export function ItemsPage() {
   function abrirEdicion(item: Item) {
     setItemEnEdicion(item)
     setDialogoAbierto(true)
+  }
+
+  async function handleActivar(item: Item) {
+    try {
+      await activar.mutateAsync({ id: item.id, activo: true })
+    } catch {
+      // El toast de error lo emite la mutacion.
+    }
   }
 
   async function confirmarDesactivacion() {
@@ -219,9 +233,9 @@ export function ItemsPage() {
               <TableHead>Código</TableHead>
               <TableHead>Descripción</TableHead>
               <TableHead>Unidad</TableHead>
-              <TableHead>Estado</TableHead>
+              <TableHead className="w-36">Estado</TableHead>
               {puedeEscribir && (
-                <TableHead className="text-right">Acciones</TableHead>
+                <TableHead className="w-24 text-right">Acciones</TableHead>
               )}
             </TableRow>
           </TableHeader>
@@ -284,9 +298,42 @@ export function ItemsPage() {
                       {item.unidadMedida}
                     </TableCell>
                     <TableCell>
-                      <BadgeEstado tono={item.activo ? "ok" : "alto"}>
-                        {item.activo ? "Activo" : "Inactivo"}
-                      </BadgeEstado>
+                      {puedeEscribir ? (
+                        // Switch de estado (2026-12-08, igual que usuarios): apagar
+                        // confirma, prender no.
+                        <label className="inline-flex items-center gap-2 text-sm">
+                          <Switch
+                            checked={item.activo}
+                            onCheckedChange={(prender) =>
+                              prender
+                                ? void handleActivar(item)
+                                : setItemADesactivar(item)
+                            }
+                            disabled={
+                              activar.isPending &&
+                              activar.variables?.id === item.id
+                            }
+                            aria-label={
+                              item.activo
+                                ? `Desactivar ${item.descripcion}`
+                                : `Activar ${item.descripcion}`
+                            }
+                          />
+                          <span
+                            className={
+                              item.activo
+                                ? "font-medium"
+                                : "text-muted-foreground"
+                            }
+                          >
+                            {item.activo ? "Activo" : "Inactivo"}
+                          </span>
+                        </label>
+                      ) : (
+                        <BadgeEstado tono={item.activo ? "ok" : "alto"}>
+                          {item.activo ? "Activo" : "Inactivo"}
+                        </BadgeEstado>
+                      )}
                     </TableCell>
                     {puedeEscribir && (
                       <TableCell className="text-right">
@@ -294,13 +341,6 @@ export function ItemsPage() {
                           icono={Pencil}
                           etiqueta="Editar"
                           onClick={() => abrirEdicion(item)}
-                        />
-                        <IconAction
-                          icono={PowerOff}
-                          etiqueta="Desactivar"
-                          onClick={() => setItemADesactivar(item)}
-                          disabled={!item.activo}
-                          destructiva
                         />
                       </TableCell>
                     )}

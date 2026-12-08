@@ -699,7 +699,7 @@ plantilla de 6 archivos (`*.types.ts`, `*.schema.ts`, `*.api.ts`, `use*.ts`, `*F
   arriba). El `admin` ve la tabla sin columna de acciones, sin botones arriba y sin ícono de
   copiar. Como el diálogo lo abre solo el super_admin, el selector de Rol ofrece todos los roles; la
   unicidad de admin y super_admin la resuelve el backend.
-- **El estado es un SWITCH en la columna Estado** (2026-12-08, pedido del usuario; reemplazó al ícono de Acciones, `components/ui/switch.tsx`). Lo de abajo sigue valiendo para el switch: apagar confirma, prender no.
+- **El estado es un SWITCH en la columna Estado** (2026-12-08, pedido del usuario; reemplazó al ícono de Acciones, `components/ui/switch.tsx`). Lo de abajo sigue valiendo para el switch: apagar confirma, prender no. **Mismo switch en Unidades y Partidas (en cada fila del árbol), Almacenes, Fuentes de financiamiento, Proveedores e Ítems** (columna Estado): apagar abre la confirmación de siempre; prender hace PATCH `activo: true`. Sin permiso de escritura se sigue viendo el badge.
 - (Histórico) **El ícono de estado era un TOGGLE** (2026-09-29, mismo patrón que `UnidadNodo`): activo muestra
   `PowerOff`/*Desactivar* (con el diálogo de confirmación de siempre); inactivo muestra
   `Power`/*Activar*, sin confirmación — reactivar no tiene la gravedad de dar de baja, es la misma

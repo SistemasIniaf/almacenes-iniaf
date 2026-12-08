@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Pencil, Plus, PowerOff, Search } from "lucide-react"
+import { Pencil, Plus, Search } from "lucide-react"
 
 import {
   AlertDialog,
@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
 import {
   Table,
   TableBody,
@@ -36,6 +37,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth"
 import { tienePermiso } from "@/features/auth/lib/permisos"
 import { FuenteFinanciamientoFormDialog } from "@/features/fuentes-financiamiento/FuenteFinanciamientoFormDialog"
 import {
+  useActualizarFuente,
   useDesactivarFuente,
   useFuentes,
 } from "@/features/fuentes-financiamiento/useFuentesFinanciamiento"
@@ -65,6 +67,7 @@ export function FuentesFinanciamientoPage() {
   )
 
   const desactivar = useDesactivarFuente()
+  const activar = useActualizarFuente()
 
   const { data, isPending, isError, error } = useFuentes({
     page,
@@ -86,6 +89,14 @@ export function FuentesFinanciamientoPage() {
   function abrirEdicion(fuente: FuenteFinanciamiento) {
     setEnEdicion(fuente)
     setDialogoAbierto(true)
+  }
+
+  async function handleActivar(fuente: FuenteFinanciamiento) {
+    try {
+      await activar.mutateAsync({ id: fuente.id, activo: true })
+    } catch {
+      // El toast de error lo emite la mutacion.
+    }
   }
 
   async function confirmarDesactivacion() {
@@ -159,9 +170,9 @@ export function FuentesFinanciamientoPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Nombre</TableHead>
-              <TableHead>Estado</TableHead>
+              <TableHead className="w-36">Estado</TableHead>
               {puedeEscribir && (
-                <TableHead className="text-right">Acciones</TableHead>
+                <TableHead className="w-24 text-right">Acciones</TableHead>
               )}
             </TableRow>
           </TableHeader>
@@ -209,9 +220,42 @@ export function FuentesFinanciamientoPage() {
                 <TableRow key={fuente.id}>
                   <TableCell className="font-medium">{fuente.nombre}</TableCell>
                   <TableCell>
-                    <BadgeEstado tono={fuente.activo ? "ok" : "alto"}>
-                      {fuente.activo ? "Activa" : "Inactiva"}
-                    </BadgeEstado>
+                    {puedeEscribir ? (
+                      // Switch de estado (2026-12-08, igual que usuarios):
+                      // apagar confirma, prender no.
+                      <label className="inline-flex items-center gap-2 text-sm">
+                        <Switch
+                          checked={fuente.activo}
+                          onCheckedChange={(prender) =>
+                            prender
+                              ? void handleActivar(fuente)
+                              : setADesactivar(fuente)
+                          }
+                          disabled={
+                            activar.isPending &&
+                            activar.variables?.id === fuente.id
+                          }
+                          aria-label={
+                            fuente.activo
+                              ? `Desactivar ${fuente.nombre}`
+                              : `Activar ${fuente.nombre}`
+                          }
+                        />
+                        <span
+                          className={
+                            fuente.activo
+                              ? "font-medium"
+                              : "text-muted-foreground"
+                          }
+                        >
+                          {fuente.activo ? "Activa" : "Inactiva"}
+                        </span>
+                      </label>
+                    ) : (
+                      <BadgeEstado tono={fuente.activo ? "ok" : "alto"}>
+                        {fuente.activo ? "Activa" : "Inactiva"}
+                      </BadgeEstado>
+                    )}
                   </TableCell>
                   {puedeEscribir && (
                     <TableCell className="text-right">
@@ -219,13 +263,6 @@ export function FuentesFinanciamientoPage() {
                         icono={Pencil}
                         etiqueta="Editar"
                         onClick={() => abrirEdicion(fuente)}
-                      />
-                      <IconAction
-                        icono={PowerOff}
-                        etiqueta="Desactivar"
-                        onClick={() => setADesactivar(fuente)}
-                        disabled={!fuente.activo}
-                        destructiva
                       />
                     </TableCell>
                   )}

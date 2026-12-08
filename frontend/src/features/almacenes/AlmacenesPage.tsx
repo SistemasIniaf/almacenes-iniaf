@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Pencil, Plus, PowerOff, Search } from "lucide-react"
+import { Pencil, Plus, Search } from "lucide-react"
 
 import {
   AlertDialog,
@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
 import {
   Table,
   TableBody,
@@ -34,6 +35,7 @@ import { DataPagination } from "@/components/data/DataPagination"
 import { IconAction } from "@/components/data/IconAction"
 import { AlmacenFormDialog } from "@/features/almacenes/AlmacenFormDialog"
 import {
+  useActualizarAlmacen,
   useAlmacenes,
   useDesactivarAlmacen,
 } from "@/features/almacenes/useAlmacenes"
@@ -64,6 +66,7 @@ export function AlmacenesPage() {
   )
 
   const desactivar = useDesactivarAlmacen()
+  const activar = useActualizarAlmacen()
 
   const { data, isPending, isError, error } = useAlmacenes({
     page,
@@ -86,6 +89,14 @@ export function AlmacenesPage() {
   function abrirEdicion(almacen: Almacen) {
     setAlmacenEnEdicion(almacen)
     setDialogoAbierto(true)
+  }
+
+  async function handleActivar(almacen: Almacen) {
+    try {
+      await activar.mutateAsync({ id: almacen.id, activo: true })
+    } catch {
+      // El toast de error lo emite la mutacion.
+    }
   }
 
   async function confirmarDesactivacion() {
@@ -158,9 +169,9 @@ export function AlmacenesPage() {
               <TableHead>Nombre</TableHead>
               <TableHead>Abreviatura</TableHead>
               <TableHead>Unidades</TableHead>
-              <TableHead>Estado</TableHead>
+              <TableHead className="w-36">Estado</TableHead>
               {puedeEscribir && (
-                <TableHead className="text-right">Acciones</TableHead>
+                <TableHead className="w-24 text-right">Acciones</TableHead>
               )}
             </TableRow>
           </TableHeader>
@@ -218,9 +229,43 @@ export function AlmacenesPage() {
                     {almacen.unidades.length}
                   </TableCell>
                   <TableCell>
-                    <BadgeEstado tono={almacen.activo ? "ok" : "alto"}>
-                      {almacen.activo ? "Activo" : "Inactivo"}
-                    </BadgeEstado>
+                    {puedeEscribir ? (
+                      // Switch de estado (2026-12-08, igual que usuarios):
+                      // apagar confirma —el backend exige el almacén vacío—,
+                      // prender no.
+                      <label className="inline-flex items-center gap-2 text-sm">
+                        <Switch
+                          checked={almacen.activo}
+                          onCheckedChange={(prender) =>
+                            prender
+                              ? void handleActivar(almacen)
+                              : setAlmacenADesactivar(almacen)
+                          }
+                          disabled={
+                            activar.isPending &&
+                            activar.variables?.id === almacen.id
+                          }
+                          aria-label={
+                            almacen.activo
+                              ? `Desactivar ${almacen.nombre}`
+                              : `Activar ${almacen.nombre}`
+                          }
+                        />
+                        <span
+                          className={
+                            almacen.activo
+                              ? "font-medium"
+                              : "text-muted-foreground"
+                          }
+                        >
+                          {almacen.activo ? "Activo" : "Inactivo"}
+                        </span>
+                      </label>
+                    ) : (
+                      <BadgeEstado tono={almacen.activo ? "ok" : "alto"}>
+                        {almacen.activo ? "Activo" : "Inactivo"}
+                      </BadgeEstado>
+                    )}
                   </TableCell>
                   {puedeEscribir && (
                     <TableCell className="text-right">
@@ -228,13 +273,6 @@ export function AlmacenesPage() {
                         icono={Pencil}
                         etiqueta="Editar"
                         onClick={() => abrirEdicion(almacen)}
-                      />
-                      <IconAction
-                        icono={PowerOff}
-                        etiqueta="Desactivar"
-                        onClick={() => setAlmacenADesactivar(almacen)}
-                        disabled={!almacen.activo}
-                        destructiva
                       />
                     </TableCell>
                   )}

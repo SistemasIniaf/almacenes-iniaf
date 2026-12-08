@@ -1,8 +1,8 @@
-import { ChevronDown, ChevronRight, Power, PowerOff } from "lucide-react"
+import { ChevronDown, ChevronRight } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { IconAction } from "@/components/data/IconAction"
+import { Switch } from "@/components/ui/switch"
 import { NIVEL_LABEL } from "@/features/partidas/partidas.types"
 import { cn } from "@/lib/utils"
 
@@ -80,29 +80,28 @@ export function PartidaNodo({
           </Badge>
         )}
 
-        {!partida.activo && (
+        {!partida.activo && !puedeEscribir && (
           <Badge variant="destructive" className="shrink-0">
             Inactiva
           </Badge>
         )}
 
         {puedeEscribir && (
-          <span className="shrink-0">
-            {partida.activo ? (
-              <IconAction
-                icono={PowerOff}
-                etiqueta="Desactivar"
-                onClick={() => onDesactivar(partida)}
-                destructiva
-              />
-            ) : (
-              <IconAction
-                icono={Power}
-                etiqueta="Activar"
-                onClick={() => onActivar(partida)}
-              />
-            )}
-          </span>
+          // Switch de estado (2026-12-08, igual que usuarios): apagar
+          // confirma —inhabilita la rama para asignar ítems—, prender no.
+          <Switch
+            checked={partida.activo}
+            onCheckedChange={(prender) =>
+              prender ? onActivar(partida) : onDesactivar(partida)
+            }
+            className="mx-1.5"
+            title={partida.activo ? "Desactivar" : "Activar"}
+            aria-label={
+              partida.activo
+                ? `Desactivar ${partida.codigo}`
+                : `Activar ${partida.codigo}`
+            }
+          />
         )}
       </div>
 

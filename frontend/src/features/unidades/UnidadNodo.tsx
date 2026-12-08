@@ -3,12 +3,11 @@ import {
   ChevronRight,
   CornerDownRight,
   Pencil,
-  Power,
-  PowerOff,
 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
 import { IconAction } from "@/components/data/IconAction"
 import { cn } from "@/lib/utils"
 
@@ -110,17 +109,15 @@ export function UnidadNodo({
             </span>
           </Badge>
         ) : aprobadora ? (
-          (
-            // Delega en una unidad que hoy no tiene aprobador activo: sus
-            // pedidos esperan, y eso se tiene que ver.
-            <Badge
-              variant="destructive"
-              className="shrink-0"
-              title={`Delega en «${aprobadora.nombre}», que no tiene aprobador activo: sus pedidos esperan`}
-            >
-              Aprueba: sin aprobador ({aprobadora.sigla})
-            </Badge>
-          )
+          // Delega en una unidad que hoy no tiene aprobador activo: sus
+          // pedidos esperan, y eso se tiene que ver.
+          <Badge
+            variant="destructive"
+            className="shrink-0"
+            title={`Delega en «${aprobadora.nombre}», que no tiene aprobador activo: sus pedidos esperan`}
+          >
+            Aprueba: sin aprobador ({aprobadora.sigla})
+          </Badge>
         ) : (
           unidad.activo && (
             <Badge
@@ -133,7 +130,7 @@ export function UnidadNodo({
           )
         )}
 
-        {!unidad.activo && (
+        {!unidad.activo && !puedeEscribir && (
           <Badge variant="destructive" className="shrink-0">
             Inactiva
           </Badge>
@@ -141,25 +138,26 @@ export function UnidadNodo({
 
         {puedeEscribir && (
           <span className="flex shrink-0 items-center gap-0.5">
+            {/* Switch de estado (2026-12-08, igual que usuarios): apagar
+                confirma —cascadea a los hijos—, prender no. */}
+            <Switch
+              checked={unidad.activo}
+              onCheckedChange={(prender) =>
+                prender ? onActivar(unidad) : onDesactivar(unidad)
+              }
+              className="mx-1.5"
+              title={unidad.activo ? "Desactivar" : "Activar"}
+              aria-label={
+                unidad.activo
+                  ? `Desactivar ${unidad.nombre}`
+                  : `Activar ${unidad.nombre}`
+              }
+            />
             <IconAction
               icono={Pencil}
               etiqueta="Editar"
               onClick={() => onEditar(unidad)}
             />
-            {unidad.activo ? (
-              <IconAction
-                icono={PowerOff}
-                etiqueta="Desactivar"
-                onClick={() => onDesactivar(unidad)}
-                destructiva
-              />
-            ) : (
-              <IconAction
-                icono={Power}
-                etiqueta="Activar"
-                onClick={() => onActivar(unidad)}
-              />
-            )}
           </span>
         )}
       </div>

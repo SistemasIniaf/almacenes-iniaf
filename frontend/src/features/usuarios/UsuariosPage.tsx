@@ -263,7 +263,7 @@ export function UsuariosPage() {
               <TableHead>Usuario / Rol</TableHead>
               <TableHead>Nombre y cargo</TableHead>
               <TableHead>Almacén</TableHead>
-              <TableHead>Estado</TableHead>
+              <TableHead className="w-36">Estado</TableHead>
               {puedeEscribir && (
                 <TableHead className="text-right">Acciones</TableHead>
               )}

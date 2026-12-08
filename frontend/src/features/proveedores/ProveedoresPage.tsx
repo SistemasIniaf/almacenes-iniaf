@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Pencil, Plus, PowerOff, Search } from "lucide-react"
+import { Pencil, Plus, Search } from "lucide-react"
 
 import {
   AlertDialog,
@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
 import {
   Table,
   TableBody,
@@ -36,6 +37,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth"
 import { tienePermiso } from "@/features/auth/lib/permisos"
 import { ProveedorFormDialog } from "@/features/proveedores/ProveedorFormDialog"
 import {
+  useActualizarProveedor,
   useDesactivarProveedor,
   useProveedores,
 } from "@/features/proveedores/useProveedores"
@@ -63,6 +65,7 @@ export function ProveedoresPage() {
   const [aDesactivar, setADesactivar] = useState<Proveedor | null>(null)
 
   const desactivar = useDesactivarProveedor()
+  const activar = useActualizarProveedor()
 
   const { data, isPending, isError, error } = useProveedores({
     page,
@@ -84,6 +87,14 @@ export function ProveedoresPage() {
   function abrirEdicion(proveedor: Proveedor) {
     setEnEdicion(proveedor)
     setDialogoAbierto(true)
+  }
+
+  async function handleActivar(proveedor: Proveedor) {
+    try {
+      await activar.mutateAsync({ id: proveedor.id, activo: true })
+    } catch {
+      // El toast de error lo emite la mutacion.
+    }
   }
 
   async function confirmarDesactivacion() {
@@ -157,9 +168,9 @@ export function ProveedoresPage() {
               <TableHead>NIT</TableHead>
               <TableHead>Contacto</TableHead>
               <TableHead>Teléfono</TableHead>
-              <TableHead>Estado</TableHead>
+              <TableHead className="w-36">Estado</TableHead>
               {puedeEscribir && (
-                <TableHead className="text-right">Acciones</TableHead>
+                <TableHead className="w-24 text-right">Acciones</TableHead>
               )}
             </TableRow>
           </TableHeader>
@@ -219,9 +230,42 @@ export function ProveedoresPage() {
                     {proveedor.telefono ?? "—"}
                   </TableCell>
                   <TableCell>
-                    <BadgeEstado tono={proveedor.activo ? "ok" : "alto"}>
-                      {proveedor.activo ? "Activo" : "Inactivo"}
-                    </BadgeEstado>
+                    {puedeEscribir ? (
+                      // Switch de estado (2026-12-08, igual que usuarios): apagar
+                      // confirma, prender no.
+                      <label className="inline-flex items-center gap-2 text-sm">
+                        <Switch
+                          checked={proveedor.activo}
+                          onCheckedChange={(prender) =>
+                            prender
+                              ? void handleActivar(proveedor)
+                              : setADesactivar(proveedor)
+                          }
+                          disabled={
+                            activar.isPending &&
+                            activar.variables?.id === proveedor.id
+                          }
+                          aria-label={
+                            proveedor.activo
+                              ? `Desactivar ${proveedor.nombre}`
+                              : `Activar ${proveedor.nombre}`
+                          }
+                        />
+                        <span
+                          className={
+                            proveedor.activo
+                              ? "font-medium"
+                              : "text-muted-foreground"
+                          }
+                        >
+                          {proveedor.activo ? "Activo" : "Inactivo"}
+                        </span>
+                      </label>
+                    ) : (
+                      <BadgeEstado tono={proveedor.activo ? "ok" : "alto"}>
+                        {proveedor.activo ? "Activo" : "Inactivo"}
+                      </BadgeEstado>
+                    )}
                   </TableCell>
                   {puedeEscribir && (
                     <TableCell className="text-right">
@@ -229,13 +273,6 @@ export function ProveedoresPage() {
                         icono={Pencil}
                         etiqueta="Editar"
                         onClick={() => abrirEdicion(proveedor)}
-                      />
-                      <IconAction
-                        icono={PowerOff}
-                        etiqueta="Desactivar"
-                        onClick={() => setADesactivar(proveedor)}
-                        disabled={!proveedor.activo}
-                        destructiva
                       />
                     </TableCell>
                   )}
