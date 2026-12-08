@@ -69,11 +69,7 @@ export class UsuariosController {
   @Roles(Rol.super_admin, Rol.admin, Rol.solicitador)
   @Get('mi-aprobador')
   miAprobador(@CurrentUser() user: AuthenticatedUser) {
-    if (user.unidadId == null) return null;
-    return this.usuariosService.aprobadorDeUnidad(
-      user.unidadId,
-      user.personaId,
-    );
+    return this.usuariosService.aprobadorDe(user.id, user.personaId);
   }
 
   /**

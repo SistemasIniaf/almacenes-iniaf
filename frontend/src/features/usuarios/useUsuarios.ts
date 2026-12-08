@@ -158,7 +158,6 @@ export function usePersonaPorCi(ci: string) {
   })
 }
 
-
 export function useActivarUsuario() {
   const invalidar = useInvalidarUsuarios()
 

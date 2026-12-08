@@ -1,5 +1,6 @@
 import { useState } from "react"
 import {
+  CornerDownRight,
   History,
   KeyRound,
   Pencil,
@@ -329,6 +330,20 @@ export function UsuariosPage() {
                         >
                           {ROL_LABEL[usuario.rol]}
                         </Badge>
+                        {/* La excepción «Sus pedidos los aprueba»: se ve
+                            en la tabla porque cambia el circuito. */}
+                        {usuario.aprobador && (
+                          <span
+                            className="flex items-center gap-1 text-xs text-muted-foreground"
+                            title={`Sus pedidos los aprueba ${usuario.aprobador.nombre}, no el aprobador de su unidad`}
+                          >
+                            <CornerDownRight className="size-3" />
+                            aprueba{" "}
+                            <span className="font-mono font-medium text-foreground">
+                              {usuario.aprobador.usuario}
+                            </span>
+                          </span>
+                        )}
                         {/* La marca «Contraseña inicial» se quitó el 2026-12-04
                             (pedido del usuario): no gustaba cómo se veía. */}
                       </div>
@@ -473,7 +488,6 @@ export function UsuariosPage() {
           onClose={() => setCredenciales(null)}
         />
       )}
-
 
       {viendoTitulares && (
         <TitularesSheet

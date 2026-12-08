@@ -27,10 +27,10 @@ import {
 import type { Prisma } from '../../generated/prisma/client';
 import { almacenesPermitidos } from '../../common/scope/almacenes-permitidos';
 import {
+  aprobadorDeSolicitante,
   exigirAprobadorActivo,
-  unidadAprobadoraDe,
+  filtroPedidosDeAprobador,
   unidadesAprobadorasDe,
-  unidadesQueAprueba,
 } from '../../common/scope/unidad-aprobadora';
 import { buscarIdsPorTexto } from '../../common/search/busqueda-texto';
 import {
@@ -103,6 +103,8 @@ const egresoListSelect = {
       cargo: true,
       usuario: true,
       personaId: true,
+      // La excepción por cuenta: con valor, sus pedidos los aprueba ESA.
+      aprobadorId: true,
     },
   },
   _count: { select: { detalles: true } },
@@ -152,6 +154,7 @@ type PersonaEspera = {
   cargo: string | null;
   usuario: string;
   personaId: number;
+  aprobadorId: number | null;
 };
 
 // El lote trae todo lo que la linea NO repite: item, fuente y precio.
@@ -211,6 +214,7 @@ const egresoFullSelect = {
       cargo: true,
       usuario: true,
       personaId: true,
+      aprobadorId: true,
     },
   },
   // La PERSONA que firmo (su asignacion en la cuenta), no el titular de hoy:
@@ -495,10 +499,18 @@ export class EgresosService implements OnModuleInit {
     const abiertos = egresos.filter((e) => ROL_QUE_ESPERA[e.estado]);
     // El aprobador de un pedido es el de la unidad APROBADORA, que puede no
     // ser la del solicitante (delegación, ver common/scope/unidad-aprobadora).
+    // Y si el solicitante tiene un aprobador asignado (excepción por cuenta),
+    // es ese y no el de la unidad.
+    const esperanAprobador = abiertos.filter(
+      (e) => ROL_QUE_ESPERA[e.estado] === 'aprobador',
+    );
+    const asignados = esperanAprobador
+      .map((e) => e.solicitante.aprobadorId)
+      .filter((id): id is number => id != null);
     const aprobadoraDe = await unidadesAprobadorasDe(
       this.prisma,
-      abiertos
-        .filter((e) => ROL_QUE_ESPERA[e.estado] === 'aprobador')
+      esperanAprobador
+        .filter((e) => e.solicitante.aprobadorId == null)
         .map((e) => e.unidadId),
     );
     const unidades = [...new Set(aprobadoraDe.values())];
@@ -513,6 +525,7 @@ export class EgresosService implements OnModuleInit {
           activo: true,
           OR: [
             { rol: Rol.aprobador, unidadId: { in: unidades } },
+            { rol: Rol.aprobador, id: { in: asignados } },
             { rol: Rol.responsable_almacen, almacenId: { in: almacenes } },
           ],
         },
@@ -549,7 +562,7 @@ export class EgresosService implements OnModuleInit {
       nombre,
       cargo,
       usuario,
-    }: Omit<PersonaEspera, 'personaId'>) => ({
+    }: Omit<PersonaEspera, 'personaId' | 'aprobadorId'>) => ({
       id,
       nombre,
       cargo,
@@ -566,8 +579,10 @@ export class EgresosService implements OnModuleInit {
           ? e.solicitante
           : designados.find((u) =>
               rol === 'aprobador'
-                ? u.rol === Rol.aprobador &&
-                  u.unidadId === aprobadoraDe.get(e.unidadId)
+                ? e.solicitante.aprobadorId != null
+                  ? u.id === e.solicitante.aprobadorId
+                  : u.rol === Rol.aprobador &&
+                    u.unidadId === aprobadoraDe.get(e.unidadId)
                 : u.rol === Rol.responsable_almacen &&
                   u.almacenId === e.almacenId,
             );
@@ -663,7 +678,7 @@ export class EgresosService implements OnModuleInit {
     }
 
     const almacenId = user.almacenId;
-    await exigirAprobadorActivo(this.prisma, user.unidadId);
+    await exigirAprobadorActivo(this.prisma, user.id);
 
     const id = await this.prisma.$transaction(async (tx) => {
       // Primero el bloqueo, DESPUES la validacion: al reves, dos pedidos que
@@ -801,7 +816,7 @@ export class EgresosService implements OnModuleInit {
     this.exigirEstado(egreso.estado, ESTADOS_CON_RELOJ);
     this.exigirSolicitante(egreso.solicitanteId, user);
     this.exigirPedidoDeLaGestion(egreso, 'reenviar');
-    await exigirAprobadorActivo(this.prisma, egreso.unidadId);
+    await exigirAprobadorActivo(this.prisma, egreso.solicitanteId);
     // Vencidas las 48 h no se envia: se vacia y hay que volver a elegir.
     await this.exigirReservaVigente(id);
 
@@ -885,7 +900,7 @@ export class EgresosService implements OnModuleInit {
     this.exigirEstado(egreso.estado, EstadoEgreso.PENDIENTE_APROBADOR);
     this.exigirPedidoDeLaGestion(egreso, 'aprobar');
 
-    await this.exigirAprobadorDelPedido(egreso.unidadId, user, 'aprobar');
+    await this.exigirAprobadorDelPedido(egreso.solicitanteId, user, 'aprobar');
     await this.exigirNoEsPropio(egreso.solicitanteId, user, 'aprobar');
 
     await this.prisma.$transaction(async (tx) => {
@@ -947,7 +962,7 @@ export class EgresosService implements OnModuleInit {
         'Este pedido todavía espera al aprobador de unidad',
       );
     }
-    await this.exigirAprobadorDelPedido(egreso.unidadId, user, 'rechazar');
+    await this.exigirAprobadorDelPedido(egreso.solicitanteId, user, 'rechazar');
     await this.exigirNoEsPropio(egreso.solicitanteId, user, 'rechazar');
 
     await this.prisma.$transaction(async (tx) => {
@@ -1369,14 +1384,14 @@ export class EgresosService implements OnModuleInit {
   /**
    * Que egresos ve cada rol. A diferencia de ingresos/stock, el corte no es solo
    * por almacen: el solicitador ve LOS SUYOS y el aprobador, los de las unidades
-   * que APRUEBA — la suya más las que delegan en ella (2026-12-04).
+   * que APRUEBA — la suya más las que delegan en ella (2026-12-04) — más los
+   * de los solicitantes que lo tienen asignado, y menos los de los que tienen
+   * otro (2026-12-08).
    */
   private async alcance(user: AuthenticatedUser) {
     if (user.rol === Rol.solicitador) return { solicitanteId: user.id };
     if (user.rol === Rol.aprobador) {
-      if (user.unidadId == null) return { unidadId: -1 };
-      const unidades = await unidadesQueAprueba(this.prisma, user.unidadId);
-      return { unidadId: { in: unidades } };
+      return filtroPedidosDeAprobador(this.prisma, user);
     }
 
     const almacenes = await almacenesPermitidos(this.prisma, user);
@@ -1384,20 +1399,21 @@ export class EgresosService implements OnModuleInit {
   }
 
   /**
-   * Un aprobador solo decide pedidos de las unidades que aprueba. El alcance ya
+   * Un aprobador solo decide los pedidos que le tocan (los de las unidades que
+   * aprueba, o los de los solicitantes que lo tienen asignado). El alcance ya
    * lo acota al cargar el pedido; esto da el mensaje claro y cubre que la
-   * delegación haya cambiado entre la carga y la decisión.
+   * asignación haya cambiado entre la carga y la decisión.
    */
   private async exigirAprobadorDelPedido(
-    unidadId: number,
+    solicitanteId: number,
     user: AuthenticatedUser,
     accion: 'aprobar' | 'rechazar',
   ) {
     if (user.rol !== Rol.aprobador) return;
-    const aprobadora = await unidadAprobadoraDe(this.prisma, unidadId);
-    if (user.unidadId !== aprobadora) {
+    const aprobador = await aprobadorDeSolicitante(this.prisma, solicitanteId);
+    if (aprobador?.id !== user.id) {
       throw new ForbiddenException(
-        `Solo podés ${accion} pedidos de las unidades que aprobás`,
+        `Solo podés ${accion} los pedidos que te tocan aprobar`,
       );
     }
   }

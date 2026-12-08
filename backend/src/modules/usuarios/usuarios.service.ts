@@ -15,7 +15,11 @@ import {
   FIRMA,
 } from '../../common/firma/firma';
 import { buscarIdsPorTexto } from '../../common/search/busqueda-texto';
-import { unidadAprobadoraDe } from '../../common/scope/unidad-aprobadora';
+import {
+  aprobadorDeSolicitante,
+  aprobadorDeUnidad,
+  unidadesQueAprueba,
+} from '../../common/scope/unidad-aprobadora';
 import type { Prisma } from '../../generated/prisma/client';
 import { Rol } from '../../generated/prisma/enums';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -91,6 +95,11 @@ const usuarioSelect = {
   almacenesObservados: {
     select: { almacen: { select: { id: true, nombre: true } } },
   },
+  // «Sus pedidos los aprueba» (solo solicitadores; null = el de su unidad).
+  aprobadorId: true,
+  aprobador: {
+    select: { id: true, nombre: true, usuario: true, activo: true },
+  },
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -116,6 +125,19 @@ export class UsuariosService {
 
     await this.validarReferencias(campos);
     await this.validarUnicidadRol(dto.rol, campos, activo);
+    const personaRef = { id: null, ci: dto.ci };
+    const aprobadorId = await this.resolverAprobadorAsignado({
+      rol: dto.rol,
+      unidadId: campos.unidadId,
+      activo,
+      pedido: dto.aprobadorId,
+      actual: null,
+      persona: personaRef,
+      exigirUnidad: true,
+    });
+    if (dto.rol === Rol.aprobador && activo) {
+      await this.validarSinPedidosPropios(campos.unidadId, personaRef);
+    }
 
     const password = await bcrypt.hash(await this.claveInicial(), 10);
 
@@ -133,6 +155,7 @@ export class UsuariosService {
           activo,
           unidadId: campos.unidadId,
           almacenId: campos.almacenId,
+          aprobadorId,
         },
         select: { id: true },
       });
@@ -231,13 +254,10 @@ export class UsuariosService {
    * Si el titular de ese aprobador es la MISMA persona que pide (el jefe que
    * pide para si), el pedido lo resuelve el administrador: devuelve a ese.
    */
-  async aprobadorDeUnidad(unidadId: number, personaId: number) {
-    // Si la unidad delega la aprobación, es el aprobador de la otra unidad.
-    const aprobadora = await unidadAprobadoraDe(this.prisma, unidadId);
-    const aprobador = await this.prisma.usuario.findFirst({
-      where: { rol: Rol.aprobador, activo: true, unidadId: aprobadora },
-      select: { id: true, nombre: true, cargo: true, personaId: true },
-    });
+  async aprobadorDe(solicitanteId: number, personaId: number) {
+    // El que tiene asignado, o el de su unidad (o en quien la unidad delega).
+    const encontrado = await aprobadorDeSolicitante(this.prisma, solicitanteId);
+    const aprobador = encontrado?.activo ? encontrado : null;
     if (aprobador?.personaId === personaId) {
       const resolutor = await resolutorDeConflicto(this.prisma);
       return resolutor
@@ -336,6 +356,33 @@ export class UsuariosService {
       ),
     });
     await this.validarUnicidadRol(rolFinal, campos, activoFinal, id);
+    if (existente.rol === Rol.aprobador && rolFinal !== Rol.aprobador) {
+      await this.validarSinSolicitadoresAsignados(id);
+    }
+    const cambiaRolOUnidad =
+      rolFinal !== existente.rol || campos.unidadId !== existente.unidadId;
+    const aprobadorId = await this.resolverAprobadorAsignado({
+      rol: rolFinal,
+      unidadId: campos.unidadId,
+      activo: activoFinal,
+      pedido: dto.aprobadorId,
+      actual: existente.aprobadorId,
+      persona: { id: existente.personaId, ci: null },
+      exigirUnidad:
+        cambiaRolOUnidad || reactivando || dto.aprobadorId !== undefined,
+    });
+    if (
+      rolFinal === Rol.aprobador &&
+      activoFinal &&
+      (cambiaRolOUnidad || reactivando || nuevoTitular)
+    ) {
+      await this.validarSinPedidosPropios(
+        campos.unidadId,
+        nuevoTitular
+          ? { id: null, ci: dto.ci! }
+          : { id: existente.personaId, ci: null },
+      );
+    }
 
     // Un titular nuevo entra con la contraseña inicial (la del anterior no es
     // suya) y las sesiones del que sale mueren (`tokenVersion`).
@@ -387,6 +434,7 @@ export class UsuariosService {
           activo: activoFinal,
           unidadId: campos.unidadId,
           almacenId: campos.almacenId,
+          aprobadorId,
         },
       });
       // Reconciliar los almacenes observados (reemplazo del conjunto).
@@ -440,6 +488,7 @@ export class UsuariosService {
         rol: true,
         unidadId: true,
         almacenId: true,
+        personaId: true,
       },
     });
     if (!existente) {
@@ -471,6 +520,12 @@ export class UsuariosService {
       // reactivar esta cuenta dejaria dos activos a la vez.
       await this.validarSuperAdminUnico(existente.rol, id);
       await this.validarAdminUnico(existente.rol, true, id);
+      if (existente.rol === Rol.aprobador) {
+        await this.validarSinPedidosPropios(existente.unidadId, {
+          id: existente.personaId,
+          ci: null,
+        });
+      }
       await this.prisma.usuario.update({
         where: { id },
         data: { activo: true },
@@ -501,7 +556,13 @@ export class UsuariosService {
   ) {
     const existente = await this.prisma.usuario.findUnique({
       where: { id },
-      select: { id: true, rol: true, personaId: true },
+      select: {
+        id: true,
+        rol: true,
+        personaId: true,
+        unidadId: true,
+        activo: true,
+      },
     });
     if (!existente) {
       throw new NotFoundException(`No existe el usuario con id ${id}`);
@@ -510,6 +571,12 @@ export class UsuariosService {
       throw new BadRequestException(
         'Esta cuenta es personal: no cambia de titular. Si es otra persona, dala de baja y creá una cuenta nueva.',
       );
+    }
+    if (existente.rol === Rol.aprobador && existente.activo) {
+      await this.validarSinPedidosPropios(existente.unidadId, {
+        id: null,
+        ci: dto.ci,
+      });
     }
     const cargo = this.resolverCargo(existente.rol, dto.cargo, null);
     const password = await bcrypt.hash(await this.claveInicial(), 10);
@@ -1046,6 +1113,144 @@ export class UsuariosService {
         }
       }
     }
+  }
+
+  /**
+   * «Sus pedidos los aprueba» (2026-12-08, pedido del usuario): quién aprueba
+   * los pedidos de un SOLICITADOR. Por defecto el aprobador de su unidad (o el
+   * de la unidad en la que delega) y se guarda null. Hay que elegir otro
+   * cuando ese no sirve:
+   *  - es la MISMA persona (Pedro, titular de `aprob.upgi`, pide en UPGI con su
+   *    cuenta de solicitador): nadie aprueba lo propio. Esto se exige SIEMPRE;
+   *  - la unidad no tiene aprobador: se exige al crear y cuando cambian el rol,
+   *    la unidad o el propio campo (`exigirUnidad`). Fuera de eso, un aprobador
+   *    que falta un tiempo no obliga a tocar cada cuenta: los pedidos esperan.
+   * Elegir al mismo de la unidad se guarda como null (no es una excepción).
+   * Devuelve lo que va en `aprobadorId`.
+   */
+  private async resolverAprobadorAsignado(args: {
+    rol: Rol;
+    unidadId: number | null;
+    activo: boolean;
+    /** Lo que mandó el cliente: undefined = no lo tocó. */
+    pedido: number | null | undefined;
+    actual: number | null;
+    persona: { id: number | null; ci: string | null };
+    exigirUnidad: boolean;
+  }): Promise<number | null> {
+    if (args.rol !== Rol.solicitador) {
+      if (args.pedido != null) {
+        throw new BadRequestException(
+          'Solo una cuenta de solicitador lleva «Sus pedidos los aprueba»',
+        );
+      }
+      return null;
+    }
+    const deUnidad =
+      args.unidadId == null
+        ? null
+        : await aprobadorDeUnidad(this.prisma, args.unidadId);
+    const personaId = await this.personaIdDe(args.persona);
+    // Elegir al mismo de la unidad no es una excepción: se guarda null y rige
+    // la regla de la unidad (que también mira si es la misma persona).
+    let elegido = args.pedido === undefined ? args.actual : args.pedido;
+    if (deUnidad && elegido === deUnidad.id) elegido = null;
+
+    if (elegido != null) {
+      const cuenta = await this.prisma.usuario.findUnique({
+        where: { id: elegido },
+        select: { rol: true, activo: true, usuario: true, personaId: true },
+      });
+      if (!cuenta || cuenta.rol !== Rol.aprobador) {
+        throw new BadRequestException(
+          'La cuenta elegida en «Sus pedidos los aprueba» no es de un aprobador',
+        );
+      }
+      if (elegido !== args.actual && !cuenta.activo) {
+        throw new BadRequestException(
+          `«${cuenta.usuario}» está dado de baja: elegí un aprobador activo`,
+        );
+      }
+      if (personaId != null && cuenta.personaId === personaId) {
+        throw new BadRequestException(
+          `«${cuenta.usuario}» es la misma persona: nadie aprueba sus propios pedidos`,
+        );
+      }
+      return elegido;
+    }
+
+    if (!args.activo) return null;
+    if (deUnidad && personaId != null && deUnidad.personaId === personaId) {
+      throw new BadRequestException(
+        `Es la misma persona que «${deUnidad.usuario}», el aprobador de su unidad: elegí en «Sus pedidos los aprueba» otro aprobador para sus pedidos`,
+      );
+    }
+    if (!deUnidad && args.exigirUnidad) {
+      throw new BadRequestException(
+        'Su unidad no tiene aprobador activo: elegí en «Sus pedidos los aprueba» quién aprueba los pedidos de esta cuenta',
+      );
+    }
+    return null;
+  }
+
+  /**
+   * El reverso de lo anterior: una persona que pasa a ser APROBADOR de una
+   * unidad (alta, cambio de titular, de rol o de unidad, reactivación) y ya
+   * pide en esa unidad —o en una que delega en ella— con su cuenta de
+   * solicitador sin excepción, terminaría aprobando lo propio. Se frena y se
+   * dice qué cuenta corregir primero.
+   */
+  private async validarSinPedidosPropios(
+    unidadId: number | null,
+    persona: { id: number | null; ci: string | null },
+  ) {
+    if (unidadId == null) return;
+    const personaId = await this.personaIdDe(persona);
+    if (personaId == null) return;
+    const unidades = await unidadesQueAprueba(this.prisma, unidadId);
+    const propia = await this.prisma.usuario.findFirst({
+      where: {
+        rol: Rol.solicitador,
+        activo: true,
+        personaId,
+        aprobadorId: null,
+        unidadId: { in: unidades },
+      },
+      select: { usuario: true, nombre: true },
+    });
+    if (propia) {
+      throw new ConflictException(
+        `${propia.nombre} también pide en esta unidad con la cuenta «${propia.usuario}» y terminaría aprobando sus propios pedidos. Primero editá «${propia.usuario}» y elegí otro aprobador en «Sus pedidos los aprueba».`,
+      );
+    }
+  }
+
+  /** Un aprobador que otros solicitadores tienen asignado no cambia de rol. */
+  private async validarSinSolicitadoresAsignados(id: number) {
+    const asignados = await this.prisma.usuario.findMany({
+      where: { aprobadorId: id },
+      select: { usuario: true },
+      take: 5,
+    });
+    if (asignados.length > 0) {
+      throw new ConflictException(
+        `Esta cuenta aprueba los pedidos de ${asignados.map((u) => `«${u.usuario}»`).join(', ')}: asignales otro aprobador antes de cambiarle el rol.`,
+      );
+    }
+  }
+
+  /** La persona por id, o por CI si todavía no se resolvió (null si no existe). */
+  private async personaIdDe(persona: {
+    id: number | null;
+    ci: string | null;
+  }): Promise<number | null> {
+    if (persona.id != null) return persona.id;
+    if (!persona.ci) return null;
+    const p = await this.prisma.persona.findUnique({
+      where: { ci: normalizarCi(persona.ci) },
+      select: { id: true },
+    });
+    return p?.id ?? null;
   }
 
   /**

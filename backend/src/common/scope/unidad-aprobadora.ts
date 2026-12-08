@@ -6,17 +6,22 @@ import { PrismaService } from '../../prisma/prisma.service';
 type Lector = PrismaService | Prisma.TransactionClient;
 
 /**
- * Quién aprueba los pedidos de cada unidad (2026-12-04).
+ * QuiÃ©n aprueba los pedidos de cada unidad (2026-12-04).
  *
- * Una unidad puede DELEGAR la aprobación en otra (`Unidad.unidadAprobadoraId`):
+ * Una unidad puede DELEGAR la aprobaciÃ³n en otra (`Unidad.unidadAprobadoraId`):
  * es para unidades de una sola persona, como Transparencia, donde la misma
- * persona sería solicitador y aprobador — autoaprobarse, observable por
- * auditoría. Sin delegación, aprueba el aprobador de la propia unidad.
+ * persona serÃ­a solicitador y aprobador â€” autoaprobarse, observable por
+ * auditorÃ­a. Sin delegaciÃ³n, aprueba el aprobador de la propia unidad.
  *
- * La regla vive SOLO acá: la usan el alcance y la bandeja del aprobador, el
- * permiso de aprobar/devolver, «con quién está el pedido» y el destinatario
- * que nombra el diálogo de envío. Sin cadenas (lo valida UnidadesService), así
+ * La regla vive SOLO acÃ¡: la usan el alcance y la bandeja del aprobador, el
+ * permiso de aprobar/devolver, Â«con quiÃ©n estÃ¡ el pedidoÂ» y el destinatario
+ * que nombra el diÃ¡logo de envÃ­o. Sin cadenas (lo valida UnidadesService), asÃ­
  * que alcanza con un salto.
+ *
+ * Y por encima de la unidad, la EXCEPCIÃ“N POR CUENTA (2026-12-08):
+ * `Usuario.aprobadorId` del solicitante. Es para la persona que es aprobador
+ * de su propia unidad y ademÃ¡s pide con su cuenta de solicitador: sus pedidos
+ * los aprueba la cuenta elegida. Con valor, MANDA sobre la unidad.
  */
 
 /** La unidad cuyo aprobador decide los pedidos de `unidadId`. */
@@ -31,7 +36,7 @@ export async function unidadAprobadoraDe(
   return u?.unidadAprobadoraId ?? unidadId;
 }
 
-/** Lo mismo para varias unidades a la vez: unidad → unidad aprobadora. */
+/** Lo mismo para varias unidades a la vez: unidad â†’ unidad aprobadora. */
 export async function unidadesAprobadorasDe(
   prisma: Lector,
   unidadIds: number[],
@@ -47,8 +52,8 @@ export async function unidadesAprobadorasDe(
 }
 
 /**
- * Las unidades cuyos pedidos aprueba el aprobador de `unidadId`: la suya —salvo
- * que la propia delegue— más las que delegan en ella.
+ * Las unidades cuyos pedidos aprueba el aprobador de `unidadId`: la suya â€”salvo
+ * que la propia delegueâ€” mÃ¡s las que delegan en ella.
  */
 export async function unidadesQueAprueba(
   prisma: Lector,
@@ -69,24 +74,88 @@ export async function unidadesQueAprueba(
   return ids;
 }
 
+const cuentaAprobadorSelect = {
+  id: true,
+  nombre: true,
+  cargo: true,
+  usuario: true,
+  activo: true,
+  personaId: true,
+  unidadId: true,
+} as const;
+
 /**
- * Sin aprobador no hay pedido (2026-12-07, pedido del usuario): toda unidad
- * tiene que tener quien apruebe —el suyo o aquel en quien delega—. Antes el
- * pedido se enviaba igual y quedaba esperando sin nadie que lo viera. Lo
- * exigen crear y enviar (también el reenvío de un devuelto).
+ * El aprobador ACTIVO de una unidad (el propio, o el de la unidad en la que
+ * delega), o null si no tiene. Es Â«el de su unidadÂ», lo que rige para un
+ * solicitador sin excepciÃ³n.
+ */
+export async function aprobadorDeUnidad(prisma: Lector, unidadId: number) {
+  const aprobadora = await unidadAprobadoraDe(prisma, unidadId);
+  return prisma.usuario.findFirst({
+    where: { rol: 'aprobador', activo: true, unidadId: aprobadora },
+    select: cuentaAprobadorSelect,
+  });
+}
+
+/**
+ * La cuenta que aprueba los pedidos de un solicitante: la que tiene asignada
+ * (aunque hoy estÃ© inactiva: entonces el pedido espera), o si no, el aprobador
+ * de su unidad. null = nadie.
+ */
+export async function aprobadorDeSolicitante(
+  prisma: Lector,
+  solicitanteId: number,
+) {
+  const s = await prisma.usuario.findUnique({
+    where: { id: solicitanteId },
+    select: {
+      unidadId: true,
+      aprobador: { select: cuentaAprobadorSelect },
+    },
+  });
+  if (!s) return null;
+  if (s.aprobador) return s.aprobador;
+  return s.unidadId == null ? null : aprobadorDeUnidad(prisma, s.unidadId);
+}
+
+/**
+ * QuÃ© pedidos le tocan a una cuenta aprobador (filtro de `Egreso`): los de los
+ * solicitantes que la tienen asignada, mÃ¡s los de las unidades que aprueba
+ * cuyos solicitantes NO tienen una excepciÃ³n.
+ */
+export async function filtroPedidosDeAprobador(
+  prisma: Lector,
+  aprobador: { id: number; unidadId: number | null },
+) {
+  const unidades =
+    aprobador.unidadId == null
+      ? []
+      : await unidadesQueAprueba(prisma, aprobador.unidadId);
+  return {
+    OR: [
+      { solicitante: { aprobadorId: aprobador.id } },
+      { unidadId: { in: unidades }, solicitante: { aprobadorId: null } },
+    ],
+  };
+}
+
+/**
+ * Sin aprobador no hay pedido (2026-12-07, pedido del usuario): todo
+ * solicitante tiene que tener quien apruebe â€”el de su unidad, el de la unidad
+ * en la que delega o el que tiene asignadoâ€”. Antes el pedido se enviaba igual
+ * y quedaba esperando sin nadie que lo viera. Lo exigen crear y enviar
+ * (tambiÃ©n el reenvÃ­o de un devuelto).
  */
 export async function exigirAprobadorActivo(
   prisma: Lector,
-  unidadId: number,
+  solicitanteId: number,
 ): Promise<void> {
-  const aprobadora = await unidadAprobadoraDe(prisma, unidadId);
-  const hay = await prisma.usuario.findFirst({
-    where: { rol: 'aprobador', activo: true, unidadId: aprobadora },
-    select: { id: true },
-  });
-  if (!hay) {
+  const aprobador = await aprobadorDeSolicitante(prisma, solicitanteId);
+  if (!aprobador?.activo) {
     throw new ConflictException(
-      'Tu unidad no tiene un aprobador de unidad activo: no se pueden registrar ni enviar pedidos hasta que el administrador del sistema designe uno.',
+      aprobador
+        ? `Tu aprobador (Â«${aprobador.usuario}Â») estÃ¡ dado de baja: no se pueden registrar ni enviar pedidos hasta que el administrador del sistema te asigne otro.`
+        : 'Tu unidad no tiene un aprobador de unidad activo: no se pueden registrar ni enviar pedidos hasta que el administrador del sistema designe uno.',
     );
   }
 }

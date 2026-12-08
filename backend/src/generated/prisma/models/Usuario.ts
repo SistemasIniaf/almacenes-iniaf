@@ -49,6 +49,7 @@ export type UsuarioAvgAggregateOutputType = {
   tokenVersion: number | null
   unidadId: number | null
   almacenId: number | null
+  aprobadorId: number | null
 }
 
 export type UsuarioSumAggregateOutputType = {
@@ -57,6 +58,7 @@ export type UsuarioSumAggregateOutputType = {
   tokenVersion: number | null
   unidadId: number | null
   almacenId: number | null
+  aprobadorId: number | null
 }
 
 export type UsuarioMinAggregateOutputType = {
@@ -72,6 +74,7 @@ export type UsuarioMinAggregateOutputType = {
   conClaveInicial: boolean | null
   unidadId: number | null
   almacenId: number | null
+  aprobadorId: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -89,6 +92,7 @@ export type UsuarioMaxAggregateOutputType = {
   conClaveInicial: boolean | null
   unidadId: number | null
   almacenId: number | null
+  aprobadorId: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -106,6 +110,7 @@ export type UsuarioCountAggregateOutputType = {
   conClaveInicial: number
   unidadId: number
   almacenId: number
+  aprobadorId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -118,6 +123,7 @@ export type UsuarioAvgAggregateInputType = {
   tokenVersion?: true
   unidadId?: true
   almacenId?: true
+  aprobadorId?: true
 }
 
 export type UsuarioSumAggregateInputType = {
@@ -126,6 +132,7 @@ export type UsuarioSumAggregateInputType = {
   tokenVersion?: true
   unidadId?: true
   almacenId?: true
+  aprobadorId?: true
 }
 
 export type UsuarioMinAggregateInputType = {
@@ -141,6 +148,7 @@ export type UsuarioMinAggregateInputType = {
   conClaveInicial?: true
   unidadId?: true
   almacenId?: true
+  aprobadorId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -158,6 +166,7 @@ export type UsuarioMaxAggregateInputType = {
   conClaveInicial?: true
   unidadId?: true
   almacenId?: true
+  aprobadorId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -175,6 +184,7 @@ export type UsuarioCountAggregateInputType = {
   conClaveInicial?: true
   unidadId?: true
   almacenId?: true
+  aprobadorId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -279,6 +289,7 @@ export type UsuarioGroupByOutputType = {
   conClaveInicial: boolean
   unidadId: number | null
   almacenId: number | null
+  aprobadorId: number | null
   createdAt: Date
   updatedAt: Date
   _count: UsuarioCountAggregateOutputType | null
@@ -319,6 +330,7 @@ export type UsuarioWhereInput = {
   conClaveInicial?: Prisma.BoolFilter<"Usuario"> | boolean
   unidadId?: Prisma.IntNullableFilter<"Usuario"> | number | null
   almacenId?: Prisma.IntNullableFilter<"Usuario"> | number | null
+  aprobadorId?: Prisma.IntNullableFilter<"Usuario"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
   persona?: Prisma.XOR<Prisma.PersonaScalarRelationFilter, Prisma.PersonaWhereInput>
@@ -326,6 +338,8 @@ export type UsuarioWhereInput = {
   unidad?: Prisma.XOR<Prisma.UnidadNullableScalarRelationFilter, Prisma.UnidadWhereInput> | null
   almacen?: Prisma.XOR<Prisma.AlmacenNullableScalarRelationFilter, Prisma.AlmacenWhereInput> | null
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoListRelationFilter
+  aprobador?: Prisma.XOR<Prisma.UsuarioNullableScalarRelationFilter, Prisma.UsuarioWhereInput> | null
+  solicitadoresAsignados?: Prisma.UsuarioListRelationFilter
   ingresosRegistrados?: Prisma.IngresoListRelationFilter
   ingresosConformidad?: Prisma.IngresoListRelationFilter
   ingresosAnulados?: Prisma.IngresoListRelationFilter
@@ -353,6 +367,7 @@ export type UsuarioOrderByWithRelationInput = {
   conClaveInicial?: Prisma.SortOrder
   unidadId?: Prisma.SortOrderInput | Prisma.SortOrder
   almacenId?: Prisma.SortOrderInput | Prisma.SortOrder
+  aprobadorId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   persona?: Prisma.PersonaOrderByWithRelationInput
@@ -360,6 +375,8 @@ export type UsuarioOrderByWithRelationInput = {
   unidad?: Prisma.UnidadOrderByWithRelationInput
   almacen?: Prisma.AlmacenOrderByWithRelationInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoOrderByRelationAggregateInput
+  aprobador?: Prisma.UsuarioOrderByWithRelationInput
+  solicitadoresAsignados?: Prisma.UsuarioOrderByRelationAggregateInput
   ingresosRegistrados?: Prisma.IngresoOrderByRelationAggregateInput
   ingresosConformidad?: Prisma.IngresoOrderByRelationAggregateInput
   ingresosAnulados?: Prisma.IngresoOrderByRelationAggregateInput
@@ -390,6 +407,7 @@ export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
   conClaveInicial?: Prisma.BoolFilter<"Usuario"> | boolean
   unidadId?: Prisma.IntNullableFilter<"Usuario"> | number | null
   almacenId?: Prisma.IntNullableFilter<"Usuario"> | number | null
+  aprobadorId?: Prisma.IntNullableFilter<"Usuario"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
   persona?: Prisma.XOR<Prisma.PersonaScalarRelationFilter, Prisma.PersonaWhereInput>
@@ -397,6 +415,8 @@ export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
   unidad?: Prisma.XOR<Prisma.UnidadNullableScalarRelationFilter, Prisma.UnidadWhereInput> | null
   almacen?: Prisma.XOR<Prisma.AlmacenNullableScalarRelationFilter, Prisma.AlmacenWhereInput> | null
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoListRelationFilter
+  aprobador?: Prisma.XOR<Prisma.UsuarioNullableScalarRelationFilter, Prisma.UsuarioWhereInput> | null
+  solicitadoresAsignados?: Prisma.UsuarioListRelationFilter
   ingresosRegistrados?: Prisma.IngresoListRelationFilter
   ingresosConformidad?: Prisma.IngresoListRelationFilter
   ingresosAnulados?: Prisma.IngresoListRelationFilter
@@ -424,6 +444,7 @@ export type UsuarioOrderByWithAggregationInput = {
   conClaveInicial?: Prisma.SortOrder
   unidadId?: Prisma.SortOrderInput | Prisma.SortOrder
   almacenId?: Prisma.SortOrderInput | Prisma.SortOrder
+  aprobadorId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UsuarioCountOrderByAggregateInput
@@ -449,6 +470,7 @@ export type UsuarioScalarWhereWithAggregatesInput = {
   conClaveInicial?: Prisma.BoolWithAggregatesFilter<"Usuario"> | boolean
   unidadId?: Prisma.IntNullableWithAggregatesFilter<"Usuario"> | number | null
   almacenId?: Prisma.IntNullableWithAggregatesFilter<"Usuario"> | number | null
+  aprobadorId?: Prisma.IntNullableWithAggregatesFilter<"Usuario"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Usuario"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Usuario"> | Date | string
 }
@@ -469,6 +491,8 @@ export type UsuarioCreateInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -496,10 +520,12 @@ export type UsuarioUncheckedCreateInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -530,6 +556,8 @@ export type UsuarioUpdateInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -557,10 +585,12 @@ export type UsuarioUncheckedUpdateInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -588,6 +618,7 @@ export type UsuarioCreateManyInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -618,6 +649,7 @@ export type UsuarioUncheckedUpdateManyInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -630,6 +662,11 @@ export type UsuarioListRelationFilter = {
 
 export type UsuarioOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type UsuarioNullableScalarRelationFilter = {
+  is?: Prisma.UsuarioWhereInput | null
+  isNot?: Prisma.UsuarioWhereInput | null
 }
 
 export type UsuarioCountOrderByAggregateInput = {
@@ -645,6 +682,7 @@ export type UsuarioCountOrderByAggregateInput = {
   conClaveInicial?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
+  aprobadorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -655,6 +693,7 @@ export type UsuarioAvgOrderByAggregateInput = {
   tokenVersion?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
+  aprobadorId?: Prisma.SortOrder
 }
 
 export type UsuarioMaxOrderByAggregateInput = {
@@ -670,6 +709,7 @@ export type UsuarioMaxOrderByAggregateInput = {
   conClaveInicial?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
+  aprobadorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -687,6 +727,7 @@ export type UsuarioMinOrderByAggregateInput = {
   conClaveInicial?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
+  aprobadorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -697,16 +738,12 @@ export type UsuarioSumOrderByAggregateInput = {
   tokenVersion?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
+  aprobadorId?: Prisma.SortOrder
 }
 
 export type UsuarioScalarRelationFilter = {
   is?: Prisma.UsuarioWhereInput
   isNot?: Prisma.UsuarioWhereInput
-}
-
-export type UsuarioNullableScalarRelationFilter = {
-  is?: Prisma.UsuarioWhereInput | null
-  isNot?: Prisma.UsuarioWhereInput | null
 }
 
 export type UsuarioCreateNestedManyWithoutUnidadInput = {
@@ -793,8 +830,66 @@ export type UsuarioUncheckedUpdateManyWithoutAlmacenNestedInput = {
   deleteMany?: Prisma.UsuarioScalarWhereInput | Prisma.UsuarioScalarWhereInput[]
 }
 
+export type UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutSolicitadoresAsignadosInput, Prisma.UsuarioUncheckedCreateWithoutSolicitadoresAsignadosInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutSolicitadoresAsignadosInput
+  connect?: Prisma.UsuarioWhereUniqueInput
+}
+
+export type UsuarioCreateNestedManyWithoutAprobadorInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutAprobadorInput, Prisma.UsuarioUncheckedCreateWithoutAprobadorInput> | Prisma.UsuarioCreateWithoutAprobadorInput[] | Prisma.UsuarioUncheckedCreateWithoutAprobadorInput[]
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutAprobadorInput | Prisma.UsuarioCreateOrConnectWithoutAprobadorInput[]
+  createMany?: Prisma.UsuarioCreateManyAprobadorInputEnvelope
+  connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+}
+
+export type UsuarioUncheckedCreateNestedManyWithoutAprobadorInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutAprobadorInput, Prisma.UsuarioUncheckedCreateWithoutAprobadorInput> | Prisma.UsuarioCreateWithoutAprobadorInput[] | Prisma.UsuarioUncheckedCreateWithoutAprobadorInput[]
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutAprobadorInput | Prisma.UsuarioCreateOrConnectWithoutAprobadorInput[]
+  createMany?: Prisma.UsuarioCreateManyAprobadorInputEnvelope
+  connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+}
+
 export type EnumRolFieldUpdateOperationsInput = {
   set?: $Enums.Rol
+}
+
+export type UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutSolicitadoresAsignadosInput, Prisma.UsuarioUncheckedCreateWithoutSolicitadoresAsignadosInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutSolicitadoresAsignadosInput
+  upsert?: Prisma.UsuarioUpsertWithoutSolicitadoresAsignadosInput
+  disconnect?: Prisma.UsuarioWhereInput | boolean
+  delete?: Prisma.UsuarioWhereInput | boolean
+  connect?: Prisma.UsuarioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutSolicitadoresAsignadosInput, Prisma.UsuarioUpdateWithoutSolicitadoresAsignadosInput>, Prisma.UsuarioUncheckedUpdateWithoutSolicitadoresAsignadosInput>
+}
+
+export type UsuarioUpdateManyWithoutAprobadorNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutAprobadorInput, Prisma.UsuarioUncheckedCreateWithoutAprobadorInput> | Prisma.UsuarioCreateWithoutAprobadorInput[] | Prisma.UsuarioUncheckedCreateWithoutAprobadorInput[]
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutAprobadorInput | Prisma.UsuarioCreateOrConnectWithoutAprobadorInput[]
+  upsert?: Prisma.UsuarioUpsertWithWhereUniqueWithoutAprobadorInput | Prisma.UsuarioUpsertWithWhereUniqueWithoutAprobadorInput[]
+  createMany?: Prisma.UsuarioCreateManyAprobadorInputEnvelope
+  set?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  disconnect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  delete?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  update?: Prisma.UsuarioUpdateWithWhereUniqueWithoutAprobadorInput | Prisma.UsuarioUpdateWithWhereUniqueWithoutAprobadorInput[]
+  updateMany?: Prisma.UsuarioUpdateManyWithWhereWithoutAprobadorInput | Prisma.UsuarioUpdateManyWithWhereWithoutAprobadorInput[]
+  deleteMany?: Prisma.UsuarioScalarWhereInput | Prisma.UsuarioScalarWhereInput[]
+}
+
+export type UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutAprobadorInput, Prisma.UsuarioUncheckedCreateWithoutAprobadorInput> | Prisma.UsuarioCreateWithoutAprobadorInput[] | Prisma.UsuarioUncheckedCreateWithoutAprobadorInput[]
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutAprobadorInput | Prisma.UsuarioCreateOrConnectWithoutAprobadorInput[]
+  upsert?: Prisma.UsuarioUpsertWithWhereUniqueWithoutAprobadorInput | Prisma.UsuarioUpsertWithWhereUniqueWithoutAprobadorInput[]
+  createMany?: Prisma.UsuarioCreateManyAprobadorInputEnvelope
+  set?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  disconnect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  delete?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  connect?: Prisma.UsuarioWhereUniqueInput | Prisma.UsuarioWhereUniqueInput[]
+  update?: Prisma.UsuarioUpdateWithWhereUniqueWithoutAprobadorInput | Prisma.UsuarioUpdateWithWhereUniqueWithoutAprobadorInput[]
+  updateMany?: Prisma.UsuarioUpdateManyWithWhereWithoutAprobadorInput | Prisma.UsuarioUpdateManyWithWhereWithoutAprobadorInput[]
+  deleteMany?: Prisma.UsuarioScalarWhereInput | Prisma.UsuarioScalarWhereInput[]
 }
 
 export type UsuarioCreateNestedManyWithoutPersonaInput = {
@@ -1066,6 +1161,8 @@ export type UsuarioCreateWithoutUnidadInput = {
   asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -1092,10 +1189,12 @@ export type UsuarioUncheckedCreateWithoutUnidadInput = {
   tokenVersion?: number
   conClaveInicial?: boolean
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -1152,6 +1251,7 @@ export type UsuarioScalarWhereInput = {
   conClaveInicial?: Prisma.BoolFilter<"Usuario"> | boolean
   unidadId?: Prisma.IntNullableFilter<"Usuario"> | number | null
   almacenId?: Prisma.IntNullableFilter<"Usuario"> | number | null
+  aprobadorId?: Prisma.IntNullableFilter<"Usuario"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Usuario"> | Date | string
 }
@@ -1171,6 +1271,8 @@ export type UsuarioCreateWithoutAlmacenInput = {
   asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -1197,10 +1299,12 @@ export type UsuarioUncheckedCreateWithoutAlmacenInput = {
   tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -1241,6 +1345,237 @@ export type UsuarioUpdateManyWithWhereWithoutAlmacenInput = {
   data: Prisma.XOR<Prisma.UsuarioUpdateManyMutationInput, Prisma.UsuarioUncheckedUpdateManyWithoutAlmacenInput>
 }
 
+export type UsuarioCreateWithoutSolicitadoresAsignadosInput = {
+  nombre: string
+  cargo?: string | null
+  usuario: string
+  password: string
+  rol: $Enums.Rol
+  activo?: boolean
+  tokenVersion?: number
+  conClaveInicial?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
+  unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
+  almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
+  ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
+  ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
+  egresosSolicitados?: Prisma.EgresoCreateNestedManyWithoutSolicitanteInput
+  egresosEntregados?: Prisma.EgresoCreateNestedManyWithoutEntregadoPorInput
+  egresosAnulados?: Prisma.EgresoCreateNestedManyWithoutAnuladoPorInput
+  decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioInput
+  logosActualizados?: Prisma.LogoInstitucionalCreateNestedManyWithoutActualizadoPorInput
+  logosSubidos?: Prisma.LogoVersionCreateNestedManyWithoutSubidoPorInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaCreateNestedManyWithoutActualizadoPorInput
+  traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorInput
+  cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorInput
+}
+
+export type UsuarioUncheckedCreateWithoutSolicitadoresAsignadosInput = {
+  id?: number
+  nombre: string
+  cargo?: string | null
+  usuario: string
+  password: string
+  rol: $Enums.Rol
+  activo?: boolean
+  personaId: number
+  tokenVersion?: number
+  conClaveInicial?: boolean
+  unidadId?: number | null
+  almacenId?: number | null
+  aprobadorId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
+  ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
+  ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
+  egresosSolicitados?: Prisma.EgresoUncheckedCreateNestedManyWithoutSolicitanteInput
+  egresosEntregados?: Prisma.EgresoUncheckedCreateNestedManyWithoutEntregadoPorInput
+  egresosAnulados?: Prisma.EgresoUncheckedCreateNestedManyWithoutAnuladoPorInput
+  decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioInput
+  logosActualizados?: Prisma.LogoInstitucionalUncheckedCreateNestedManyWithoutActualizadoPorInput
+  logosSubidos?: Prisma.LogoVersionUncheckedCreateNestedManyWithoutSubidoPorInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaUncheckedCreateNestedManyWithoutActualizadoPorInput
+  traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorInput
+  cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorInput
+}
+
+export type UsuarioCreateOrConnectWithoutSolicitadoresAsignadosInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutSolicitadoresAsignadosInput, Prisma.UsuarioUncheckedCreateWithoutSolicitadoresAsignadosInput>
+}
+
+export type UsuarioCreateWithoutAprobadorInput = {
+  nombre: string
+  cargo?: string | null
+  usuario: string
+  password: string
+  rol: $Enums.Rol
+  activo?: boolean
+  tokenVersion?: number
+  conClaveInicial?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  persona: Prisma.PersonaCreateNestedOneWithoutCuentasInput
+  asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
+  unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
+  almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
+  ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
+  ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
+  ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
+  egresosSolicitados?: Prisma.EgresoCreateNestedManyWithoutSolicitanteInput
+  egresosEntregados?: Prisma.EgresoCreateNestedManyWithoutEntregadoPorInput
+  egresosAnulados?: Prisma.EgresoCreateNestedManyWithoutAnuladoPorInput
+  decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioInput
+  logosActualizados?: Prisma.LogoInstitucionalCreateNestedManyWithoutActualizadoPorInput
+  logosSubidos?: Prisma.LogoVersionCreateNestedManyWithoutSubidoPorInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaCreateNestedManyWithoutActualizadoPorInput
+  traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorInput
+  cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorInput
+}
+
+export type UsuarioUncheckedCreateWithoutAprobadorInput = {
+  id?: number
+  nombre: string
+  cargo?: string | null
+  usuario: string
+  password: string
+  rol: $Enums.Rol
+  activo?: boolean
+  personaId: number
+  tokenVersion?: number
+  conClaveInicial?: boolean
+  unidadId?: number | null
+  almacenId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
+  ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
+  ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
+  ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
+  egresosSolicitados?: Prisma.EgresoUncheckedCreateNestedManyWithoutSolicitanteInput
+  egresosEntregados?: Prisma.EgresoUncheckedCreateNestedManyWithoutEntregadoPorInput
+  egresosAnulados?: Prisma.EgresoUncheckedCreateNestedManyWithoutAnuladoPorInput
+  decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioInput
+  logosActualizados?: Prisma.LogoInstitucionalUncheckedCreateNestedManyWithoutActualizadoPorInput
+  logosSubidos?: Prisma.LogoVersionUncheckedCreateNestedManyWithoutSubidoPorInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaUncheckedCreateNestedManyWithoutActualizadoPorInput
+  traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorInput
+  cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorInput
+}
+
+export type UsuarioCreateOrConnectWithoutAprobadorInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutAprobadorInput, Prisma.UsuarioUncheckedCreateWithoutAprobadorInput>
+}
+
+export type UsuarioCreateManyAprobadorInputEnvelope = {
+  data: Prisma.UsuarioCreateManyAprobadorInput | Prisma.UsuarioCreateManyAprobadorInput[]
+  skipDuplicates?: boolean
+}
+
+export type UsuarioUpsertWithoutSolicitadoresAsignadosInput = {
+  update: Prisma.XOR<Prisma.UsuarioUpdateWithoutSolicitadoresAsignadosInput, Prisma.UsuarioUncheckedUpdateWithoutSolicitadoresAsignadosInput>
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutSolicitadoresAsignadosInput, Prisma.UsuarioUncheckedCreateWithoutSolicitadoresAsignadosInput>
+  where?: Prisma.UsuarioWhereInput
+}
+
+export type UsuarioUpdateToOneWithWhereWithoutSolicitadoresAsignadosInput = {
+  where?: Prisma.UsuarioWhereInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateWithoutSolicitadoresAsignadosInput, Prisma.UsuarioUncheckedUpdateWithoutSolicitadoresAsignadosInput>
+}
+
+export type UsuarioUpdateWithoutSolicitadoresAsignadosInput = {
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  cargo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usuario?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
+  unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
+  almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
+  ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
+  ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
+  egresosSolicitados?: Prisma.EgresoUpdateManyWithoutSolicitanteNestedInput
+  egresosEntregados?: Prisma.EgresoUpdateManyWithoutEntregadoPorNestedInput
+  egresosAnulados?: Prisma.EgresoUpdateManyWithoutAnuladoPorNestedInput
+  decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioNestedInput
+  logosActualizados?: Prisma.LogoInstitucionalUpdateManyWithoutActualizadoPorNestedInput
+  logosSubidos?: Prisma.LogoVersionUpdateManyWithoutSubidoPorNestedInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaUpdateManyWithoutActualizadoPorNestedInput
+  traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorNestedInput
+  cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorNestedInput
+}
+
+export type UsuarioUncheckedUpdateWithoutSolicitadoresAsignadosInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  cargo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usuario?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
+  ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
+  ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
+  egresosSolicitados?: Prisma.EgresoUncheckedUpdateManyWithoutSolicitanteNestedInput
+  egresosEntregados?: Prisma.EgresoUncheckedUpdateManyWithoutEntregadoPorNestedInput
+  egresosAnulados?: Prisma.EgresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
+  decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioNestedInput
+  logosActualizados?: Prisma.LogoInstitucionalUncheckedUpdateManyWithoutActualizadoPorNestedInput
+  logosSubidos?: Prisma.LogoVersionUncheckedUpdateManyWithoutSubidoPorNestedInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaUncheckedUpdateManyWithoutActualizadoPorNestedInput
+  traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorNestedInput
+  cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorNestedInput
+}
+
+export type UsuarioUpsertWithWhereUniqueWithoutAprobadorInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  update: Prisma.XOR<Prisma.UsuarioUpdateWithoutAprobadorInput, Prisma.UsuarioUncheckedUpdateWithoutAprobadorInput>
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutAprobadorInput, Prisma.UsuarioUncheckedCreateWithoutAprobadorInput>
+}
+
+export type UsuarioUpdateWithWhereUniqueWithoutAprobadorInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateWithoutAprobadorInput, Prisma.UsuarioUncheckedUpdateWithoutAprobadorInput>
+}
+
+export type UsuarioUpdateManyWithWhereWithoutAprobadorInput = {
+  where: Prisma.UsuarioScalarWhereInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateManyMutationInput, Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorInput>
+}
+
 export type UsuarioCreateWithoutPersonaInput = {
   nombre: string
   cargo?: string | null
@@ -1256,6 +1591,8 @@ export type UsuarioCreateWithoutPersonaInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -1282,10 +1619,12 @@ export type UsuarioUncheckedCreateWithoutPersonaInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -1341,6 +1680,8 @@ export type UsuarioCreateWithoutAsignacionesInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -1368,9 +1709,11 @@ export type UsuarioUncheckedCreateWithoutAsignacionesInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -1416,6 +1759,8 @@ export type UsuarioUpdateWithoutAsignacionesInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -1443,9 +1788,11 @@ export type UsuarioUncheckedUpdateWithoutAsignacionesInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -1475,6 +1822,8 @@ export type UsuarioCreateWithoutAlmacenesObservadosInput = {
   asignaciones?: Prisma.AsignacionUsuarioCreateNestedManyWithoutUsuarioInput
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -1502,9 +1851,11 @@ export type UsuarioUncheckedCreateWithoutAlmacenesObservadosInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -1550,6 +1901,8 @@ export type UsuarioUpdateWithoutAlmacenesObservadosInput = {
   asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -1577,9 +1930,11 @@ export type UsuarioUncheckedUpdateWithoutAlmacenesObservadosInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -1610,6 +1965,8 @@ export type UsuarioCreateWithoutIngresosConformidadInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
   egresosSolicitados?: Prisma.EgresoCreateNestedManyWithoutSolicitanteInput
@@ -1636,10 +1993,12 @@ export type UsuarioUncheckedCreateWithoutIngresosConformidadInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
   egresosSolicitados?: Prisma.EgresoUncheckedCreateNestedManyWithoutSolicitanteInput
@@ -1674,6 +2033,8 @@ export type UsuarioCreateWithoutIngresosRegistradosInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
   egresosSolicitados?: Prisma.EgresoCreateNestedManyWithoutSolicitanteInput
@@ -1700,10 +2061,12 @@ export type UsuarioUncheckedCreateWithoutIngresosRegistradosInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
   egresosSolicitados?: Prisma.EgresoUncheckedCreateNestedManyWithoutSolicitanteInput
@@ -1738,6 +2101,8 @@ export type UsuarioCreateWithoutIngresosAnuladosInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   egresosSolicitados?: Prisma.EgresoCreateNestedManyWithoutSolicitanteInput
@@ -1764,10 +2129,12 @@ export type UsuarioUncheckedCreateWithoutIngresosAnuladosInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   egresosSolicitados?: Prisma.EgresoUncheckedCreateNestedManyWithoutSolicitanteInput
@@ -1813,6 +2180,8 @@ export type UsuarioUpdateWithoutIngresosConformidadInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
   egresosSolicitados?: Prisma.EgresoUpdateManyWithoutSolicitanteNestedInput
@@ -1839,10 +2208,12 @@ export type UsuarioUncheckedUpdateWithoutIngresosConformidadInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
   egresosSolicitados?: Prisma.EgresoUncheckedUpdateManyWithoutSolicitanteNestedInput
@@ -1883,6 +2254,8 @@ export type UsuarioUpdateWithoutIngresosRegistradosInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
   egresosSolicitados?: Prisma.EgresoUpdateManyWithoutSolicitanteNestedInput
@@ -1909,10 +2282,12 @@ export type UsuarioUncheckedUpdateWithoutIngresosRegistradosInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
   egresosSolicitados?: Prisma.EgresoUncheckedUpdateManyWithoutSolicitanteNestedInput
@@ -1953,6 +2328,8 @@ export type UsuarioUpdateWithoutIngresosAnuladosInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   egresosSolicitados?: Prisma.EgresoUpdateManyWithoutSolicitanteNestedInput
@@ -1979,10 +2356,12 @@ export type UsuarioUncheckedUpdateWithoutIngresosAnuladosInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   egresosSolicitados?: Prisma.EgresoUncheckedUpdateManyWithoutSolicitanteNestedInput
@@ -2012,6 +2391,8 @@ export type UsuarioCreateWithoutEgresosSolicitadosInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -2038,10 +2419,12 @@ export type UsuarioUncheckedCreateWithoutEgresosSolicitadosInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -2076,6 +2459,8 @@ export type UsuarioCreateWithoutEgresosEntregadosInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -2102,10 +2487,12 @@ export type UsuarioUncheckedCreateWithoutEgresosEntregadosInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -2140,6 +2527,8 @@ export type UsuarioCreateWithoutEgresosAnuladosInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -2166,10 +2555,12 @@ export type UsuarioUncheckedCreateWithoutEgresosAnuladosInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -2215,6 +2606,8 @@ export type UsuarioUpdateWithoutEgresosSolicitadosInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -2241,10 +2634,12 @@ export type UsuarioUncheckedUpdateWithoutEgresosSolicitadosInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -2285,6 +2680,8 @@ export type UsuarioUpdateWithoutEgresosEntregadosInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -2311,10 +2708,12 @@ export type UsuarioUncheckedUpdateWithoutEgresosEntregadosInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -2355,6 +2754,8 @@ export type UsuarioUpdateWithoutEgresosAnuladosInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -2381,10 +2782,12 @@ export type UsuarioUncheckedUpdateWithoutEgresosAnuladosInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -2414,6 +2817,8 @@ export type UsuarioCreateWithoutDecisionesEgresoInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -2440,10 +2845,12 @@ export type UsuarioUncheckedCreateWithoutDecisionesEgresoInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -2489,6 +2896,8 @@ export type UsuarioUpdateWithoutDecisionesEgresoInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -2515,10 +2924,12 @@ export type UsuarioUncheckedUpdateWithoutDecisionesEgresoInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -2548,6 +2959,8 @@ export type UsuarioCreateWithoutLogosActualizadosInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -2574,10 +2987,12 @@ export type UsuarioUncheckedCreateWithoutLogosActualizadosInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -2623,6 +3038,8 @@ export type UsuarioUpdateWithoutLogosActualizadosInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -2649,10 +3066,12 @@ export type UsuarioUncheckedUpdateWithoutLogosActualizadosInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -2682,6 +3101,8 @@ export type UsuarioCreateWithoutLogosSubidosInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -2708,10 +3129,12 @@ export type UsuarioUncheckedCreateWithoutLogosSubidosInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -2757,6 +3180,8 @@ export type UsuarioUpdateWithoutLogosSubidosInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -2783,10 +3208,12 @@ export type UsuarioUncheckedUpdateWithoutLogosSubidosInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -2816,6 +3243,8 @@ export type UsuarioCreateWithoutConfiguracionesActualizadasInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -2842,10 +3271,12 @@ export type UsuarioUncheckedCreateWithoutConfiguracionesActualizadasInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -2891,6 +3322,8 @@ export type UsuarioUpdateWithoutConfiguracionesActualizadasInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -2917,10 +3350,12 @@ export type UsuarioUncheckedUpdateWithoutConfiguracionesActualizadasInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -2950,6 +3385,8 @@ export type UsuarioCreateWithoutTraspasosRegistradosInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -2976,10 +3413,12 @@ export type UsuarioUncheckedCreateWithoutTraspasosRegistradosInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -3025,6 +3464,8 @@ export type UsuarioUpdateWithoutTraspasosRegistradosInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -3051,10 +3492,12 @@ export type UsuarioUncheckedUpdateWithoutTraspasosRegistradosInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -3084,6 +3527,8 @@ export type UsuarioCreateWithoutCierresEjecutadosInput = {
   unidad?: Prisma.UnidadCreateNestedOneWithoutUsuariosInput
   almacen?: Prisma.AlmacenCreateNestedOneWithoutUsuariosInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutUsuarioInput
+  aprobador?: Prisma.UsuarioCreateNestedOneWithoutSolicitadoresAsignadosInput
+  solicitadoresAsignados?: Prisma.UsuarioCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorInput
@@ -3110,10 +3555,12 @@ export type UsuarioUncheckedCreateWithoutCierresEjecutadosInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutUsuarioInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutUsuarioInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAprobadorInput
   ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorInput
   ingresosConformidad?: Prisma.IngresoUncheckedCreateNestedManyWithoutResponsableConformidadInput
   ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorInput
@@ -3159,6 +3606,8 @@ export type UsuarioUpdateWithoutCierresEjecutadosInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -3185,10 +3634,12 @@ export type UsuarioUncheckedUpdateWithoutCierresEjecutadosInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -3214,6 +3665,7 @@ export type UsuarioCreateManyUnidadInput = {
   tokenVersion?: number
   conClaveInicial?: boolean
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3233,6 +3685,8 @@ export type UsuarioUpdateWithoutUnidadInput = {
   asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -3259,10 +3713,12 @@ export type UsuarioUncheckedUpdateWithoutUnidadInput = {
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -3289,6 +3745,7 @@ export type UsuarioUncheckedUpdateManyWithoutUnidadInput = {
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3305,6 +3762,7 @@ export type UsuarioCreateManyAlmacenInput = {
   tokenVersion?: number
   conClaveInicial?: boolean
   unidadId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3324,6 +3782,8 @@ export type UsuarioUpdateWithoutAlmacenInput = {
   asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -3350,10 +3810,12 @@ export type UsuarioUncheckedUpdateWithoutAlmacenInput = {
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -3380,6 +3842,104 @@ export type UsuarioUncheckedUpdateManyWithoutAlmacenInput = {
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type UsuarioCreateManyAprobadorInput = {
+  id?: number
+  nombre: string
+  cargo?: string | null
+  usuario: string
+  password: string
+  rol: $Enums.Rol
+  activo?: boolean
+  personaId: number
+  tokenVersion?: number
+  conClaveInicial?: boolean
+  unidadId?: number | null
+  almacenId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UsuarioUpdateWithoutAprobadorInput = {
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  cargo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usuario?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutCuentasNestedInput
+  asignaciones?: Prisma.AsignacionUsuarioUpdateManyWithoutUsuarioNestedInput
+  unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
+  almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
+  ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
+  ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
+  ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
+  egresosSolicitados?: Prisma.EgresoUpdateManyWithoutSolicitanteNestedInput
+  egresosEntregados?: Prisma.EgresoUpdateManyWithoutEntregadoPorNestedInput
+  egresosAnulados?: Prisma.EgresoUpdateManyWithoutAnuladoPorNestedInput
+  decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioNestedInput
+  logosActualizados?: Prisma.LogoInstitucionalUpdateManyWithoutActualizadoPorNestedInput
+  logosSubidos?: Prisma.LogoVersionUpdateManyWithoutSubidoPorNestedInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaUpdateManyWithoutActualizadoPorNestedInput
+  traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorNestedInput
+  cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorNestedInput
+}
+
+export type UsuarioUncheckedUpdateWithoutAprobadorInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  cargo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usuario?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
+  almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
+  ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
+  ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
+  ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
+  egresosSolicitados?: Prisma.EgresoUncheckedUpdateManyWithoutSolicitanteNestedInput
+  egresosEntregados?: Prisma.EgresoUncheckedUpdateManyWithoutEntregadoPorNestedInput
+  egresosAnulados?: Prisma.EgresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
+  decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioNestedInput
+  logosActualizados?: Prisma.LogoInstitucionalUncheckedUpdateManyWithoutActualizadoPorNestedInput
+  logosSubidos?: Prisma.LogoVersionUncheckedUpdateManyWithoutSubidoPorNestedInput
+  configuracionesActualizadas?: Prisma.ConfiguracionSistemaUncheckedUpdateManyWithoutActualizadoPorNestedInput
+  traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorNestedInput
+  cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorNestedInput
+}
+
+export type UsuarioUncheckedUpdateManyWithoutAprobadorInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  cargo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usuario?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3396,6 +3956,7 @@ export type UsuarioCreateManyPersonaInput = {
   conClaveInicial?: boolean
   unidadId?: number | null
   almacenId?: number | null
+  aprobadorId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3415,6 +3976,8 @@ export type UsuarioUpdateWithoutPersonaInput = {
   unidad?: Prisma.UnidadUpdateOneWithoutUsuariosNestedInput
   almacen?: Prisma.AlmacenUpdateOneWithoutUsuariosNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutUsuarioNestedInput
+  aprobador?: Prisma.UsuarioUpdateOneWithoutSolicitadoresAsignadosNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorNestedInput
@@ -3441,10 +4004,12 @@ export type UsuarioUncheckedUpdateWithoutPersonaInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asignaciones?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioNestedInput
   almacenesObservados?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  solicitadoresAsignados?: Prisma.UsuarioUncheckedUpdateManyWithoutAprobadorNestedInput
   ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorNestedInput
   ingresosConformidad?: Prisma.IngresoUncheckedUpdateManyWithoutResponsableConformidadNestedInput
   ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorNestedInput
@@ -3471,6 +4036,7 @@ export type UsuarioUncheckedUpdateManyWithoutPersonaInput = {
   conClaveInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aprobadorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3483,6 +4049,7 @@ export type UsuarioUncheckedUpdateManyWithoutPersonaInput = {
 export type UsuarioCountOutputType = {
   asignaciones: number
   almacenesObservados: number
+  solicitadoresAsignados: number
   ingresosRegistrados: number
   ingresosConformidad: number
   ingresosAnulados: number
@@ -3500,6 +4067,7 @@ export type UsuarioCountOutputType = {
 export type UsuarioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   asignaciones?: boolean | UsuarioCountOutputTypeCountAsignacionesArgs
   almacenesObservados?: boolean | UsuarioCountOutputTypeCountAlmacenesObservadosArgs
+  solicitadoresAsignados?: boolean | UsuarioCountOutputTypeCountSolicitadoresAsignadosArgs
   ingresosRegistrados?: boolean | UsuarioCountOutputTypeCountIngresosRegistradosArgs
   ingresosConformidad?: boolean | UsuarioCountOutputTypeCountIngresosConformidadArgs
   ingresosAnulados?: boolean | UsuarioCountOutputTypeCountIngresosAnuladosArgs
@@ -3536,6 +4104,13 @@ export type UsuarioCountOutputTypeCountAsignacionesArgs<ExtArgs extends runtime.
  */
 export type UsuarioCountOutputTypeCountAlmacenesObservadosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UsuarioAlmacenObservadoWhereInput
+}
+
+/**
+ * UsuarioCountOutputType without action
+ */
+export type UsuarioCountOutputTypeCountSolicitadoresAsignadosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UsuarioWhereInput
 }
 
 /**
@@ -3636,6 +4211,7 @@ export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   conClaveInicial?: boolean
   unidadId?: boolean
   almacenId?: boolean
+  aprobadorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   persona?: boolean | Prisma.PersonaDefaultArgs<ExtArgs>
@@ -3643,6 +4219,8 @@ export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   unidad?: boolean | Prisma.Usuario$unidadArgs<ExtArgs>
   almacen?: boolean | Prisma.Usuario$almacenArgs<ExtArgs>
   almacenesObservados?: boolean | Prisma.Usuario$almacenesObservadosArgs<ExtArgs>
+  aprobador?: boolean | Prisma.Usuario$aprobadorArgs<ExtArgs>
+  solicitadoresAsignados?: boolean | Prisma.Usuario$solicitadoresAsignadosArgs<ExtArgs>
   ingresosRegistrados?: boolean | Prisma.Usuario$ingresosRegistradosArgs<ExtArgs>
   ingresosConformidad?: boolean | Prisma.Usuario$ingresosConformidadArgs<ExtArgs>
   ingresosAnulados?: boolean | Prisma.Usuario$ingresosAnuladosArgs<ExtArgs>
@@ -3671,11 +4249,13 @@ export type UsuarioSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   conClaveInicial?: boolean
   unidadId?: boolean
   almacenId?: boolean
+  aprobadorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   persona?: boolean | Prisma.PersonaDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.Usuario$unidadArgs<ExtArgs>
   almacen?: boolean | Prisma.Usuario$almacenArgs<ExtArgs>
+  aprobador?: boolean | Prisma.Usuario$aprobadorArgs<ExtArgs>
 }, ExtArgs["result"]["usuario"]>
 
 export type UsuarioSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -3691,11 +4271,13 @@ export type UsuarioSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   conClaveInicial?: boolean
   unidadId?: boolean
   almacenId?: boolean
+  aprobadorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   persona?: boolean | Prisma.PersonaDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.Usuario$unidadArgs<ExtArgs>
   almacen?: boolean | Prisma.Usuario$almacenArgs<ExtArgs>
+  aprobador?: boolean | Prisma.Usuario$aprobadorArgs<ExtArgs>
 }, ExtArgs["result"]["usuario"]>
 
 export type UsuarioSelectScalar = {
@@ -3711,17 +4293,20 @@ export type UsuarioSelectScalar = {
   conClaveInicial?: boolean
   unidadId?: boolean
   almacenId?: boolean
+  aprobadorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UsuarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "cargo" | "usuario" | "password" | "rol" | "activo" | "personaId" | "tokenVersion" | "conClaveInicial" | "unidadId" | "almacenId" | "createdAt" | "updatedAt", ExtArgs["result"]["usuario"]>
+export type UsuarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "cargo" | "usuario" | "password" | "rol" | "activo" | "personaId" | "tokenVersion" | "conClaveInicial" | "unidadId" | "almacenId" | "aprobadorId" | "createdAt" | "updatedAt", ExtArgs["result"]["usuario"]>
 export type UsuarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   persona?: boolean | Prisma.PersonaDefaultArgs<ExtArgs>
   asignaciones?: boolean | Prisma.Usuario$asignacionesArgs<ExtArgs>
   unidad?: boolean | Prisma.Usuario$unidadArgs<ExtArgs>
   almacen?: boolean | Prisma.Usuario$almacenArgs<ExtArgs>
   almacenesObservados?: boolean | Prisma.Usuario$almacenesObservadosArgs<ExtArgs>
+  aprobador?: boolean | Prisma.Usuario$aprobadorArgs<ExtArgs>
+  solicitadoresAsignados?: boolean | Prisma.Usuario$solicitadoresAsignadosArgs<ExtArgs>
   ingresosRegistrados?: boolean | Prisma.Usuario$ingresosRegistradosArgs<ExtArgs>
   ingresosConformidad?: boolean | Prisma.Usuario$ingresosConformidadArgs<ExtArgs>
   ingresosAnulados?: boolean | Prisma.Usuario$ingresosAnuladosArgs<ExtArgs>
@@ -3740,11 +4325,13 @@ export type UsuarioIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   persona?: boolean | Prisma.PersonaDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.Usuario$unidadArgs<ExtArgs>
   almacen?: boolean | Prisma.Usuario$almacenArgs<ExtArgs>
+  aprobador?: boolean | Prisma.Usuario$aprobadorArgs<ExtArgs>
 }
 export type UsuarioIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   persona?: boolean | Prisma.PersonaDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.Usuario$unidadArgs<ExtArgs>
   almacen?: boolean | Prisma.Usuario$almacenArgs<ExtArgs>
+  aprobador?: boolean | Prisma.Usuario$aprobadorArgs<ExtArgs>
 }
 
 export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3755,6 +4342,8 @@ export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     unidad: Prisma.$UnidadPayload<ExtArgs> | null
     almacen: Prisma.$AlmacenPayload<ExtArgs> | null
     almacenesObservados: Prisma.$UsuarioAlmacenObservadoPayload<ExtArgs>[]
+    aprobador: Prisma.$UsuarioPayload<ExtArgs> | null
+    solicitadoresAsignados: Prisma.$UsuarioPayload<ExtArgs>[]
     ingresosRegistrados: Prisma.$IngresoPayload<ExtArgs>[]
     ingresosConformidad: Prisma.$IngresoPayload<ExtArgs>[]
     ingresosAnulados: Prisma.$IngresoPayload<ExtArgs>[]
@@ -3792,6 +4381,15 @@ export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     conClaveInicial: boolean
     unidadId: number | null
     almacenId: number | null
+    /**
+     * Quién aprueba los pedidos de esta cuenta, SOLO solicitadores (2026-12-08).
+     * null = el aprobador de su unidad (el propio, o aquel en quien la unidad
+     * delega). Es la excepción por persona: Pedro es titular de `aprob.upgi` y
+     * además solicitador en UPGI, así que sus pedidos los aprueba otro. Apunta a
+     * la CUENTA de puesto (`aprob.dge`), no a una persona: si cambia su titular,
+     * sigue valiendo. Lo exige el service cuando hace falta.
+     */
+    aprobadorId: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["usuario"]>
@@ -4193,6 +4791,8 @@ export interface Prisma__UsuarioClient<T, Null = never, ExtArgs extends runtime.
   unidad<T extends Prisma.Usuario$unidadArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$unidadArgs<ExtArgs>>): Prisma.Prisma__UnidadClient<runtime.Types.Result.GetResult<Prisma.$UnidadPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   almacen<T extends Prisma.Usuario$almacenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$almacenArgs<ExtArgs>>): Prisma.Prisma__AlmacenClient<runtime.Types.Result.GetResult<Prisma.$AlmacenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   almacenesObservados<T extends Prisma.Usuario$almacenesObservadosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$almacenesObservadosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UsuarioAlmacenObservadoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aprobador<T extends Prisma.Usuario$aprobadorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$aprobadorArgs<ExtArgs>>): Prisma.Prisma__UsuarioClient<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  solicitadoresAsignados<T extends Prisma.Usuario$solicitadoresAsignadosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$solicitadoresAsignadosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ingresosRegistrados<T extends Prisma.Usuario$ingresosRegistradosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$ingresosRegistradosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IngresoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ingresosConformidad<T extends Prisma.Usuario$ingresosConformidadArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$ingresosConformidadArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IngresoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ingresosAnulados<T extends Prisma.Usuario$ingresosAnuladosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$ingresosAnuladosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IngresoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4246,6 +4846,7 @@ export interface UsuarioFieldRefs {
   readonly conClaveInicial: Prisma.FieldRef<"Usuario", 'Boolean'>
   readonly unidadId: Prisma.FieldRef<"Usuario", 'Int'>
   readonly almacenId: Prisma.FieldRef<"Usuario", 'Int'>
+  readonly aprobadorId: Prisma.FieldRef<"Usuario", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Usuario", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Usuario", 'DateTime'>
 }
@@ -4732,6 +5333,49 @@ export type Usuario$almacenesObservadosArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.UsuarioAlmacenObservadoScalarFieldEnum | Prisma.UsuarioAlmacenObservadoScalarFieldEnum[]
+}
+
+/**
+ * Usuario.aprobador
+ */
+export type Usuario$aprobadorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Usuario
+   */
+  select?: Prisma.UsuarioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Usuario
+   */
+  omit?: Prisma.UsuarioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UsuarioInclude<ExtArgs> | null
+  where?: Prisma.UsuarioWhereInput
+}
+
+/**
+ * Usuario.solicitadoresAsignados
+ */
+export type Usuario$solicitadoresAsignadosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Usuario
+   */
+  select?: Prisma.UsuarioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Usuario
+   */
+  omit?: Prisma.UsuarioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UsuarioInclude<ExtArgs> | null
+  where?: Prisma.UsuarioWhereInput
+  orderBy?: Prisma.UsuarioOrderByWithRelationInput | Prisma.UsuarioOrderByWithRelationInput[]
+  cursor?: Prisma.UsuarioWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UsuarioScalarFieldEnum | Prisma.UsuarioScalarFieldEnum[]
 }
 
 /**

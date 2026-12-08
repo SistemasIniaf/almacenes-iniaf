@@ -222,6 +222,16 @@ model Usuario {
 
   almacenesObservados UsuarioAlmacenObservado[]
 
+  /// Quién aprueba los pedidos de esta cuenta, SOLO solicitadores (2026-12-08).
+  /// null = el aprobador de su unidad (el propio, o aquel en quien la unidad
+  /// delega). Es la excepción por persona: Pedro es titular de `aprob.upgi` y
+  /// además solicitador en UPGI, así que sus pedidos los aprueba otro. Apunta a
+  /// la CUENTA de puesto (`aprob.dge`), no a una persona: si cambia su titular,
+  /// sigue valiendo. Lo exige el service cuando hace falta.
+  aprobadorId            Int?      @map("aprobador_id")
+  aprobador              Usuario?  @relation("UsuarioAprobadorAsignado", fields: [aprobadorId], references: [id])
+  solicitadoresAsignados Usuario[] @relation("UsuarioAprobadorAsignado")
+
   // Relaciones con Ingreso (multiples, por eso llevan nombre).
   ingresosRegistrados Ingreso[] @relation("IngresoRegistradoPor")
   ingresosConformidad Ingreso[] @relation("IngresoResponsableConformidad")
@@ -249,6 +259,7 @@ model Usuario {
   @@index([unidadId])
   @@index([almacenId])
   @@index([personaId])
+  @@index([aprobadorId])
   @@map("usuarios")
 }
 

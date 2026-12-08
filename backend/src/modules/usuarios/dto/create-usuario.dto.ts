@@ -71,6 +71,15 @@ export class CreateUsuarioDto {
   @IsInt({ message: 'almacenId debe ser un entero' })
   almacenId?: number | null;
 
+  /**
+   * «Sus pedidos los aprueba» (2026-12-08): solo solicitadores. null = el
+   * aprobador de su unidad. Obligatorio cuando ese no sirve (es la misma
+   * persona, o la unidad no tiene): lo decide el service.
+   */
+  @IsOptional()
+  @IsInt({ message: 'aprobadorId debe ser un entero' })
+  aprobadorId?: number | null;
+
   // Solo para observador_almacen (relacion muchos-a-muchos).
   @IsOptional()
   @IsArray()

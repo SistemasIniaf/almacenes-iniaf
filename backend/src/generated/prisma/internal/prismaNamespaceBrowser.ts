@@ -141,6 +141,7 @@ export const UsuarioScalarFieldEnum = {
   conClaveInicial: 'conClaveInicial',
   unidadId: 'unidadId',
   almacenId: 'almacenId',
+  aprobadorId: 'aprobadorId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

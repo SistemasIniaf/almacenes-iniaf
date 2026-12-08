@@ -28,6 +28,17 @@ export interface Usuario {
   almacen: { id: number; nombre: string } | null
   /** Solo para observador_almacen; el backend lo anida bajo `almacen`. */
   almacenesObservados: { almacen: { id: number; nombre: string } }[]
+  /**
+   * «Sus pedidos los aprueba» (solo solicitadores, 2026-12-08). null = el
+   * aprobador de su unidad; con valor, la cuenta aprobador elegida.
+   */
+  aprobadorId: number | null
+  aprobador: {
+    id: number
+    nombre: string
+    usuario: string
+    activo: boolean
+  } | null
   createdAt: string
   updatedAt: string
 }
@@ -51,6 +62,8 @@ export interface CreateUsuarioPayload {
   unidadId?: number | null
   almacenId?: number | null
   almacenesObservados?: number[]
+  /** Solo solicitadores: null = el aprobador de su unidad. */
+  aprobadorId?: number | null
 }
 
 /**

@@ -168,6 +168,18 @@ reescribía todos los PDF anteriores.
   `mi-aprobador` devuelve al admin, la bandeja del aprobador/responsable excluye los propios y la ficha
   trae `propio`. La delegación de Unidades sigue siendo lo prolijo para unidades de una persona.
   Pendiente: el admin no tiene bandeja; se entera por la espera del listado.
+- **«Sus pedidos los aprueba»** (`Usuario.aprobadorId`, 2026-12-08, pedido del usuario): excepción POR
+  CUENTA de solicitador, por encima de la delegación de la unidad. Caso: Pedro es titular de
+  `aprob.upgi` y pide en UPGI con `pedro.ferrano` → sus pedidos los aprueba la cuenta elegida
+  (`aprob.dge`). null = el de su unidad (propio o delegado). Apunta a la CUENTA de puesto, así que
+  un cambio de titular no la rompe. **Obligatorio** (formulario y `resolverAprobadorAsignado`) si
+  el de la unidad es la misma persona (siempre) o si la unidad no tiene aprobador (al crear o al
+  cambiar rol/unidad/el campo). El reverso lo frena `validarSinPedidosPropios`: no se hace aprobador
+  de una unidad a quien pide en ella sin excepción (alta, titular nuevo, rol/unidad, reactivar). Un
+  aprobador que otros tienen asignado no cambia de rol. Lo aplican `aprobadorDeSolicitante` y
+  `filtroPedidosDeAprobador` (`common/scope/unidad-aprobadora.ts`): alcance y bandeja, aprobar/
+  devolver, la espera y `mi-aprobador`. **La delegación de Unidades se conserva** (la usan las 45
+  unidades hijas). La red del administrador queda para lo que esto no cubre.
 
 ## Reglas de unicidad de roles (Opción B: índices únicos parciales en PostgreSQL)
 

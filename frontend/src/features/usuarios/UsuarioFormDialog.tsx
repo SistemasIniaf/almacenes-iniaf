@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { KeyRound, Loader2, PencilLine, UserRoundPlus } from "lucide-react"
+import {
+  KeyRound,
+  Loader2,
+  PencilLine,
+  TriangleAlert,
+  UserRoundPlus,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -24,7 +30,10 @@ import { useAuth } from "@/features/auth/hooks/useAuth"
 import { ROLES, ROL_LABEL } from "@/features/auth/lib/auth.types"
 import { useUnidadesActivas } from "@/features/unidades/useUnidades"
 import { PersonaPorCiAviso } from "@/features/usuarios/PersonaPorCiAviso"
-import { usuarioSchema } from "@/features/usuarios/usuarios.schema"
+import {
+  APROBADOR_DE_UNIDAD,
+  usuarioSchema,
+} from "@/features/usuarios/usuarios.schema"
 import {
   esCuentaDePuesto,
   permiteObservados,
@@ -36,6 +45,7 @@ import {
   useActualizarUsuario,
   useClaveInicial,
   useCrearUsuario,
+  useUsuarios,
 } from "@/features/usuarios/useUsuarios"
 
 import type { Rol } from "@/features/auth/lib/auth.types"
@@ -68,6 +78,12 @@ const VALORES_INICIALES: UsuarioFormValues = {
   unidadId: "",
   almacenId: "",
   almacenesObservados: [],
+  aprobadorId: APROBADOR_DE_UNIDAD,
+}
+
+/** El CI como lo compara el backend: sin espacios de más y en mayúsculas. */
+function normalizarCi(ci: string) {
+  return ci.trim().replace(/s+/g, " ").toUpperCase()
 }
 
 /** Ayuda del campo Almacén según el rol (solo se muestra para los que lo llevan). */
@@ -92,6 +108,14 @@ export function UsuarioFormDialog({
   const { user: actor } = useAuth()
   const { data: unidades = [] } = useUnidadesActivas()
   const { data: almacenes = [] } = useAlmacenesActivos()
+  // Para «Sus pedidos los aprueba»: son uno por unidad, entran en una página.
+  const { data: aprobadoresPagina } = useUsuarios({
+    rol: "aprobador",
+    activo: true,
+    page: 1,
+    pageSize: 100,
+  })
+  const aprobadores = aprobadoresPagina?.data ?? []
   // Solo al crear: es la contraseña que hay que darle al usuario nuevo.
   const { data: claveInicial } = useClaveInicial(open && !esEdicion)
 
@@ -133,17 +157,57 @@ export function UsuarioFormDialog({
     setValue("motivo", "")
   }
 
-  const { control, handleSubmit, reset, setValue } = useForm<UsuarioFormValues>(
-    {
+  const { control, handleSubmit, reset, setValue, setError } =
+    useForm<UsuarioFormValues>({
       resolver: zodResolver(usuarioSchema(esEdicion)),
       defaultValues: VALORES_INICIALES,
-    }
-  )
+    })
 
   // Los campos de unidad/almacen/observados dependen del rol elegido.
   const rol = useWatch({ control, name: "rol" })
   const ci = useWatch({ control, name: "ci" })
   const nombre = useWatch({ control, name: "nombre" })
+  const unidadId = useWatch({ control, name: "unidadId" })
+
+  // «Sus pedidos los aprueba» (2026-12-08, solo solicitador). Por defecto el
+  // aprobador de su unidad (o el de la unidad en la que delega). Hay que elegir
+  // otro si ese es la MISMA persona (Pedro, titular de aprob.upgi, pide en
+  // UPGI) o si la unidad no tiene aprobador. El backend aplica la misma regla.
+  const unidadElegida = unidades.find((u) => String(u.id) === unidadId)
+  const aprobadorUnidad = unidadElegida
+    ? aprobadores.find(
+        (a) =>
+          a.unidadId === (unidadElegida.unidadAprobadoraId ?? unidadElegida.id)
+      )
+    : undefined
+  const esLaMismaPersona = (a: Usuario) =>
+    usuario
+      ? a.personaId === usuario.personaId
+      : ci.trim() !== "" &&
+        normalizarCi(a.persona.ci ?? "") === normalizarCi(ci)
+  const conflictoUnidad =
+    aprobadorUnidad !== undefined && esLaMismaPersona(aprobadorUnidad)
+  const llevaAprobador = rol === "solicitador" && unidadElegida !== undefined
+  const debeElegirAprobador =
+    llevaAprobador && (!aprobadorUnidad || conflictoUnidad)
+  const opcionesAprobador = [
+    ...(aprobadorUnidad && !conflictoUnidad
+      ? [
+          {
+            value: APROBADOR_DE_UNIDAD,
+            label: `El de su unidad: ${aprobadorUnidad.usuario}`,
+            descripcion: aprobadorUnidad.nombre,
+          },
+        ]
+      : []),
+    ...aprobadores
+      .filter((a) => a.id !== aprobadorUnidad?.id && !esLaMismaPersona(a))
+      .map((a) => ({
+        value: String(a.id),
+        label: a.usuario,
+        descripcion: `${a.nombre}${a.unidad ? ` · ${a.unidad.sigla}` : ""}`,
+      })),
+  ]
 
   useEffect(() => {
     if (!open) return
@@ -163,12 +227,26 @@ export function UsuarioFormDialog({
             almacenesObservados: usuario.almacenesObservados.map(
               (observado) => observado.almacen.id
             ),
+            aprobadorId: usuario.aprobadorId
+              ? String(usuario.aprobadorId)
+              : APROBADOR_DE_UNIDAD,
           }
         : VALORES_INICIALES
     )
   }, [open, usuario, reset])
 
   async function onSubmit(valores: UsuarioFormValues) {
+    const aprobadorElegido =
+      valores.aprobadorId && valores.aprobadorId !== APROBADOR_DE_UNIDAD
+        ? Number(valores.aprobadorId)
+        : null
+    if (debeElegirAprobador && aprobadorElegido === null) {
+      setError("aprobadorId", {
+        message: "Elegí quién aprueba los pedidos de esta cuenta",
+      })
+      return
+    }
+
     // El payload se arma SEGUN EL ROL: el backend rechaza con 400 si llega una
     // unidad/almacen para un rol que no los lleva, y el formulario puede tener
     // valores viejos de un rol elegido antes.
@@ -186,6 +264,7 @@ export function UsuarioFormDialog({
       almacenesObservados: permiteObservados(valores.rol)
         ? valores.almacenesObservados
         : [],
+      aprobadorId: valores.rol === "solicitador" ? aprobadorElegido : null,
     }
 
     try {
@@ -281,6 +360,47 @@ export function UsuarioFormDialog({
                     : undefined
                 }
               />
+            )}
+
+            {llevaAprobador && (
+              <div className="flex flex-col gap-2 sm:col-span-2">
+                <ComboboxField
+                  name="aprobadorId"
+                  label="Sus pedidos los aprueba"
+                  control={control}
+                  placeholder="Elegí quién aprueba sus pedidos"
+                  vacio="No hay otro aprobador activo."
+                  disabled={guardando}
+                  options={opcionesAprobador}
+                  description={
+                    debeElegirAprobador
+                      ? undefined
+                      : "Normalmente el aprobador de su unidad. Elegí otro solo si corresponde."
+                  }
+                />
+                {debeElegirAprobador && (
+                  <p className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+                    <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <span>
+                      {conflictoUnidad && aprobadorUnidad ? (
+                        <>
+                          Es la misma persona que{" "}
+                          <span className="font-mono font-medium">
+                            {aprobadorUnidad.usuario}
+                          </span>
+                          , el aprobador de su unidad, y nadie aprueba sus
+                          propios pedidos. Elegí quién los aprueba.
+                        </>
+                      ) : (
+                        <>
+                          Su unidad no tiene aprobador activo. Elegí quién
+                          aprueba sus pedidos.
+                        </>
+                      )}
+                    </span>
+                  </p>
+                )}
+              </div>
             )}
 
             {/* Nombre y CI son de la PERSONA (2026-12-07): al editar se

@@ -41,7 +41,16 @@ const base = z.object({
   unidadId: z.string(),
   almacenId: z.string(),
   almacenesObservados: z.array(z.number()),
+  /**
+   * «Sus pedidos los aprueba» (solo solicitador): id de la cuenta aprobador,
+   * o `APROBADOR_DE_UNIDAD` = el de su unidad. Cuándo es obligatorio elegir
+   * otro depende de datos que el schema no tiene: lo valida el formulario.
+   */
+  aprobadorId: z.string(),
 })
+
+/** Valor de «Sus pedidos los aprueba» que significa «el de su unidad». */
+export const APROBADOR_DE_UNIDAD = "unidad"
 
 export type UsuarioFormValues = z.infer<typeof base>
 
