@@ -4,11 +4,8 @@ import {
   KeyRound,
   Pencil,
   Plus,
-  Power,
-  PowerOff,
   RotateCcwKey,
   Search,
-  UserRoundPen,
   Warehouse,
 } from "lucide-react"
 
@@ -34,6 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
 import {
   Table,
   TableBody,
@@ -51,7 +49,6 @@ import {
   ROL_LABEL,
 } from "@/features/auth/lib/auth.types"
 import { tienePermiso } from "@/features/auth/lib/permisos"
-import { CambiarTitularDialog } from "@/features/usuarios/CambiarTitularDialog"
 import { ClaveInicialDialog } from "@/features/usuarios/ClaveInicialDialog"
 import { CopiarCredenciales } from "@/features/usuarios/CopiarCredenciales"
 import { CredencialesDialog } from "@/features/usuarios/CredencialesDialog"
@@ -110,10 +107,8 @@ export function UsuariosPage() {
   const [usuarioARestablecer, setUsuarioARestablecer] =
     useState<Usuario | null>(null)
   const [viendoClaveInicial, setViendoClaveInicial] = useState(false)
-  // Cuentas de puesto (2026-12-07): cambiar de persona y ver quiénes pasaron.
-  const [cambiandoTitular, setCambiandoTitular] = useState<Usuario | null>(
-    null
-  )
+  // Cuentas de puesto (2026-12-07): quiénes pasaron. Cambiar de persona se
+  // hace desde «Editar» (selector Titular, 2026-12-08).
   const [viendoTitulares, setViendoTitulares] = useState<Usuario | null>(null)
   // Datos de acceso para copiar, justo después de crear o restablecer.
   const [credenciales, setCredenciales] = useState<{
@@ -374,9 +369,54 @@ export function UsuariosPage() {
                       )}
                     </TableCell>
                     <TableCell>
-                      <BadgeEstado tono={usuario.activo ? "ok" : "alto"}>
-                        {usuario.activo ? "Activo" : "Inactivo"}
-                      </BadgeEstado>
+                      {/* Switch en vez de badge + ícono en Acciones
+                          (2026-12-08, pedido del usuario). Desactivar sigue
+                          pidiendo confirmación; activar no (mismo criterio
+                          que Unidades). Solo quien gestiona usuarios lo ve. */}
+                      {puedeEscribir ? (
+                        <label
+                          className="inline-flex items-center gap-2 text-sm"
+                          title={
+                            esPropia && usuario.activo
+                              ? "No podés desactivar tu propia cuenta"
+                              : undefined
+                          }
+                        >
+                          <Switch
+                            checked={usuario.activo}
+                            onCheckedChange={(prender) =>
+                              prender
+                                ? void handleActivar(usuario)
+                                : setUsuarioADesactivar(usuario)
+                            }
+                            // Nadie puede desactivarse a si mismo: se quedaria
+                            // sin sesion en el proximo refresh.
+                            disabled={
+                              (esPropia && usuario.activo) ||
+                              (activar.isPending &&
+                                activar.variables === usuario.id)
+                            }
+                            aria-label={
+                              usuario.activo
+                                ? `Desactivar a ${usuario.usuario}`
+                                : `Activar a ${usuario.usuario}`
+                            }
+                          />
+                          <span
+                            className={
+                              usuario.activo
+                                ? "font-medium"
+                                : "text-muted-foreground"
+                            }
+                          >
+                            {usuario.activo ? "Activo" : "Inactivo"}
+                          </span>
+                        </label>
+                      ) : (
+                        <BadgeEstado tono={usuario.activo ? "ok" : "alto"}>
+                          {usuario.activo ? "Activo" : "Inactivo"}
+                        </BadgeEstado>
+                      )}
                     </TableCell>
                     {puedeEscribir && (
                       <TableCell className="text-right">
@@ -387,13 +427,6 @@ export function UsuariosPage() {
                             onClick={() => abrirEdicion(usuario)}
                           />
                         )}
-                        {esCuentaDePuesto(usuario.rol) && (
-                          <IconAction
-                            icono={UserRoundPen}
-                            etiqueta="Cambiar titular"
-                            onClick={() => setCambiandoTitular(usuario)}
-                          />
-                        )}
                         {/* La propia no: para eso está «Cambiar contraseña»
                             del menú. */}
                         {!esPropia && (
@@ -401,24 +434,6 @@ export function UsuariosPage() {
                             icono={RotateCcwKey}
                             etiqueta="Restablecer contraseña"
                             onClick={() => setUsuarioARestablecer(usuario)}
-                          />
-                        )}
-                        {usuario.activo ? (
-                          <IconAction
-                            icono={PowerOff}
-                            etiqueta="Desactivar"
-                            onClick={() => setUsuarioADesactivar(usuario)}
-                            // Nadie puede desactivarse a si mismo: se
-                            // quedaria sin sesion en el proximo refresh y
-                            // sin poder revertirlo.
-                            disabled={esPropia}
-                            destructiva
-                          />
-                        ) : (
-                          <IconAction
-                            icono={Power}
-                            etiqueta="Activar"
-                            onClick={() => handleActivar(usuario)}
                           />
                         )}
                       </TableCell>
@@ -446,6 +461,9 @@ export function UsuariosPage() {
         onCreado={(creado) =>
           setCredenciales({ usuario: creado.usuario, motivo: "creado" })
         }
+        onTitularCambiado={(actualizado) =>
+          setCredenciales({ usuario: actualizado.usuario, motivo: "titular" })
+        }
       />
 
       {credenciales && (
@@ -456,16 +474,6 @@ export function UsuariosPage() {
         />
       )}
 
-      {cambiandoTitular && (
-        <CambiarTitularDialog
-          usuario={cambiandoTitular}
-          onClose={() => setCambiandoTitular(null)}
-          onCambiado={(actualizado) => {
-            setCambiandoTitular(null)
-            setCredenciales({ usuario: actualizado.usuario, motivo: "titular" })
-          }}
-        />
-      )}
 
       {viendoTitulares && (
         <TitularesSheet

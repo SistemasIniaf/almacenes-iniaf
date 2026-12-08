@@ -38,7 +38,11 @@ export function PersonaPorCiAviso({
   const ciDiferido = useDebouncedValue(ci)
   const { data: persona } = usePersonaPorCi(ciDiferido)
 
-  if (!persona || persona.id === personaPropiaId) return null
+  // El CI diferido va ~300 ms atrás de lo tipeado: al vaciar el campo (pasar a
+  // «Nueva persona») seguía mostrando un instante a la persona del CI anterior.
+  // Solo se habla del CI que está escrito AHORA.
+  const vigente = ciDiferido.trim().toUpperCase() === ci.trim().toUpperCase()
+  if (!vigente || !persona || persona.id === personaPropiaId) return null
 
   const cuentas = persona.cuentas
     .map(
@@ -50,7 +54,7 @@ export function PersonaPorCiAviso({
     return (
       <p className="text-sm text-destructive sm:col-span-2">
         El CI {persona.ci} ya es de {persona.nombre}. Si este puesto pasa a esa
-        persona, usá «Cambiar titular» en lugar de editar.
+        persona, elegí «Nueva persona» en Titular.
       </p>
     )
   }

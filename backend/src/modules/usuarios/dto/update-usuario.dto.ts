@@ -40,6 +40,32 @@ export class UpdateUsuarioDto {
   @MaxLength(20, { message: 'El CI no puede superar 20 caracteres' })
   ci?: string;
 
+  /**
+   * En una cuenta de PUESTO cuyo titular ya tiene CI, cambiar nombre o CI
+   * exige decir que es una CORRECCIÓN (2026-12-08): si no, editar pisaba al
+   * titular sin dejar historial, cuando lo que correspondía era «Cambiar
+   * titular».
+   */
+  @IsOptional()
+  @IsBoolean()
+  corregirPersona?: boolean;
+
+  /**
+   * «Nueva persona» en el selector Titular (2026-12-08): `nombre` y `ci` son de
+   * la persona que PASA a ocupar el puesto. Cierra la asignación vigente, abre
+   * la nueva, vuelve la contraseña a la inicial y cierra las sesiones del que
+   * sale. Solo cuentas de puesto.
+   */
+  @IsOptional()
+  @IsBoolean()
+  nuevoTitular?: boolean;
+
+  /** Por qué cambia el titular (ej. «RENUNCIA»). Solo con `nuevoTitular`. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(300, { message: 'El motivo no puede superar 300 caracteres' })
+  motivoTitular?: string | null;
+
   @IsOptional()
   @IsString()
   cargo?: string | null;

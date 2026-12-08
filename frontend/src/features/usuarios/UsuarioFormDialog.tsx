@@ -1,7 +1,7 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { KeyRound, Loader2 } from "lucide-react"
+import { KeyRound, Loader2, PencilLine, UserRoundPlus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -18,6 +18,7 @@ import { ComboboxField } from "@/components/form/ComboboxField"
 import { InputField } from "@/components/form/InputField"
 import { InputPasswordField } from "@/components/form/InputPasswordField"
 import { SelectField } from "@/components/form/SelectField"
+import { TextareaField } from "@/components/form/TextareaField"
 import { useAlmacenesActivos } from "@/features/almacenes/useAlmacenes"
 import { useAuth } from "@/features/auth/hooks/useAuth"
 import { ROLES, ROL_LABEL } from "@/features/auth/lib/auth.types"
@@ -51,11 +52,14 @@ interface UsuarioFormDialogProps {
   usuario: Usuario | null
   /** Tras crear: la página ofrece copiar los datos de acceso. */
   onCreado?: (usuario: Usuario) => void
+  /** Tras pasar el puesto a otra persona: la página ofrece copiar sus datos de acceso. */
+  onTitularCambiado?: (usuario: Usuario) => void
 }
 
 const VALORES_INICIALES: UsuarioFormValues = {
   nombre: "",
   ci: "",
+  motivo: "",
   cargo: "",
   usuario: "",
   password: "",
@@ -78,6 +82,7 @@ export function UsuarioFormDialog({
   onOpenChange,
   usuario,
   onCreado,
+  onTitularCambiado,
 }: UsuarioFormDialogProps) {
   const esEdicion = usuario !== null
   const crear = useCrearUsuario()
@@ -106,10 +111,34 @@ export function UsuarioFormDialog({
   // sin nadie que pueda reponerlo.
   const rolFijo = usuario?.rol === "super_admin"
 
-  const { control, handleSubmit, reset, setValue } = useForm<UsuarioFormValues>({
-    resolver: zodResolver(usuarioSchema(esEdicion)),
-    defaultValues: VALORES_INICIALES,
-  })
+  // Cuenta de PUESTO: el selector «Titular» dice si nombre y CI CORRIGEN a la
+  // misma persona o son de la que PASA a ocupar el puesto (2026-12-08, en vez
+  // del diálogo aparte «Cambiar titular»). Editar a ciegas pisaba al titular
+  // sin dejar historial.
+  const esPuesto = usuario !== null && esCuentaDePuesto(usuario.rol)
+  const [nuevoTitularId, setNuevoTitularId] = useState<number | null>(null)
+  const nuevoTitular = usuario !== null && nuevoTitularId === usuario.id
+
+  function cerrar(abierto: boolean) {
+    if (!abierto) setNuevoTitularId(null)
+    onOpenChange(abierto)
+  }
+
+  function elegirTitular(nuevo: boolean) {
+    if (!usuario || nuevo === nuevoTitular) return
+    setNuevoTitularId(nuevo ? usuario.id : null)
+    // Nueva persona arranca en blanco; volver a «Mismo titular» repone sus datos.
+    setValue("nombre", nuevo ? "" : usuario.nombre)
+    setValue("ci", nuevo ? "" : (usuario.persona.ci ?? ""))
+    setValue("motivo", "")
+  }
+
+  const { control, handleSubmit, reset, setValue } = useForm<UsuarioFormValues>(
+    {
+      resolver: zodResolver(usuarioSchema(esEdicion)),
+      defaultValues: VALORES_INICIALES,
+    }
+  )
 
   // Los campos de unidad/almacen/observados dependen del rol elegido.
   const rol = useWatch({ control, name: "rol" })
@@ -123,6 +152,7 @@ export function UsuarioFormDialog({
         ? {
             nombre: usuario.nombre,
             ci: usuario.persona.ci ?? "",
+            motivo: "",
             cargo: usuario.cargo ?? "",
             usuario: usuario.usuario,
             password: "",
@@ -161,15 +191,21 @@ export function UsuarioFormDialog({
     try {
       if (esEdicion) {
         // Password vacio = no se cambia: no debe viajar en el PATCH.
-        await actualizar.mutateAsync({
+        const actualizado = await actualizar.mutateAsync({
           id: usuario.id,
           ...payload,
-          ...(valores.password ? { password: valores.password } : {}),
+          ...(nuevoTitular
+            ? { nuevoTitular: true, motivoTitular: valores.motivo || null }
+            : {
+                ...(valores.password ? { password: valores.password } : {}),
+                ...(esPuesto ? { corregirPersona: true } : {}),
+              }),
         })
-        onOpenChange(false)
+        cerrar(false)
+        if (nuevoTitular) onTitularCambiado?.(actualizado)
       } else {
         const creado = await crear.mutateAsync(payload)
-        onOpenChange(false)
+        cerrar(false)
         onCreado?.(creado)
       }
     } catch {
@@ -179,7 +215,7 @@ export function UsuarioFormDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={cerrar}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>
@@ -194,36 +230,36 @@ export function UsuarioFormDialog({
             {/* Rol ⅓ y almacén ⅔ (pedido del usuario): el rol es una palabra,
                 los nombres de almacén son largos. */}
             <div className="grid grid-cols-1 items-start gap-4 sm:col-span-2 sm:grid-cols-3">
-            <SelectField
-              name="rol"
-              label="Rol"
-              control={control}
-              options={opcionesRol}
-              placeholder="Seleccioná un rol"
-              disabled={guardando || rolFijo}
-              description={
-                rolFijo
-                  ? "El rol del super administrador no se puede cambiar."
-                  : undefined
-              }
-            />
-
-            {requiereAlmacen(rol) && (
-              <ComboboxField
-                name="almacenId"
-                label="Almacén"
+              <SelectField
+                name="rol"
+                label="Rol"
                 control={control}
-                placeholder="Seleccioná un almacén"
-                vacio="No se encontró ningún almacén."
-                disabled={guardando}
-                options={almacenes.map((almacen) => ({
-                  value: String(almacen.id),
-                  label: almacen.nombre,
-                }))}
-                description={DESC_ALMACEN[rol]}
-                className="sm:col-span-2"
+                options={opcionesRol}
+                placeholder="Seleccioná un rol"
+                disabled={guardando || rolFijo}
+                description={
+                  rolFijo
+                    ? "El rol del super administrador no se puede cambiar."
+                    : undefined
+                }
               />
-            )}
+
+              {requiereAlmacen(rol) && (
+                <ComboboxField
+                  name="almacenId"
+                  label="Almacén"
+                  control={control}
+                  placeholder="Seleccioná un almacén"
+                  vacio="No se encontró ningún almacén."
+                  disabled={guardando}
+                  options={almacenes.map((almacen) => ({
+                    value: String(almacen.id),
+                    label: almacen.nombre,
+                  }))}
+                  description={DESC_ALMACEN[rol]}
+                  className="sm:col-span-2"
+                />
+              )}
             </div>
 
             {requiereUnidad(rol) && (
@@ -250,13 +286,71 @@ export function UsuarioFormDialog({
             {/* Nombre y CI son de la PERSONA (2026-12-07): al editar se
                 corrigen en todas sus cuentas. Cambiar de persona es otra
                 cosa: «Cambiar titular». */}
-            {esEdicion && (
-              <p className="rounded-md border bg-muted/30 p-3 text-sm text-muted-foreground sm:col-span-2">
-                Nombre y CI son de la persona: corregirlos rige en todas sus
-                cuentas y en lo que ya firmó.
-                {esCuentaDePuesto(usuario.rol) &&
-                  " Si este puesto pasa a otra persona, no lo edites: usá «Cambiar titular» en la tabla, así lo firmado sigue a nombre de quien lo firmó."}
-              </p>
+            {esPuesto ? (
+              <div className="flex flex-col gap-3 rounded-md border bg-muted/30 p-3 text-sm sm:col-span-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-medium">Titular</span>
+                  {/* Dos botones pegados: se elige uno u otro. */}
+                  <div className="inline-flex rounded-md border bg-background p-0.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={nuevoTitular ? "ghost" : "default"}
+                      onClick={() => elegirTitular(false)}
+                      disabled={guardando}
+                    >
+                      <PencilLine className="size-4" />
+                      Mismo titular
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={nuevoTitular ? "default" : "ghost"}
+                      onClick={() => elegirTitular(true)}
+                      disabled={guardando}
+                    >
+                      <UserRoundPlus className="size-4" />
+                      Nueva persona
+                    </Button>
+                  </div>
+                </div>
+                {nuevoTitular ? (
+                  <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                    <li>
+                      Sale{" "}
+                      <span className="font-medium text-foreground">
+                        {usuario.nombre}
+                      </span>
+                      {usuario.persona.ci ? ` (CI ${usuario.persona.ci})` : ""}:
+                      lo que firmó queda a su nombre y en el historial.
+                    </li>
+                    <li>
+                      Los pedidos que esperan en esta cuenta pasan a la persona
+                      nueva.
+                    </li>
+                    <li>
+                      La contraseña vuelve a la inicial y se cierran las
+                      sesiones abiertas.
+                    </li>
+                  </ul>
+                ) : (
+                  <p className="text-muted-foreground">
+                    Corregís los datos de{" "}
+                    <span className="font-medium text-foreground">
+                      {usuario.nombre}
+                    </span>
+                    : rige en todas sus cuentas y en lo que ya firmó. Si el
+                    puesto pasó a otra persona, elegí «Nueva persona».
+                  </p>
+                )}
+              </div>
+            ) : (
+              esEdicion && (
+                <p className="rounded-md border bg-muted/30 p-3 text-sm text-muted-foreground sm:col-span-2">
+                  Nombre y CI son de la persona: corregirlos rige en todas sus
+                  cuentas y en lo que ya firmó.
+                </p>
+              )
             )}
 
             {/* Nombre ¾ y CI ¼ en la misma fila (pedido del usuario). */}
@@ -283,8 +377,8 @@ export function UsuarioFormDialog({
             <PersonaPorCiAviso
               ci={ci}
               nombre={nombre}
-              personaPropiaId={usuario?.personaId}
-              modo={esEdicion ? "corregir" : "vincular"}
+              personaPropiaId={nuevoTitular ? undefined : usuario?.personaId}
+              modo={esEdicion && !nuevoTitular ? "corregir" : "vincular"}
               onUsarNombre={(registrado) =>
                 setValue("nombre", registrado, { shouldValidate: true })
               }
@@ -299,6 +393,20 @@ export function UsuarioFormDialog({
               mayusculas
               className="sm:col-span-2"
             />
+
+            {nuevoTitular && (
+              <TextareaField
+                name="motivo"
+                label="Motivo del cambio"
+                control={control}
+                required={false}
+                rows={2}
+                maxLength={300}
+                placeholder="Ej.: rotación de personal, renuncia, designación…"
+                disabled={guardando}
+                className="sm:col-span-2"
+              />
+            )}
 
             {/* SIN mayúsculas automáticas: es un identificador técnico, no un
                 dato de documento. El login lo compara exacto, así que crearlo en
@@ -318,7 +426,15 @@ export function UsuarioFormDialog({
                 con la inicial genérica, que se muestra para dársela al usuario.
                 Cambiarla después es opcional (decisión del usuario). Al editar
                 (solo super_admin) se puede poner una. */}
-            {esEdicion ? (
+            {nuevoTitular ? (
+              <div className="flex items-start gap-2 self-end rounded-md border bg-muted/30 p-3 text-sm">
+                <KeyRound className="mt-0.5 size-4 shrink-0 text-primary" />
+                <p>
+                  La persona nueva entra con la contraseña inicial. Al guardar
+                  te muestro los datos de acceso para pasárselos.
+                </p>
+              </div>
+            ) : esEdicion ? (
               <InputPasswordField
                 name="password"
                 label="Contraseña"
@@ -412,7 +528,7 @@ export function UsuarioFormDialog({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => onOpenChange(false)}
+                onClick={() => cerrar(false)}
                 disabled={guardando}
               >
                 Cancelar

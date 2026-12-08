@@ -141,14 +141,20 @@ reescribía todos los PDF anteriores.
 - **`AsignacionUsuario`** = historial de titulares (persona, cargo, desde, hasta, motivo, quién lo
   asignó). Una sola vigente por cuenta (índice parcial `uq_asignacion_vigente_por_usuario`).
 - **Cuentas de PUESTO** (`ROLES_DE_PUESTO`: responsable_almacen, aprobador, admin, super_admin)
-  cambian de titular con **«Cambiar titular»** (`POST /usuarios/:id/cambiar-titular`): cierra la
+  cambian de titular con **«Nueva persona»** al editar (ver abajo; antes un diálogo «Cambiar titular»): cierra la
   asignación, abre la nueva, contraseña a la inicial y **sube `tokenVersion`** (viaja como `tv` en
   los dos tokens y lo comparan los dos strategies) → la sesión de quien sale muere al instante. Los
   pedidos pendientes quedan en la cuenta y los atiende el nuevo. Solicitador y observador son
   **personales**: no cambian de titular, y una personal que ya figura en pedidos o ingresos no pasa a
   ser de puesto (`validarCambioDeCategoria`).
 - **Editar nombre/CI CORRIGE a la persona** (en todas sus cuentas y en lo firmado): no es cambiar de
-  persona. El formulario lo dice.
+  persona. **El cambio de titular se hace desde «Editar»** (2026-12-08, pedido del usuario: dos modales no
+  se entendían): en una cuenta de puesto el formulario trae el selector **Titular: «Mismo titular» |
+  «Nueva persona»**. Mismo = nombre/CI corrigen (manda `corregirPersona: true`); Nueva = nombre/CI
+  vacíos + Motivo, y el `PATCH` con `nuevoTitular` hace el cambio en la MISMA transacción
+  (`abrirTitular`, compartido con `POST cambiar-titular`, que queda solo en la API). Sin
+  `corregirPersona` ni `nuevoTitular`, la API rechaza cambiar nombre/CI de un titular con CI
+  (`exigirCorreccionExplicita`, 409). Sin CI (las «APROBADOR X» del seed) se completan libres.
 - **Los documentos apuntan a la ASIGNACIÓN de quien actuó** (`registradoPorAsignacionId`,
   `anuladoPorAsignacionId`, `entregadoPorAsignacionId`, `usuarioAsignacionId` del historial,
   `cerradoPorAsignacionId`), además de la cuenta. Se escribe con `asignacionVigente(tx, user.id)` y
@@ -693,7 +699,8 @@ plantilla de 6 archivos (`*.types.ts`, `*.schema.ts`, `*.api.ts`, `use*.ts`, `*F
   arriba). El `admin` ve la tabla sin columna de acciones, sin botones arriba y sin ícono de
   copiar. Como el diálogo lo abre solo el super_admin, el selector de Rol ofrece todos los roles; la
   unicidad de admin y super_admin la resuelve el backend.
-- **El ícono de estado es un TOGGLE** (2026-09-29, mismo patrón que `UnidadNodo`): activo muestra
+- **El estado es un SWITCH en la columna Estado** (2026-12-08, pedido del usuario; reemplazó al ícono de Acciones, `components/ui/switch.tsx`). Lo de abajo sigue valiendo para el switch: apagar confirma, prender no.
+- (Histórico) **El ícono de estado era un TOGGLE** (2026-09-29, mismo patrón que `UnidadNodo`): activo muestra
   `PowerOff`/*Desactivar* (con el diálogo de confirmación de siempre); inactivo muestra
   `Power`/*Activar*, sin confirmación — reactivar no tiene la gravedad de dar de baja, es la misma
   regla que ya seguía `unidades`. Es un endpoint propio, `POST /usuarios/:id/activar`

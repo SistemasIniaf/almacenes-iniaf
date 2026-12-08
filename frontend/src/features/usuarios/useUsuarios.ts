@@ -11,7 +11,6 @@ import {
   actualizarClaveInicial,
   actualizarUsuario,
   buscarPersonaPorCi,
-  cambiarTitular,
   crearUsuario,
   listarTitulares,
   desactivarUsuario,
@@ -23,7 +22,6 @@ import {
 import { getApiErrorMessage } from "@/lib/api"
 
 import type {
-  CambiarTitularPayload,
   CreateUsuarioPayload,
   QueryUsuarios,
   UpdateUsuarioPayload,
@@ -160,18 +158,6 @@ export function usePersonaPorCi(ci: string) {
   })
 }
 
-export function useCambiarTitular() {
-  const invalidar = useInvalidarUsuarios()
-  return useMutation({
-    mutationFn: ({ id, ...payload }: CambiarTitularPayload & { id: number }) =>
-      cambiarTitular(id, payload),
-    onSuccess: (usuario) => {
-      invalidar()
-      toast.success(`«${usuario.usuario}» ahora es de ${usuario.nombre}`)
-    },
-    onError: (error) => toast.error(getApiErrorMessage(error)),
-  })
-}
 
 export function useActivarUsuario() {
   const invalidar = useInvalidarUsuarios()

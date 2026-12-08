@@ -286,6 +286,23 @@ export class UsuariosService {
       await this.validarUsernameLibre(dto.usuario);
     }
     await this.validarCambioDeCategoria(id, existente.rol, rolFinal);
+    // «Nueva persona» en el selector Titular del formulario (2026-12-08): el
+    // cambio de titular va en la MISMA edición, no en un diálogo aparte.
+    const nuevoTitular = dto.nuevoTitular === true;
+    if (nuevoTitular) {
+      if (!ROLES_DE_PUESTO.includes(existente.rol)) {
+        throw new BadRequestException(
+          'Esta cuenta es personal: no cambia de titular. Si es otra persona, dala de baja y creá una cuenta nueva.',
+        );
+      }
+      if (!dto.ci || !dto.nombre) {
+        throw new BadRequestException(
+          'Para el nuevo titular hacen falta nombre y CI.',
+        );
+      }
+    } else {
+      await this.exigirCorreccionExplicita(existente, dto);
+    }
 
     await this.validarSuperAdminUnico(rolFinal, id);
     await this.validarAdminUnico(rolFinal, activoFinal, id);
@@ -320,17 +337,31 @@ export class UsuariosService {
     });
     await this.validarUnicidadRol(rolFinal, campos, activoFinal, id);
 
-    const password = dto.password
-      ? await bcrypt.hash(dto.password, 10)
-      : undefined;
+    // Un titular nuevo entra con la contraseña inicial (la del anterior no es
+    // suya) y las sesiones del que sale mueren (`tokenVersion`).
+    const password = nuevoTitular
+      ? await bcrypt.hash(await this.claveInicial(), 10)
+      : dto.password
+        ? await bcrypt.hash(dto.password, 10)
+        : undefined;
 
     await this.prisma.$transaction(async (tx) => {
-      // Nombre y CI son de la PERSONA: corregirlos rige en todas sus cuentas.
-      // No es cambiar de persona (eso es «cambiar titular»).
-      await this.corregirPersona(tx, existente.personaId, dto);
+      if (nuevoTitular) {
+        await this.abrirTitular(tx, id, existente.personaId, {
+          ci: dto.ci!,
+          nombre: dto.nombre!,
+          cargo,
+          motivo: dto.motivoTitular,
+          actingUser,
+        });
+      } else {
+        // Nombre y CI son de la PERSONA: corregirlos rige en todas sus
+        // cuentas. No es cambiar de persona (eso es «Nueva persona»).
+        await this.corregirPersona(tx, existente.personaId, dto);
+      }
       // El cargo es el del titular en ESTE puesto: se corrige tambien en su
       // asignacion vigente, que es lo que muestra el historial.
-      if (cargo !== existente.cargo) {
+      if (!nuevoTitular && cargo !== existente.cargo) {
         await tx.asignacionUsuario.updateMany({
           where: { usuarioId: id, hasta: null },
           data: { cargo },
@@ -346,8 +377,12 @@ export class UsuariosService {
           // Una contraseña puesta por el super_admin se la DIERON, igual que la
           // inicial: queda marcada. Salvo que se la esté poniendo a sí mismo.
           ...(password
-            ? { password, conClaveInicial: id !== actingUser.id }
+            ? {
+                password,
+                conClaveInicial: nuevoTitular || id !== actingUser.id,
+              }
             : {}),
+          ...(nuevoTitular ? { tokenVersion: { increment: 1 } } : {}),
           rol: rolFinal,
           activo: activoFinal,
           unidadId: campos.unidadId,
@@ -478,38 +513,18 @@ export class UsuariosService {
     }
     const cargo = this.resolverCargo(existente.rol, dto.cargo, null);
     const password = await bcrypt.hash(await this.claveInicial(), 10);
-    const ahora = new Date();
 
     await this.prisma.$transaction(async (tx) => {
-      const persona = await this.resolverPersona(tx, dto.ci, dto.nombre);
-      if (persona.id === existente.personaId) {
-        throw new BadRequestException(
-          `${persona.nombre} ya es el titular de esta cuenta`,
-        );
-      }
-      // La de quien hace el cambio, ANTES de cerrar nada: si el super_admin
-      // cambia el titular de su propia cuenta, firma el que sale.
-      const asignadoPor = await asignacionVigente(tx, actingUser.id);
-
-      await tx.asignacionUsuario.updateMany({
-        where: { usuarioId: id, hasta: null },
-        data: { hasta: ahora },
-      });
-      await tx.asignacionUsuario.create({
-        data: {
-          usuarioId: id,
-          personaId: persona.id,
-          cargo,
-          desde: ahora,
-          motivo: dto.motivo?.trim() ? aMayusculas(dto.motivo) : null,
-          asignadoPorAsignacionId: asignadoPor,
-        },
+      await this.abrirTitular(tx, id, existente.personaId, {
+        ci: dto.ci,
+        nombre: dto.nombre,
+        cargo,
+        motivo: dto.motivo,
+        actingUser,
       });
       await tx.usuario.update({
         where: { id },
         data: {
-          personaId: persona.id,
-          nombre: persona.nombre,
           cargo,
           password,
           conClaveInicial: true,
@@ -519,6 +534,55 @@ export class UsuariosService {
     });
 
     return this.findOne(id);
+  }
+
+  /**
+   * Cierra la asignación vigente y abre la de la persona nueva (la de ese CI, o
+   * una nueva), y pasa la cuenta a ella. Lo usan «cambiar titular» y la
+   * edición con «Nueva persona». La contraseña y `tokenVersion` los pone quien
+   * llama, junto con el resto de su update.
+   */
+  private async abrirTitular(
+    tx: Prisma.TransactionClient,
+    usuarioId: number,
+    personaActualId: number,
+    datos: {
+      ci: string;
+      nombre: string;
+      cargo: string | null;
+      motivo?: string | null;
+      actingUser: AuthenticatedUser;
+    },
+  ) {
+    const persona = await this.resolverPersona(tx, datos.ci, datos.nombre);
+    if (persona.id === personaActualId) {
+      throw new BadRequestException(
+        `${persona.nombre} ya es el titular de esta cuenta`,
+      );
+    }
+    // La de quien hace el cambio, ANTES de cerrar nada: si el super_admin
+    // cambia el titular de su propia cuenta, firma el que sale.
+    const asignadoPor = await asignacionVigente(tx, datos.actingUser.id);
+    const ahora = new Date();
+
+    await tx.asignacionUsuario.updateMany({
+      where: { usuarioId, hasta: null },
+      data: { hasta: ahora },
+    });
+    await tx.asignacionUsuario.create({
+      data: {
+        usuarioId,
+        personaId: persona.id,
+        cargo: datos.cargo,
+        desde: ahora,
+        motivo: datos.motivo?.trim() ? aMayusculas(datos.motivo) : null,
+        asignadoPorAsignacionId: asignadoPor,
+      },
+    });
+    await tx.usuario.update({
+      where: { id: usuarioId },
+      data: { personaId: persona.id, nombre: persona.nombre },
+    });
   }
 
   /** Quienes ocuparon la cuenta, del actual al primero. */
@@ -697,6 +761,38 @@ export class UsuariosService {
   }
 
   /**
+   * En una cuenta de PUESTO, editar nombre o CI de un titular ya identificado
+   * (con CI) se toma como corrección SOLO si se dice explícitamente
+   * (`corregirPersona`). Si no, lo más probable es que el puesto haya pasado a
+   * otra persona y eso es «Cambiar titular», que deja historial (2026-12-08:
+   * se editó un titular y se perdió quién había ocupado el puesto). Una cuenta
+   * sin CI (las que siembra el seed con «APROBADOR X») se completa libremente:
+   * ese nombre no es de nadie.
+   */
+  private async exigirCorreccionExplicita(
+    existente: { rol: Rol; personaId: number },
+    dto: UpdateUsuarioDto,
+  ) {
+    if (!ROLES_DE_PUESTO.includes(existente.rol) || dto.corregirPersona) {
+      return;
+    }
+    const persona = await this.prisma.persona.findUnique({
+      where: { id: existente.personaId },
+      select: { nombre: true, ci: true },
+    });
+    if (!persona?.ci) return;
+    const cambiaNombre =
+      dto.nombre !== undefined && aMayusculas(dto.nombre) !== persona.nombre;
+    const cambiaCi =
+      dto.ci !== undefined && normalizarCi(dto.ci) !== persona.ci;
+    if (cambiaNombre || cambiaCi) {
+      throw new ConflictException(
+        `Esta cuenta es de un puesto y hoy la ocupa ${persona.nombre}. Si pasa a otra persona, elegí «Nueva persona» en Titular (queda el historial); si es un error de tipeo, elegí «Mismo titular».`,
+      );
+    }
+  }
+
+  /**
    * Corrige nombre y/o CI de una persona y copia el nombre a TODAS sus cuentas
    * (`Usuario.nombre` es una copia del titular). Lo ya firmado lo muestra
    * corregido tambien: es la misma persona, no otra.
@@ -716,7 +812,7 @@ export class UsuariosService {
       });
       if (otra) {
         throw new ConflictException(
-          `El CI ${ci} ya pertenece a ${otra.nombre}. Si esta cuenta pasa a esa persona, usá «Cambiar titular».`,
+          `El CI ${ci} ya pertenece a ${otra.nombre}. Si esta cuenta pasa a esa persona, elegí «Nueva persona» en Titular.`,
         );
       }
       data.ci = ci;

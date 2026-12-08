@@ -2,7 +2,6 @@ import { api } from "@/lib/api"
 
 import type { PaginatedResult } from "@/lib/types"
 import type {
-  CambiarTitularPayload,
   ClaveInicial,
   CreateUsuarioPayload,
   PersonaPorCi,
@@ -106,21 +105,6 @@ export async function obtenerCredenciales(
 /** Vuelve la contraseña del usuario a la inicial, obligado a cambiarla. */
 export async function restablecerClaveUsuario(id: number): Promise<Usuario> {
   const { data } = await api.post<Usuario>(`/usuarios/${id}/restablecer-clave`)
-  return data
-}
-
-/**
- * Pasa una cuenta de puesto a otra persona: cierra las sesiones de quien sale
- * y vuelve la contraseña a la inicial.
- */
-export async function cambiarTitular(
-  id: number,
-  payload: CambiarTitularPayload
-): Promise<Usuario> {
-  const { data } = await api.post<Usuario>(
-    `/usuarios/${id}/cambiar-titular`,
-    payload
-  )
   return data
 }
 

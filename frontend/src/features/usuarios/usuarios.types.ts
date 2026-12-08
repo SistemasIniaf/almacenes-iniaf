@@ -59,6 +59,11 @@ export interface CreateUsuarioPayload {
  */
 export type UpdateUsuarioPayload = Partial<CreateUsuarioPayload> & {
   password?: string
+  /** Cuenta de puesto: el cambio de nombre/CI es una corrección, no otra persona. */
+  corregirPersona?: boolean
+  /** «Nueva persona»: nombre y CI son de quien pasa a ocupar el puesto. */
+  nuevoTitular?: boolean
+  motivoTitular?: string | null
 }
 
 /**
@@ -119,13 +124,6 @@ export interface PersonaPorCi {
   nombre: string
   ci: string
   cuentas: { id: number; usuario: string; rol: Rol; activo: boolean }[]
-}
-
-export interface CambiarTitularPayload {
-  ci: string
-  nombre: string
-  cargo?: string | null
-  motivo?: string | null
 }
 
 // ---------------------------------------------------------------------------

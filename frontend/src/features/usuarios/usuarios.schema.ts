@@ -25,6 +25,11 @@ const base = z.object({
     .trim()
     .min(1, "El CI es requerido")
     .max(20, "El CI no puede superar 20 caracteres"),
+  /** Solo con «Nueva persona»: por qué cambia el titular. */
+  motivo: z
+    .string()
+    .trim()
+    .max(300, "El motivo no puede superar 300 caracteres"),
   cargo: z.string().trim(),
   usuario: z
     .string()
