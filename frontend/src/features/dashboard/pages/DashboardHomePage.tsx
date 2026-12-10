@@ -37,11 +37,16 @@ import {
   useConteoIngresos,
 } from "@/features/dashboard/hooks/useResumen"
 import { ESTADO_LABEL, ESTADO_PUNTO } from "@/features/egresos/egresos.types"
-import { useEgresos } from "@/features/egresos/hooks/useEgresos"
+import {
+  useEgresos,
+  useResumenEgresos,
+} from "@/features/egresos/hooks/useEgresos"
 import { getApiErrorMessage } from "@/lib/api"
+import { cn } from "@/lib/utils"
 
 import type { LucideIcon } from "lucide-react"
 import type { Rol } from "@/features/auth/lib/auth.types"
+import type { EstadoEgreso } from "@/features/egresos/egresos.types"
 import type { Permiso } from "@/features/auth/lib/permisos"
 
 /** Qué le toca hacer a cada rol, en una línea. */
@@ -133,9 +138,20 @@ export function DashboardHomePage() {
   const enAlmacen = useConteoEgresos({
     estado: "PENDIENTE_RESPONSABLE_ALMACEN",
   })
+  // Almacenes de 4 pasos (requiereAutorizacion): el tramo revisión +
+  // autorización solo se muestra si alguno de los almacenes que veo lo tiene;
+  // en los de 3 pasos sería un 0 eterno. El responsable ve lo que le toca a él
+  // (revisar); los demás, el tramo entero.
+  const { data: resumen } = useResumenEgresos()
+  const conAutorizacion = resumen?.conAutorizacion ?? false
+  const tramoAutorizacion: EstadoEgreso[] = esResponsable
+    ? ["PENDIENTE_REVISION"]
+    : esAutorizador
+      ? ["PENDIENTE_AUTORIZACION"]
+      : ["PENDIENTE_REVISION", "PENDIENTE_AUTORIZACION"]
   const porAutorizar = useConteoEgresos(
-    { estado: "PENDIENTE_AUTORIZACION" },
-    esAutorizador
+    { estado: tramoAutorizacion },
+    conAutorizacion || esAutorizador
   )
   const entregados = useConteoEgresos({ estado: "ENTREGADO", gestion })
   const ingresos = useConteoIngresos(
@@ -196,16 +212,25 @@ export function DashboardHomePage() {
       urgente: esAprobador,
       tono: "ambar" as const,
     },
-    ...(esAutorizador
+    ...(esAutorizador || conAutorizacion
       ? [
           {
-            titulo: "Pendientes de autorización",
+            titulo: esResponsable
+              ? "Pendientes de revisión"
+              : "Pendientes de autorización",
             valor: porAutorizar.data,
             cargando: porAutorizar.isPending,
-            detalle: "Revisados por el almacén, esperan tu autorización",
-            a: "/egresos?estado=PENDIENTE_AUTORIZACION",
+            detalle: esAutorizador
+              ? "Revisados por el almacén, esperan tu autorización"
+              : esResponsable
+                ? "Aprobados, esperan que ajustes las cantidades"
+                : "En revisión del almacén o esperando autorización",
+            a:
+              tramoAutorizacion.length > 1
+                ? "/egresos?estado=autorizacion"
+                : `/egresos?estado=${tramoAutorizacion[0]}`,
             icono: ShieldCheck,
-            urgente: true,
+            urgente: esAutorizador || esResponsable,
             tono: "ambar" as const,
           },
         ]
@@ -215,7 +240,9 @@ export function DashboardHomePage() {
       valor: enAlmacen.data,
       cargando: enAlmacen.isPending,
       detalle: esResponsable
-        ? "Ya aprobados, esperan que los entregues"
+        ? conAutorizacion
+          ? "Ya autorizados, esperan que los entregues"
+          : "Ya aprobados, esperan que los entregues"
         : "Aprobados, en manos del almacén",
       a: "/egresos?estado=PENDIENTE_RESPONSABLE_ALMACEN",
       icono: ArrowUpFromLine,
@@ -249,22 +276,26 @@ export function DashboardHomePage() {
   const tituloTabla = esAutorizador
     ? "Esperando tu autorización"
     : esAprobador
-    ? "Esperando tu firma"
-    : esResponsable
-      ? "Listos para entregar"
-      : esSolicitador
-        ? "Tus últimos pedidos"
-        : "Últimos pedidos"
+      ? "Esperando tu firma"
+      : esResponsable
+        ? conAutorizacion
+          ? "Esperando tu decisión"
+          : "Listos para entregar"
+        : esSolicitador
+          ? "Tus últimos pedidos"
+          : "Últimos pedidos"
 
   const tablaVacia = esAutorizador
     ? "No hay pedidos esperando tu autorización."
     : esAprobador
-    ? "No hay pedidos esperando tu firma."
-    : esResponsable
-      ? "No hay pedidos listos para entregar."
-      : esSolicitador
-        ? "Todavía no hiciste ningún pedido."
-        : "Todavía no hay pedidos."
+      ? "No hay pedidos esperando tu firma."
+      : esResponsable
+        ? conAutorizacion
+          ? "No hay pedidos esperando tu decisión."
+          : "No hay pedidos listos para entregar."
+        : esSolicitador
+          ? "Todavía no hiciste ningún pedido."
+          : "Todavía no hay pedidos."
 
   return (
     <div className="flex flex-col gap-6">
@@ -297,7 +328,14 @@ export function DashboardHomePage() {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        className={cn(
+          "grid gap-4 sm:grid-cols-2",
+          tarjetas.length > 4
+            ? "lg:grid-cols-3 xl:grid-cols-5"
+            : "lg:grid-cols-4"
+        )}
+      >
         {tarjetas.map((tarjeta) => (
           <TarjetaResumen key={tarjeta.titulo} {...tarjeta} />
         ))}

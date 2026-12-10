@@ -297,7 +297,7 @@ su almacén (`almacenesPermitidos`), su bandeja son los que esperan su autorizac
 ese paso. No se apaga el interruptor con pedidos en revisión/autorización (409). Los estados del
 circuito viven en UN lugar: **`ESTADOS_EN_CIRCUITO`** (`common/stock/reserva.ts`, y su espejo en
 `egresos.types.ts`): reserva, cierre, baja de unidades y almacenes lo usan. La reserva sigue contando
-lo SOLICITADO hasta la entrega. El PDF suma la casilla «Autorizado por». Migraciones
+lo SOLICITADO hasta la entrega. El PDF suma la casilla «Autorizado por». **El Inicio** suma la tarjeta «Pendientes de autorización» (revisión + autorización; al responsable, «Pendientes de revisión») solo si alguno de los almacenes que ve el usuario tiene el interruptor (`conAutorizacion` de `GET /egresos/resumen`): en los de 3 pasos sería un 0 eterno. Enlaza al filtro compuesto `?estado=autorizacion` de Egresos. Migraciones
 `20261210200000_egresos_autorizacion` y `20261210200100_autorizador_unico` (el índice va aparte:
 Postgres no deja usar un valor de enum en la transacción que lo agrega).
 

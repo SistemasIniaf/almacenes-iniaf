@@ -559,6 +559,11 @@ export interface ResumenEgresos {
   sinEnviar: number
   enCurso: number
   cerrados: number
+  /**
+   * Alguno de los almacenes que veo tiene el circuito de 4 pasos
+   * (`requiereAutorizacion`): el Inicio suma la tarjeta de ese tramo.
+   */
+  conAutorizacion: boolean
 }
 
 export interface QueryEgresos extends PaginationQuery {

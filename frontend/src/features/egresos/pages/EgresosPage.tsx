@@ -97,10 +97,19 @@ import type {
  * stock (entregados y anulados). No es un estado de la BD — se traduce a la
  * lista `ESTADOS_CON_MOVIMIENTO` al armar los filtros.
  */
-type FiltroEstado = EstadoEgreso | "todos" | "movimiento"
+type FiltroEstado = EstadoEgreso | "todos" | "movimiento" | "autorizacion"
 
 const TODOS = "todos"
 const MOVIMIENTO = "movimiento"
+/**
+ * Otro valor compuesto: el tramo de los almacenes con autorización (revisión
+ * del almacén + autorización). Lo usa la tarjeta del Inicio (`?estado=autorizacion`).
+ */
+const AUTORIZACION = "autorizacion"
+const ESTADOS_AUTORIZACION: EstadoEgreso[] = [
+  "PENDIENTE_REVISION",
+  "PENDIENTE_AUTORIZACION",
+]
 
 const ESTADOS: EstadoEgreso[] = [
   "BORRADOR",
@@ -133,9 +142,13 @@ export function EgresosPage() {
   // Es solo el valor INICIAL: a partir de ahí manda el selector, que no escribe
   // en la URL. Si viene un estado, la bandeja arranca apagada — combinarlos daría
   // cero resultados en cuanto el estado pedido no sea el de la bandeja del rol.
-  const estadoUrl = params.get("estado") as EstadoEgreso | null
+  const estadoUrl = params.get("estado") as FiltroEstado | null
   const estadoInicial: FiltroEstado =
-    estadoUrl && ESTADOS.includes(estadoUrl) ? estadoUrl : TODOS
+    estadoUrl === AUTORIZACION
+      ? AUTORIZACION
+      : estadoUrl && ESTADOS.includes(estadoUrl as EstadoEgreso)
+        ? estadoUrl
+        : TODOS
 
   const descartar = useDescartarEgreso()
   const desistir = useDesistirEgreso()
@@ -184,7 +197,9 @@ export function EgresosPage() {
         ? undefined
         : estado === MOVIMIENTO
           ? ESTADOS_CON_MOVIMIENTO
-          : estado,
+          : estado === AUTORIZACION
+            ? ESTADOS_AUTORIZACION
+            : estado,
     pendientesMios: soloBandeja || undefined,
     almacenId: almacenId === TODOS ? undefined : Number(almacenId),
     // En hora local: el rango se eligió en un calendario, y pasarlo por UTC
@@ -423,6 +438,9 @@ export function EgresosPage() {
             {/* Valor compuesto, no un estado: es lo que de verdad salió del
                 almacén, y de lo que se hace el reporte. */}
             <SelectItem value={MOVIMIENTO}>Entregados y anulados</SelectItem>
+            <SelectItem value={AUTORIZACION}>
+              En revisión o autorización
+            </SelectItem>
             {/* En el selector va la etiqueta LARGA: hay ancho de sobra y elegir
                 un filtro es justo cuando conviene saber a quién le toca. */}
             {ESTADOS.map((valor) => (

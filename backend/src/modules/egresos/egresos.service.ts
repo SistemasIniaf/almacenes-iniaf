@@ -396,20 +396,41 @@ export class EgresosService implements OnModuleInit {
     const contar = (extra: object) =>
       this.prisma.egreso.count({ where: { AND: [alcance, extra] } });
 
-    const [bandeja, sinEnviar, enCurso, cerrados] = await Promise.all([
-      // `null` (y no 0) cuando el rol no tiene bandeja: son cosas distintas
-      // —«no te corresponde» vs. «te corresponde y esta vacia»— y la pantalla
-      // dibuja o no la pestaña segun eso. Para admin/observador `filtroBandeja`
-      // devuelve `{}`, que contaria TODOS los egresos: de ahi el corte.
-      ROLES_CON_BANDEJA.includes(user.rol)
-        ? contar(this.filtroBandeja(user))
-        : Promise.resolve(null),
-      contar({ estado: EstadoEgreso.BORRADOR }),
-      contar({ estado: { in: ESTADOS_EN_CURSO } }),
-      contar({ estado: { in: ESTADOS_CERRADOS } }),
-    ]);
+    const [bandeja, sinEnviar, enCurso, cerrados, conAutorizacion] =
+      await Promise.all([
+        // `null` (y no 0) cuando el rol no tiene bandeja: son cosas distintas
+        // —«no te corresponde» vs. «te corresponde y esta vacia»— y la pantalla
+        // dibuja o no la pestaña segun eso. Para admin/observador `filtroBandeja`
+        // devuelve `{}`, que contaria TODOS los egresos: de ahi el corte.
+        ROLES_CON_BANDEJA.includes(user.rol)
+          ? contar(this.filtroBandeja(user))
+          : Promise.resolve(null),
+        contar({ estado: EstadoEgreso.BORRADOR }),
+        contar({ estado: { in: ESTADOS_EN_CURSO } }),
+        contar({ estado: { in: ESTADOS_CERRADOS } }),
+        this.veAlmacenConAutorizacion(user),
+      ]);
 
-    return { bandeja, sinEnviar, enCurso, cerrados };
+    return { bandeja, sinEnviar, enCurso, cerrados, conAutorizacion };
+  }
+
+  /**
+   * Si alguno de los almacenes que ve el usuario tiene el circuito de 4 pasos
+   * (`requiereAutorizacion`). El Inicio lo usa para sumar la tarjeta de
+   * revisión/autorización solo donde existe ese tramo: en un almacén de 3 pasos
+   * sería un 0 eterno. Basta con los activos: un almacén con pedidos sin
+   * cerrar no se puede dar de baja.
+   */
+  private async veAlmacenConAutorizacion(user: AuthenticatedUser) {
+    const almacenes = await almacenesPermitidos(this.prisma, user);
+    const n = await this.prisma.almacen.count({
+      where: {
+        requiereAutorizacion: true,
+        activo: true,
+        ...(almacenes === null ? {} : { id: { in: almacenes } }),
+      },
+    });
+    return n > 0;
   }
 
   /**
