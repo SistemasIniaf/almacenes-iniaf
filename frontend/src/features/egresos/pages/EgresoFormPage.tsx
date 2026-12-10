@@ -15,6 +15,7 @@ import {
   PackageCheck,
   Save,
   Send,
+  Stamp,
   UserX,
   X,
 } from "lucide-react"
@@ -342,7 +343,10 @@ export function EgresoFormPage() {
   // Arranca en el tope, que es el caso normal: bajarla cubre el faltante.
   const aEntregar = (detalleId: number, tope: string | number) =>
     cantidadesEntrega[detalleId] ?? conDecimalesMinimos(String(tope), 2)
-  const queEsElTope = hayAutorizadas ? "autorizado" : "pedido"
+  // «revisado» y no «autorizado» (2026-12-10, pedido del usuario): esa
+  // cantidad la fija el ENCARGADO en la revisión; el autorizador no cambia
+  // cantidades, solo da el visto bueno o devuelve.
+  const queEsElTope = hayAutorizadas ? "revisado" : "pedido"
 
   /**
    * Qué tiene de malo lo escrito en «A entregar», o null. Antes solo se miraba
@@ -788,6 +792,27 @@ export function EgresoFormPage() {
               {/* Los dos pasos, en orden: primero las cantidades, después el
                   botón del pie. Es lo que no se entendía cuando la entrega
                   arrancaba con un botón «Entregar» arriba. */}
+              {/* El autorizador no toca cantidades (2026-12-10, pedido del
+                  usuario): mira que todo esté bien y autoriza o devuelve. */}
+              {puedeAutorizar && (
+                <>
+                  <div className="flex items-start gap-3 bg-primary/5 p-4 text-sm">
+                    <Stamp className="mt-0.5 size-4 shrink-0 text-primary" />
+                    <p>
+                      <span className="font-medium">
+                        Revisá que el pedido esté bien.
+                      </span>{" "}
+                      <span className="text-muted-foreground">
+                        Las cantidades las fijó el encargado de almacén (columna
+                        «Revisado») y no se cambian acá. Si está todo bien,
+                        «Autorizar»; si no, «Rechazar» lo devuelve al
+                        solicitante.
+                      </span>
+                    </p>
+                  </div>
+                  <Separator />
+                </>
+              )}
               {entregando && (
                 <>
                   <div className="flex items-start gap-3 bg-primary/5 p-4 text-sm">
@@ -799,7 +824,7 @@ export function EgresoFormPage() {
                         </span>{" "}
                         <span className="text-muted-foreground">
                           {hayAutorizadas
-                            ? "Viene con lo autorizado; si de algo hay menos en el estante, bajala."
+                            ? "Viene con lo que fijaste en la revisión; si de algo hay menos en el estante, bajala."
                             : "Viene con lo pedido; si de algo hay menos en el estante, bajala."}
                         </span>
                       </li>
@@ -859,10 +884,11 @@ export function EgresoFormPage() {
                         Es la misma disposición que el PDF de la solicitud. */}
                       <TableHead className="text-center">Unidad</TableHead>
                       <TableHead className="text-right">Pedido</TableHead>
-                      {/* Lo que dejó la revisión y se autorizó (o se está
-                          por autorizar): solo si el pedido pasó por ahí. */}
+                      {/* Lo que fijó el encargado en la revisión (y después se
+                          autorizó o se está por autorizar): solo si el pedido
+                          pasó por ahí. */}
                       {hayAutorizadas && !puedeRevisar && (
-                        <TableHead className="text-right">Autorizado</TableHead>
+                        <TableHead className="text-right">Revisado</TableHead>
                       )}
                       <TableHead className="text-right">
                         {entregando ? "A entregar" : "Entregado"}

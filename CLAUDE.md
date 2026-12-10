@@ -292,7 +292,9 @@ de su unidad, usa dos cuentas (misma persona).
 Con autorización: `PENDIENTE_APROBADOR → PENDIENTE_REVISION` (el responsable ajusta cantidades,
 `POST /:id/revisar`, guarda `EgresoDetalle.cantidadAutorizada`, NO mueve stock) `→
 PENDIENTE_AUTORIZACION` (`POST /:id/autorizar`, o devuelve) `→ PENDIENTE_RESPONSABLE_ALMACEN` (entrega,
-con tope = lo autorizado). El camino lo decide el almacén al APROBAR. El autorizador ve los pedidos de
+con tope = lo revisado). **El autorizador NO cambia cantidades** (2026-12-10, pedido del usuario):
+solo revisa que todo esté bien y autoriza o devuelve; las cantidades las fija SOLO el encargado.
+Por eso en pantalla y en los mensajes `cantidadAutorizada` se llama **«Revisado»**, no «autorizado». El camino lo decide el almacén al APROBAR. El autorizador ve los pedidos de
 su almacén (`almacenesPermitidos`), su bandeja son los que esperan su autorización y solo devuelve en
 ese paso. No se apaga el interruptor con pedidos en revisión/autorización (409). Los estados del
 circuito viven en UN lugar: **`ESTADOS_EN_CIRCUITO`** (`common/stock/reserva.ts`, y su espejo en

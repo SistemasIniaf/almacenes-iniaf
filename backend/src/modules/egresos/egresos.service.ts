@@ -1202,7 +1202,9 @@ export class EgresosService implements OnModuleInit {
         tope: Number(d.cantidadAutorizada ?? d.cantidadSolicitada),
         descripcion: d.ingresoDetalle.item.descripcion,
       })),
-      autorizado ? 'autorizado' : 'pedido',
+      // «revisado»: esa cantidad la fijó el encargado en la revisión; el
+      // autorizador no cambia cantidades (2026-12-10).
+      autorizado ? 'revisado' : 'pedido',
     );
     // Los lotes se tocan SIEMPRE en el mismo orden (por id): dos operaciones
     // simultaneas que comparten lotes en orden inverso terminaban en deadlock.
@@ -1546,7 +1548,7 @@ export class EgresosService implements OnModuleInit {
   private validarCantidades(
     dto: EntregarEgresoDto,
     detalles: { id: number; tope: number; descripcion: string }[],
-    queEsElTope: 'pedido' | 'autorizado',
+    queEsElTope: 'pedido' | 'revisado',
   ) {
     const porId = new Map(detalles.map((d) => [d.id, d]));
     const recibidas = new Set(dto.lineas.map((l) => l.detalleId));
