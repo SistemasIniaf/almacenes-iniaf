@@ -77,13 +77,18 @@ const fila = (
  * 2026-07-29 y su lugar lo ocupa la justificación.
  */
 function firmas(egreso: Egreso): Content {
-  // La ÚLTIMA vez que pasó cada paso: un pedido devuelto y reenviado se
-  // aprobó (y quizás autorizó) más de una vez, y vale la que llevó a la entrega.
-  const aprobacion = egreso.historial.findLast(
+  // Solo la VUELTA que terminó en la entrega: lo posterior a la última
+  // devolución al solicitante. Un pedido devuelto y reenviado se aprobó (y
+  // quizás autorizó) más de una vez; y si entre vueltas el almacén apagó la
+  // autorización, una autorización vieja no puede figurar como firma.
+  // (La devolución AL ENCARGADO no corta la vuelta: el pedido sigue en curso.)
+  const desde = egreso.historial.findLastIndex((h) => esRechazo(h)) + 1
+  const vuelta = egreso.historial.slice(desde)
+  const aprobacion = vuelta.findLast(
     (h) => h.estadoAnterior === "PENDIENTE_APROBADOR" && !esRechazo(h)
   )
   // Solo en almacenes con autorización (2026-12-10): agrega su casilla.
-  const autorizacion = egreso.historial.findLast(
+  const autorizacion = vuelta.findLast(
     (h) =>
       h.estadoAnterior === "PENDIENTE_AUTORIZACION" &&
       h.estadoNuevo === "PENDIENTE_RESPONSABLE_ALMACEN"
