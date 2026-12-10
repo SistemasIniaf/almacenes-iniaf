@@ -37,6 +37,7 @@ import {
   useConteoIngresos,
 } from "@/features/dashboard/hooks/useResumen"
 import { ESTADO_LABEL, ESTADO_PUNTO } from "@/features/egresos/egresos.types"
+import { MarcaDevolucion } from "@/features/egresos/components/MarcaDevolucion"
 import {
   useEgresos,
   useResumenEgresos,
@@ -433,6 +434,7 @@ export function DashboardHomePage() {
                       <BadgeEstado tono={ESTADO_PUNTO[pedido.estado]}>
                         {ESTADO_LABEL[pedido.estado]}
                       </BadgeEstado>
+                      <MarcaDevolucion egreso={pedido} />
                     </TableCell>
                   </TableRow>
                 ))}

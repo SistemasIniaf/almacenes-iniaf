@@ -14,7 +14,6 @@ import {
   Send,
   Sheet,
   Trash2,
-  Undo2,
 } from "lucide-react"
 
 import {
@@ -62,6 +61,7 @@ import { tienePermiso } from "@/features/auth/lib/permisos"
 import { AvisoReserva } from "@/features/egresos/components/AvisoReserva"
 import { EnviarDialog } from "@/features/egresos/components/EnviarDialog"
 import { EsperaPedido } from "@/features/egresos/components/EsperaPedido"
+import { MarcaDevolucion } from "@/features/egresos/components/MarcaDevolucion"
 import { HistorialSheet } from "@/features/egresos/components/HistorialSheet"
 import {
   useDescartarEgreso,
@@ -571,22 +571,7 @@ export function EgresosPage() {
                     <BadgeEstado tono={ESTADO_PUNTO[egreso.estado]}>
                       {ESTADO_LABEL[egreso.estado]}
                     </BadgeEstado>
-                    {/* Devuelto por el autorizador al encargado: si no, se ve
-                        igual que un pedido que llega a revisión por primera
-                        vez. El motivo, al pasar el mouse. */}
-                    {egreso.espera?.devolucion && (
-                      <p
-                        className="mt-1 flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400"
-                        title={
-                          egreso.espera.devolucion.motivo
-                            ? `Motivo: ${egreso.espera.devolucion.motivo}`
-                            : undefined
-                        }
-                      >
-                        <Undo2 className="size-3 shrink-0" />
-                        Devuelto por el autorizador
-                      </p>
-                    )}
+                    <MarcaDevolucion egreso={egreso} />
                     {/* Solo en «pendiente de envío»: hasta cuándo reserva. */}
                     <AvisoReserva
                       egreso={egreso}
