@@ -592,6 +592,11 @@ export interface ResumenEgresos {
    * (`requiereAutorizacion`): el Inicio suma la tarjeta de ese tramo.
    */
   conAutorizacion: boolean
+  /**
+   * De mi bandeja, cuántos volvieron del autorizador para corregir la
+   * revisión: el badge del menú los distingue (2026-12-10).
+   */
+  devueltos: number
 }
 
 export interface QueryEgresos extends PaginationQuery {

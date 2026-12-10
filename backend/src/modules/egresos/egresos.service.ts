@@ -396,7 +396,7 @@ export class EgresosService implements OnModuleInit {
     const contar = (extra: object) =>
       this.prisma.egreso.count({ where: { AND: [alcance, extra] } });
 
-    const [bandeja, sinEnviar, enCurso, cerrados, conAutorizacion] =
+    const [bandeja, sinEnviar, enCurso, cerrados, conAutorizacion, devueltos] =
       await Promise.all([
         // `null` (y no 0) cuando el rol no tiene bandeja: son cosas distintas
         // —«no te corresponde» vs. «te corresponde y esta vacia»— y la pantalla
@@ -409,9 +409,54 @@ export class EgresosService implements OnModuleInit {
         contar({ estado: { in: ESTADOS_EN_CURSO } }),
         contar({ estado: { in: ESTADOS_CERRADOS } }),
         this.veAlmacenConAutorizacion(user),
+        ROLES_CON_BANDEJA.includes(user.rol)
+          ? this.devueltosARevisionEnBandeja(alcance, user)
+          : Promise.resolve(0),
       ]);
 
-    return { bandeja, sinEnviar, enCurso, cerrados, conAutorizacion };
+    return {
+      bandeja,
+      sinEnviar,
+      enCurso,
+      cerrados,
+      conAutorizacion,
+      devueltos,
+    };
+  }
+
+  /**
+   * Cuántos de MI bandeja volvieron del autorizador para corregir la revisión
+   * (2026-12-10): el badge del menú los distingue de los que llegan por
+   * primera vez. Son los que esperan revisión y cuyo ÚLTIMO paso fue esa
+   * devolución.
+   */
+  private async devueltosARevisionEnBandeja(
+    alcance: Prisma.EgresoWhereInput,
+    user: AuthenticatedUser,
+  ) {
+    const enRevision = await this.prisma.egreso.findMany({
+      where: {
+        AND: [
+          alcance,
+          this.filtroBandeja(user),
+          { estado: EstadoEgreso.PENDIENTE_REVISION },
+        ],
+      },
+      select: { id: true },
+    });
+    if (enRevision.length === 0) return 0;
+    // El último paso de cada uno (distinct + orden descendente).
+    const ultimos = await this.prisma.egresoHistorial.findMany({
+      where: { egresoId: { in: enRevision.map((e) => e.id) } },
+      orderBy: { id: 'desc' },
+      distinct: ['egresoId'],
+      select: { estadoAnterior: true, estadoNuevo: true },
+    });
+    return ultimos.filter(
+      (p) =>
+        p.estadoAnterior === EstadoEgreso.PENDIENTE_AUTORIZACION &&
+        p.estadoNuevo === EstadoEgreso.PENDIENTE_REVISION,
+    ).length;
   }
 
   /**

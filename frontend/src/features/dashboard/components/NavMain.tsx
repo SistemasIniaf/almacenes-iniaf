@@ -14,6 +14,7 @@ import {
   Package,
   Sprout,
   Truck,
+  Undo2,
   Users,
   Warehouse,
 } from "lucide-react"
@@ -236,6 +237,7 @@ export function NavMain() {
   /** Solo se dibuja con algo pendiente: un «0» permanente es ruido. */
   const badgeDe = (item: ItemMenu) =>
     item.badge === "egresosBandeja" && resumen?.bandeja ? resumen.bandeja : null
+  const devueltos = resumen?.devueltos ?? 0
 
   /**
    * Inicio ("/") solo está activo en la raíz exacta; el resto también cuando la
@@ -266,7 +268,11 @@ export function NavMain() {
                     isActive={activo}
                     tooltip={
                       badge
-                        ? `${item.titulo} — ${badge} esperando tu acción`
+                        ? `${item.titulo} — ${badge} esperando tu acción${
+                            devueltos
+                              ? ` (${devueltos} devuelto${devueltos === 1 ? "" : "s"} por el autorizador)`
+                              : ""
+                          }`
                         : item.titulo
                     }
                     className={CLASE_ACTIVO}
@@ -287,14 +293,25 @@ export function NavMain() {
                     // porque la clase base del componente fija el color del
                     // texto con esa misma variante, y una clase sin variante no
                     // le gana (tailwind-merge las trata por separado).
+                    // Con pedidos devueltos por el autorizador va en ÁMBAR con la
+                    // flecha de regreso (2026-12-10): hay algo para CORREGIR,
+                    // no solo para revisar por primera vez.
                     <SidebarMenuBadge
                       className={cn(
-                        "rounded-full",
-                        activo
-                          ? "bg-primary-foreground text-primary peer-data-active/menu-button:text-primary"
-                          : "bg-primary text-primary-foreground"
+                        "gap-0.5 rounded-full",
+                        devueltos
+                          ? "bg-amber-500 text-white peer-data-active/menu-button:text-white"
+                          : activo
+                            ? "bg-primary-foreground text-primary peer-data-active/menu-button:text-primary"
+                            : "bg-primary text-primary-foreground"
                       )}
+                      title={
+                        devueltos
+                          ? `${devueltos} devuelto${devueltos === 1 ? "" : "s"} por el autorizador`
+                          : undefined
+                      }
                     >
+                      {devueltos > 0 && <Undo2 className="size-3" />}
                       {badge}
                     </SidebarMenuBadge>
                   )}
