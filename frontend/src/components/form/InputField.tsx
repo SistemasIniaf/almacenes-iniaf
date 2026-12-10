@@ -106,7 +106,10 @@ export function InputField<T extends FieldValues>({
               id={fieldId}
               type={type}
               aria-invalid={fieldState.invalid}
-              placeholder={placeholder}
+              // El ejemplo en el mismo formato que va a quedar el texto.
+              placeholder={
+                enMayusculas ? placeholder?.toLocaleUpperCase() : placeholder
+              }
               autoComplete={autoComplete}
               disabled={disabled}
               readOnly={readOnly}

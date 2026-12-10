@@ -60,7 +60,10 @@ export function TextareaField<T extends FieldValues>({
               id={fieldId}
               rows={rows}
               aria-invalid={fieldState.invalid}
-              placeholder={placeholder}
+              // El ejemplo en el mismo formato que va a quedar el texto.
+              placeholder={
+                mayusculas ? placeholder?.toLocaleUpperCase() : placeholder
+              }
               className={cn(className)}
               disabled={disabled}
               maxLength={maxLength}

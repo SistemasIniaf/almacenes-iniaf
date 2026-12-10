@@ -56,7 +56,11 @@ const fieldVariants = cva(
   {
     variants: {
       orientation: {
-        vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
+        // El rótulo mide solo su texto (`w-fit`), no toda la fila: estirado,
+        // un clic en el espacio vacío a su derecha abría el campo (2026-12-10).
+        // Salvo el rótulo-tarjeta que envuelve un Field, que sí va a lo ancho.
+        vertical:
+          "flex-col *:w-full *:data-[slot=field-label]:not-has-[>[data-slot=field]]:w-fit [&>.sr-only]:w-auto",
         horizontal:
           "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
         responsive:

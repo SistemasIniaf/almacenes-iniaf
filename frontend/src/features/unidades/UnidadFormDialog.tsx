@@ -306,7 +306,7 @@ export function UnidadFormDialog({
                 name="nombre"
                 label="Nombre"
                 control={control}
-                placeholder="Unidad de Planificacion"
+                placeholder="Unidad de Planificación"
                 disabled={guardando}
               />
 
