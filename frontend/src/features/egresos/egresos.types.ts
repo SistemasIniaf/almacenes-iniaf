@@ -365,6 +365,11 @@ export interface EsperaEgreso {
   rol: RolEspera
   persona: (RefPersona & { usuario: string }) | null
   desde: string
+  /**
+   * El autorizador lo devolvió al encargado y espera que corrija la revisión
+   * (2026-12-10): el listado lo marca para que no parezca un pedido nuevo.
+   */
+  devolucion: { motivo: string | null } | null
 }
 
 /** El lote del que sale el material: de él derivan ítem, fuente y precio. */

@@ -595,6 +595,7 @@ export class EgresosService implements OnModuleInit {
           egresoId: true,
           estadoAnterior: true,
           estadoNuevo: true,
+          motivo: true,
           createdAt: true,
         },
         orderBy: { id: 'asc' },
@@ -602,10 +603,24 @@ export class EgresosService implements OnModuleInit {
     ]);
 
     const desde = new Map<number, Date>();
+    // El ultimo cambio de cada pedido: si fue la devolucion del autorizador al
+    // encargado, el listado lo marca con su motivo (2026-12-10). Sin esto un
+    // pedido devuelto se veia igual que uno que llega por primera vez.
+    const ultimo = new Map<number, (typeof pasos)[number]>();
     for (const p of pasos) {
-      if (p.estadoAnterior !== p.estadoNuevo)
+      if (p.estadoAnterior !== p.estadoNuevo) {
         desde.set(p.egresoId, p.createdAt);
+        ultimo.set(p.egresoId, p);
+      }
     }
+    const devolucionARevision = (e: { id: number; estado: EstadoEgreso }) => {
+      const p = ultimo.get(e.id);
+      return e.estado === EstadoEgreso.PENDIENTE_REVISION &&
+        p?.estadoAnterior === EstadoEgreso.PENDIENTE_AUTORIZACION &&
+        p.estadoNuevo === EstadoEgreso.PENDIENTE_REVISION
+        ? { motivo: p.motivo }
+        : null;
+    };
     const persona = ({
       id,
       nombre,
@@ -647,6 +662,7 @@ export class EgresosService implements OnModuleInit {
           rol: conflicto ? 'administrador' : rol,
           persona: conflicto ? null : designado ? persona(designado) : null,
           desde: desde.get(e.id) ?? e.createdAt,
+          devolucion: devolucionARevision(e),
         },
       };
     });
