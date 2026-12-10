@@ -1,3 +1,15 @@
+import {
+  BadgeCheck,
+  Eye,
+  ShieldCheck,
+  Settings,
+  Stamp,
+  UserRound,
+  Warehouse,
+} from "lucide-react"
+
+import type { LucideIcon } from "lucide-react"
+
 /** Espejo del enum `Rol` del backend (generated/prisma/enums). */
 export const ROLES = [
   "super_admin",
@@ -17,9 +29,34 @@ export const ROL_LABEL: Record<Rol, string> = {
   admin: "Administrador",
   solicitador: "Solicitador",
   aprobador: "Aprobador",
-  responsable_almacen: "Responsable de almacen",
-  autorizador_almacen: "Autorizador de almacen",
-  observador_almacen: "Observador de almacen",
+  responsable_almacen: "Responsable de almacén",
+  autorizador_almacen: "Autorizador de almacén",
+  observador_almacen: "Observador de almacén",
+}
+
+/**
+ * Ícono y qué hace cada rol, para el selector del formulario de usuarios
+ * (2026-12-10): el ícono ubica el rol de un vistazo y la línea explica la
+ * diferencia entre los que se parecen (aprobador / responsable / autorizador).
+ */
+export const ROL_ICONO: Record<Rol, LucideIcon> = {
+  super_admin: ShieldCheck,
+  admin: Settings,
+  solicitador: UserRound,
+  aprobador: BadgeCheck,
+  responsable_almacen: Warehouse,
+  autorizador_almacen: Stamp,
+  observador_almacen: Eye,
+}
+
+export const ROL_DESCRIPCION: Record<Rol, string> = {
+  super_admin: "Acceso total al sistema.",
+  admin: "Todo, salvo usuarios y catálogos.",
+  solicitador: "Pide material para su unidad.",
+  aprobador: "Aprueba los pedidos de su unidad.",
+  responsable_almacen: "Registra ingresos y entrega pedidos.",
+  autorizador_almacen: "Autoriza pedidos antes de la entrega.",
+  observador_almacen: "Solo consulta los almacenes asignados.",
 }
 
 /**

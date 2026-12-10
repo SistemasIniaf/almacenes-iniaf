@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { Controller } from "react-hook-form"
 
 import { cn } from "@/lib/utils"
@@ -11,11 +12,16 @@ import {
   SelectSeparator,
 } from "@/components/ui/select"
 
+import type { LucideIcon } from "lucide-react"
 import type { Control, FieldValues, Path } from "react-hook-form"
 
 export interface SelectOption {
   value: string
   label: string
+  /** Ícono delante del texto, en la lista y en el campo cerrado. */
+  icono?: LucideIcon
+  /** Línea en gris debajo, solo en la lista (ej. qué hace cada rol). */
+  descripcion?: string
 }
 
 export interface SelectOptionGroup {
@@ -86,7 +92,10 @@ export function SelectField<T extends FieldValues>({
               <SelectValue placeholder={placeholder} />
             </SelectTrigger>
 
-            <SelectContent position="popper">
+            {/* `start`: la lista arranca en el borde izquierdo del campo; con
+                el `center` por defecto, una lista más ancha que el campo
+                quedaba corrida hacia la izquierda. */}
+            <SelectContent position="popper" align="start" className="p-1">
               {defaultOption && (
                 <>
                   <SelectItem value={defaultOption.value}>
@@ -102,13 +111,45 @@ export function SelectField<T extends FieldValues>({
                 }
 
                 const selectOption = option as SelectOption
+                const Icono = selectOption.icono
                 return (
-                  <SelectItem
-                    key={selectOption.value}
-                    value={selectOption.value}
-                  >
-                    {selectOption.label}
-                  </SelectItem>
+                  <Fragment key={selectOption.value}>
+                    {/* Con descripción, una línea fina entre opciones: cada una
+                      son dos renglones y sin ella se leían todas pegadas. */}
+                    {selectOption.descripcion && index > 0 && (
+                      <SelectSeparator className="mx-1 my-0.5 h-0.5 bg-border" />
+                    )}
+                    <SelectItem
+                      value={selectOption.value}
+                      // Con descripción, cada opción respira (py-2) y el texto
+                      // gris queda alineado bajo el nombre, no bajo el ícono.
+                      className={selectOption.descripcion ? "py-2" : undefined}
+                      descripcion={
+                        selectOption.descripcion &&
+                        (Icono ? (
+                          <span className="pl-6">
+                            {selectOption.descripcion}
+                          </span>
+                        ) : (
+                          selectOption.descripcion
+                        ))
+                      }
+                    >
+                      {Icono ? (
+                        // En fila: el svg es `display: block` y, dentro del
+                        // renglón con descripción, caía encima del texto.
+                        <span className="flex items-center gap-2">
+                          <Icono
+                            className="text-muted-foreground"
+                            aria-hidden
+                          />
+                          {selectOption.label}
+                        </span>
+                      ) : (
+                        selectOption.label
+                      )}
+                    </SelectItem>
+                  </Fragment>
                 )
               })}
             </SelectContent>

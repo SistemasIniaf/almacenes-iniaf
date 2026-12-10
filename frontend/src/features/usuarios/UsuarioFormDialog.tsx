@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
+  CornerDownRight,
   KeyRound,
   Loader2,
   PencilLine,
@@ -27,8 +28,13 @@ import { SelectField } from "@/components/form/SelectField"
 import { TextareaField } from "@/components/form/TextareaField"
 import { useAlmacenesActivos } from "@/features/almacenes/useAlmacenes"
 import { useAuth } from "@/features/auth/hooks/useAuth"
-import { ROLES, ROL_LABEL } from "@/features/auth/lib/auth.types"
-import { useUnidadesActivas } from "@/features/unidades/useUnidades"
+import {
+  ROLES,
+  ROL_DESCRIPCION,
+  ROL_ICONO,
+  ROL_LABEL,
+} from "@/features/auth/lib/auth.types"
+import { useUnidadesParaSelector } from "@/features/unidades/useUnidades"
 import { PersonaPorCiAviso } from "@/features/usuarios/PersonaPorCiAviso"
 import {
   APROBADOR_DE_UNIDAD,
@@ -108,7 +114,8 @@ export function UsuarioFormDialog({
   const guardando = crear.isPending || actualizar.isPending
 
   const { user: actor } = useAuth()
-  const { data: unidades = [] } = useUnidadesActivas()
+  // En árbol (2026-12-10): la misma flecha y sangría que «Depende de» en Unidades.
+  const { data: unidades = [] } = useUnidadesParaSelector()
   const { data: almacenes = [] } = useAlmacenesActivos()
   // Para «Sus pedidos los aprueba»: son uno por unidad, entran en una página.
   const { data: aprobadoresPagina } = useUsuarios({
@@ -127,6 +134,8 @@ export function UsuarioFormDialog({
   const opcionesRol = ROLES.map((rol) => ({
     value: rol,
     label: ROL_LABEL[rol],
+    icono: ROL_ICONO[rol],
+    descripcion: ROL_DESCRIPCION[rol],
   }))
 
   // Nadie puede desactivarse a si mismo: usado para bloquear el checkbox
@@ -358,7 +367,16 @@ export function UsuarioFormDialog({
                 options={unidades.map((unidad) => ({
                   value: String(unidad.id),
                   label: unidad.nombre,
+                  descripcion: unidad.sigla,
+                  nivel: unidad.nivel,
                 }))}
+                footer={
+                  <span className="flex items-center gap-1.5">
+                    <CornerDownRight aria-hidden className="size-3.5" />
+                    La flecha indica que la unidad depende de la que está
+                    arriba.
+                  </span>
+                }
                 description={
                   rol === "aprobador"
                     ? "Solo puede haber un aprobador activo por unidad."

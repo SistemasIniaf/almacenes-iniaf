@@ -120,8 +120,15 @@ function SelectLabel({
 function SelectItem({
   className,
   children,
+  descripcion,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Item>) {
+}: React.ComponentProps<typeof SelectPrimitive.Item> & {
+  /**
+   * Segundo renglón en gris, solo en la LISTA: va fuera de `ItemText`, así el
+   * campo cerrado muestra únicamente la opción elegida.
+   */
+  descripcion?: React.ReactNode
+}) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
@@ -136,7 +143,14 @@ function SelectItem({
           <CheckIcon className="pointer-events-none" />
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      {descripcion ? (
+        <span className="flex min-w-0 flex-col !items-start !gap-0.5 py-0.5">
+          <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+          <span className="text-xs text-muted-foreground">{descripcion}</span>
+        </span>
+      ) : (
+        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      )}
     </SelectPrimitive.Item>
   )
 }
