@@ -91,6 +91,12 @@ function describirAlmacen(usuario: Usuario): string | null {
   return null
 }
 
+/** Ícono del rol en el badge de la tabla: el mismo del formulario y del filtro. */
+function IconoRol({ rol }: { rol: Rol }) {
+  const Icono = ROL_ICONO[rol]
+  return <Icono aria-hidden />
+}
+
 export function UsuariosPage() {
   const { user } = useAuth()
   const puedeEscribir = tienePermiso(user, "usuariosEscribir")
@@ -338,6 +344,7 @@ export function UsuariosPage() {
                           variant="outline"
                           className={ROL_BADGE_CLASS[usuario.rol]}
                         >
+                          <IconoRol rol={usuario.rol} />
                           {ROL_LABEL[usuario.rol]}
                         </Badge>
                         {/* La excepción «Sus pedidos los aprueba»: se ve
@@ -374,31 +381,42 @@ export function UsuariosPage() {
                           )}
                         </span>
                         {usuario.cargo && (
-                          <span className="text-xs text-muted-foreground">
+                          <span
+                            className="max-w-80 truncate text-xs text-muted-foreground"
+                            title={usuario.cargo}
+                          >
                             {usuario.cargo}
                           </span>
                         )}
                       </div>
                     </TableCell>
-                    {/* Los nombres de almacén son largos («OFICINA DEPARTAMENTAL
-                        DE SEMILLAS (ODS) ORURO»): parten renglón en vez de
-                        empujar las acciones fuera de la tabla. */}
-                    <TableCell className="whitespace-normal">
+                    {/* Unidad y almacén, UN renglón cada uno, recortados con el
+                        nombre completo al pasar el mouse (2026-12-10, pedido
+                        del usuario): partir renglón hacía filas de 4 líneas y
+                        la tabla se volvía un scroll interminable. */}
+                    <TableCell className="max-w-72">
                       {usuario.unidad || describirAlmacen(usuario) ? (
                         <div className="flex flex-col gap-0.5 text-sm">
                           {usuario.unidad && (
                             <span
-                              className="flex items-center gap-1"
-                              title={usuario.unidad.sigla}
+                              className="flex min-w-0 items-center gap-1"
+                              title={`${usuario.unidad.nombre} (${usuario.unidad.sigla})`}
                             >
                               <Building2 className="size-3.5 shrink-0 text-muted-foreground" />
-                              {usuario.unidad.nombre}
+                              <span className="truncate">
+                                {usuario.unidad.nombre}
+                              </span>
                             </span>
                           )}
                           {describirAlmacen(usuario) && (
-                            <span className="flex items-center gap-1 text-muted-foreground">
+                            <span
+                              className="flex min-w-0 items-center gap-1 text-muted-foreground"
+                              title={describirAlmacen(usuario) ?? undefined}
+                            >
                               <Warehouse className="size-3.5 shrink-0" />
-                              {describirAlmacen(usuario)}
+                              <span className="truncate">
+                                {describirAlmacen(usuario)}
+                              </span>
                             </span>
                           )}
                         </div>
