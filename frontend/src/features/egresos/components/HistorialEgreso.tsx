@@ -9,11 +9,13 @@ import {
   Send,
   ShieldCheck,
   TimerOff,
+  Undo2,
   X,
 } from "lucide-react"
 
 import {
   describirPaso,
+  esDevolucionARevision,
   esRechazo,
   esVaciado,
 } from "@/features/egresos/egresos.types"
@@ -48,6 +50,7 @@ function iconoDe(paso: {
   if (paso.estadoNuevo === "DESISTIDO") return CircleOff
   if (paso.estadoNuevo === "ANULADO") return Ban
   if (esRechazo(paso)) return X
+  if (esDevolucionARevision(paso)) return Undo2
   if (paso.estadoNuevo === "PENDIENTE_APROBADOR") return Send
   if (paso.estadoNuevo === "PENDIENTE_REVISION") return Check
   if (paso.estadoNuevo === "PENDIENTE_AUTORIZACION") return ListChecks
@@ -110,6 +113,7 @@ export function HistorialEgreso({ historial }: HistorialEgresoProps) {
           // vencimiento de la reserva, la anulación y el desistimiento.
           const frena =
             esRechazo(paso) ||
+            esDevolucionARevision(paso) ||
             esVaciado(paso) ||
             paso.estadoNuevo === "ANULADO" ||
             paso.estadoNuevo === "DESISTIDO"

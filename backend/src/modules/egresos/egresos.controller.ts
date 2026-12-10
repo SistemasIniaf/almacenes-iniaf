@@ -180,6 +180,17 @@ export class EgresosController {
     return this.egresosService.autorizar(id, user);
   }
 
+  /** El autorizador devuelve el pedido al encargado para que corrija la revisión. */
+  @Roles(Rol.super_admin, Rol.admin, Rol.autorizador_almacen)
+  @Post(':id/devolver-revision')
+  devolverARevision(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: MotivoDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.egresosService.devolverARevision(id, dto, user);
+  }
+
   /** Rechazo desde cualquier nivel: vuelve al solicitante. */
   @Roles(
     Rol.super_admin,

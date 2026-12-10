@@ -16,6 +16,7 @@ import {
   Save,
   Send,
   Stamp,
+  Undo2,
   UserX,
   X,
 } from "lucide-react"
@@ -72,6 +73,7 @@ import {
   useAutorizarEgreso,
   useRevisarEgreso,
   useEnviarEgreso,
+  useDevolverARevision,
   useRechazarEgreso,
 } from "@/features/egresos/hooks/useEgresos"
 import {
@@ -97,6 +99,7 @@ import { cn } from "@/lib/utils"
 import {
   describirPaso,
   descripcionConNota,
+  esDevolucionARevision,
   esRechazo,
   ESTADO_LABEL,
   ESTADO_PUNTO,
@@ -186,6 +189,7 @@ export function EgresoFormPage() {
   const enviar = useEnviarEgreso()
   const aprobar = useAprobarEgreso()
   const rechazar = useRechazarEgreso()
+  const devolverARevision = useDevolverARevision()
   const anular = useAnularEgreso()
   const desistir = useDesistirEgreso()
   const entregar = useEntregarEgreso()
@@ -205,7 +209,7 @@ export function EgresoFormPage() {
   const [paraEnviar, setParaEnviar] = useState<EgresoFormValues | null>(null)
   const [historialAbierto, setHistorialAbierto] = useState(false)
   const [accionConMotivo, setAccionConMotivo] = useState<
-    "rechazar" | "anular" | "desistir" | null
+    "rechazar" | "devolverRevision" | "anular" | "desistir" | null
   >(null)
   const [motivo, setMotivo] = useState("")
 
@@ -321,6 +325,15 @@ export function EgresoFormPage() {
   // como la del anulado): es el del último paso.
   const motivoDesistido =
     estado === "DESISTIDO" ? egreso?.historial.at(-1)?.motivo : null
+  // El autorizador lo devolvió al encargado: quién y por qué, para que el
+  // encargado sepa qué corregir de su revisión.
+  const ultimoPaso = egreso?.historial.at(-1)
+  const devueltoARevision =
+    estado === "PENDIENTE_REVISION" &&
+    ultimoPaso &&
+    esDevolucionARevision(ultimoPaso)
+      ? ultimoPaso
+      : null
 
   const ocupado =
     crear.isPending ||
@@ -328,6 +341,7 @@ export function EgresoFormPage() {
     enviar.isPending ||
     aprobar.isPending ||
     rechazar.isPending ||
+    devolverARevision.isPending ||
     anular.isPending ||
     desistir.isPending ||
     entregar.isPending ||
@@ -485,6 +499,8 @@ export function EgresoFormPage() {
     try {
       if (accionConMotivo === "rechazar") {
         await rechazar.mutateAsync({ id, motivo: motivo.trim() })
+      } else if (accionConMotivo === "devolverRevision") {
+        await devolverARevision.mutateAsync({ id, motivo: motivo.trim() })
       } else if (accionConMotivo === "desistir") {
         await desistir.mutateAsync({ id, motivo: motivo.trim() })
       } else {
@@ -805,9 +821,25 @@ export function EgresoFormPage() {
                       <span className="text-muted-foreground">
                         Las cantidades las fijó el encargado de almacén (columna
                         «Revisado») y no se cambian acá. Si está todo bien,
-                        «Autorizar»; si no, «Rechazar» lo devuelve al
-                        solicitante.
+                        «Autorizar». Si hay que corregir la revisión, «Devolver
+                        al encargado»; si el problema es del pedido, «Devolver
+                        al solicitante».
                       </span>
+                    </p>
+                  </div>
+                  <Separator />
+                </>
+              )}
+              {devueltoARevision && (
+                <>
+                  <div className="flex items-start gap-3 bg-amber-500/10 p-4 text-sm">
+                    <Undo2 className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <p>
+                      <span className="font-medium">
+                        {devueltoARevision.usuario?.nombre ?? "El autorizador"}{" "}
+                        lo devolvió para corregir la revisión:
+                      </span>{" "}
+                      {devueltoARevision.motivo}
                     </p>
                   </div>
                   <Separator />
@@ -1051,8 +1083,20 @@ export function EgresoFormPage() {
                     onClick={() => setAccionConMotivo("rechazar")}
                   >
                     <X className="size-4" />
-                    Rechazar
+                    {/* Para el autorizador hay dos devoluciones: se nombra a
+                        quién vuelve cada una. */}
+                    {puedeAutorizar ? "Devolver al solicitante" : "Rechazar"}
                   </Button>
+                  {puedeAutorizar && (
+                    <Button
+                      variant="outline"
+                      disabled={ocupado}
+                      onClick={() => setAccionConMotivo("devolverRevision")}
+                    >
+                      <Undo2 className="size-4" />
+                      Devolver al encargado
+                    </Button>
+                  )}
                   {puedeAprobar && (
                     <Button
                       disabled={ocupado}
@@ -1225,17 +1269,23 @@ export function EgresoFormPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>
               {accionConMotivo === "rechazar"
-                ? "¿Rechazar el pedido?"
-                : accionConMotivo === "desistir"
-                  ? "¿Desistir del pedido?"
-                  : "¿Anular el egreso?"}
+                ? puedeAutorizar
+                  ? "¿Devolver el pedido al solicitante?"
+                  : "¿Rechazar el pedido?"
+                : accionConMotivo === "devolverRevision"
+                  ? "¿Devolver el pedido al encargado?"
+                  : accionConMotivo === "desistir"
+                    ? "¿Desistir del pedido?"
+                    : "¿Anular el egreso?"}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {accionConMotivo === "rechazar"
                 ? "Vuelve al solicitante para que lo corrija y lo envíe de nuevo. Conserva su número, y su material sigue reservado con un plazo nuevo para corregirlo."
-                : accionConMotivo === "desistir"
-                  ? "Queda cerrado sin entregarse y libera el material que tenía reservado. No se borra: ya tiene número, así que se conserva con su historial. No se puede volver a enviar."
-                  : "El material vuelve a sus lotes y queda una reversión en el Kardex. Anular dice que la salida nunca debió existir: no es el camino para material que se devuelve."}
+                : accionConMotivo === "devolverRevision"
+                  ? "Vuelve al encargado de almacén para que corrija la revisión y lo mande de nuevo a autorizar. No pasa otra vez por el aprobador de unidad y el material sigue reservado. Contale en el motivo qué hay que corregir."
+                  : accionConMotivo === "desistir"
+                    ? "Queda cerrado sin entregarse y libera el material que tenía reservado. No se borra: ya tiene número, así que se conserva con su historial. No se puede volver a enviar."
+                    : "El material vuelve a sus lotes y queda una reversión en el Kardex. Anular dice que la salida nunca debió existir: no es el camino para material que se devuelve."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <Textarea
@@ -1248,7 +1298,10 @@ export function EgresoFormPage() {
             <AlertDialogCancel disabled={ocupado}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               variant={
-                accionConMotivo === "rechazar" ? "default" : "destructive"
+                accionConMotivo === "rechazar" ||
+                accionConMotivo === "devolverRevision"
+                  ? "default"
+                  : "destructive"
               }
               disabled={ocupado || motivo.trim().length === 0}
               onClick={(event) => {

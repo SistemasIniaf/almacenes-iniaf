@@ -19,6 +19,7 @@ import {
   entregarEgreso,
   listarEgresos,
   obtenerEgreso,
+  devolverARevisionEgreso,
   rechazarEgreso,
   resumenEgresos,
 } from "@/features/egresos/egresos.api"
@@ -197,6 +198,19 @@ export function useAutorizarEgreso() {
     onSuccess: () => {
       invalidar()
       toast.success("Pedido autorizado: pasa al almacén para la entrega")
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  })
+}
+
+export function useDevolverARevision() {
+  const invalidar = useInvalidarEgresos()
+  return useMutation({
+    mutationFn: ({ id, motivo }: { id: number; motivo: string }) =>
+      devolverARevisionEgreso(id, motivo),
+    onSuccess: () => {
+      invalidar()
+      toast.success("Pedido devuelto al encargado para corregir la revisión")
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
   })

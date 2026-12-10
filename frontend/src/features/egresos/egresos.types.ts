@@ -162,6 +162,20 @@ export function esRechazo(paso: {
 }
 
 /**
+ * El autorizador devolvió el pedido AL ENCARGADO para corregir la revisión
+ * (2026-12-10): vuelve a revisión, no al solicitante.
+ */
+export function esDevolucionARevision(paso: {
+  estadoAnterior: EstadoEgreso | null
+  estadoNuevo: EstadoEgreso
+}) {
+  return (
+    paso.estadoAnterior === "PENDIENTE_AUTORIZACION" &&
+    paso.estadoNuevo === "PENDIENTE_REVISION"
+  )
+}
+
+/**
  * Qué HIZO la persona en cada paso del historial, en pasado. Se deriva de la
  * transición (de qué estado a cuál), no del estado nuevo a secas: mostrar
  * «Esperando entrega · PEDRO FERRANO» describe dónde quedó el pedido, pero deja
@@ -253,6 +267,15 @@ export function describirPaso(paso: {
       consecuencia: "pasa al aprobador de unidad",
       verbo: "Envió",
       actor: "Solicitante",
+    }
+  }
+
+  if (esDevolucionARevision(paso)) {
+    return {
+      accion: "Devolvió el pedido al encargado",
+      consecuencia: "vuelve a revisión para corregir las cantidades",
+      verbo: "Devolvió",
+      actor: "Autorizador",
     }
   }
 

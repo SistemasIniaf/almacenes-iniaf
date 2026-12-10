@@ -1069,6 +1069,47 @@ export class EgresosService implements OnModuleInit {
   }
 
   /**
+   * El autorizador devuelve el pedido AL ENCARGADO, no al solicitante
+   * (2026-12-10, pedido del usuario): para cuando lo que está mal es la
+   * revisión, no el pedido. Vuelve a PENDIENTE_REVISION sin pasar de nuevo por
+   * el aprobador de unidad, con motivo obligatorio (queda en el historial). Las
+   * cantidades revisadas se CONSERVAN como punto de partida: el encargado
+   * corrige solo lo que haga falta. El material sigue reservado.
+   * Para devolverlo al solicitante sigue estando `rechazar`.
+   */
+  async devolverARevision(id: number, dto: MotivoDto, user: AuthenticatedUser) {
+    const egreso = await this.cargarParaEscritura(id, user);
+    this.exigirEstado(egreso.estado, EstadoEgreso.PENDIENTE_AUTORIZACION);
+    this.exigirPedidoDeLaGestion(egreso, 'devolver al encargado');
+    this.exigirAutorizadorDelAlmacen(
+      egreso.almacenId,
+      user,
+      'devolver al encargado',
+    );
+    await this.exigirNoEsPropio(
+      egreso.solicitanteId,
+      user,
+      'devolver al encargado',
+    );
+
+    await this.prisma.$transaction(async (tx) => {
+      await this.transicionar(tx, id, EstadoEgreso.PENDIENTE_AUTORIZACION, {
+        estado: EstadoEgreso.PENDIENTE_REVISION,
+      });
+      await this.registrarHistorial(
+        tx,
+        id,
+        EstadoEgreso.PENDIENTE_AUTORIZACION,
+        EstadoEgreso.PENDIENTE_REVISION,
+        user,
+        dto.motivo.trim(),
+      );
+    });
+
+    return this.findOne(id, user);
+  }
+
+  /**
    * Rechazo desde cualquiera de los dos niveles. Siempre vuelve al solicitante,
    * nunca al nivel anterior. El motivo es obligatorio: es lo unico que le dice
    * al solicitante que corregir.
@@ -1639,7 +1680,13 @@ export class EgresosService implements OnModuleInit {
   private async exigirNoEsPropio(
     solicitanteId: number,
     user: AuthenticatedUser,
-    accion: 'aprobar' | 'rechazar' | 'revisar' | 'autorizar' | 'entregar',
+    accion:
+      | 'aprobar'
+      | 'rechazar'
+      | 'revisar'
+      | 'autorizar'
+      | 'entregar'
+      | 'devolver al encargado',
   ) {
     const solicitante = await this.prisma.usuario.findUnique({
       where: { id: solicitanteId },

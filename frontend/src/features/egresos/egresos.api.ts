@@ -127,6 +127,17 @@ export async function autorizarEgreso(id: number): Promise<Egreso> {
   return data
 }
 
+/** El autorizador lo devuelve al encargado: vuelve a revisión. */
+export async function devolverARevisionEgreso(
+  id: number,
+  motivo: string
+): Promise<Egreso> {
+  const { data } = await api.post<Egreso>(`/egresos/${id}/devolver-revision`, {
+    motivo,
+  })
+  return data
+}
+
 /** Desde cualquier nivel: vuelve al solicitante. */
 export async function rechazarEgreso(
   id: number,

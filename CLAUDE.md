@@ -294,7 +294,13 @@ Con autorización: `PENDIENTE_APROBADOR → PENDIENTE_REVISION` (el responsable 
 PENDIENTE_AUTORIZACION` (`POST /:id/autorizar`, o devuelve) `→ PENDIENTE_RESPONSABLE_ALMACEN` (entrega,
 con tope = lo revisado). **El autorizador NO cambia cantidades** (2026-12-10, pedido del usuario):
 solo revisa que todo esté bien y autoriza o devuelve; las cantidades las fija SOLO el encargado.
-Por eso en pantalla y en los mensajes `cantidadAutorizada` se llama **«Revisado»**, no «autorizado». El camino lo decide el almacén al APROBAR. El autorizador ve los pedidos de
+Por eso en pantalla y en los mensajes `cantidadAutorizada` se llama **«Revisado»**, no «autorizado».
+**El autorizador tiene DOS devoluciones** (2026-12-10, pedido del usuario): «Devolver al
+solicitante» (= `rechazar`, a DEVUELTO, como cualquier nivel) y **«Devolver al encargado»**
+(`POST /:id/devolver-revision`, motivo obligatorio): vuelve a PENDIENTE_REVISION sin pasar otra
+vez por el aprobador, conserva lo revisado como punto de partida y la ficha le muestra al
+encargado quién lo devolvió y por qué. Es la única excepción a «todo rechazo vuelve al
+solicitante»: lo que se corrige es la revisión del almacén, no el pedido. El camino lo decide el almacén al APROBAR. El autorizador ve los pedidos de
 su almacén (`almacenesPermitidos`), su bandeja son los que esperan su autorización y solo devuelve en
 ese paso. No se apaga el interruptor con pedidos en revisión/autorización (409). Los estados del
 circuito viven en UN lugar: **`ESTADOS_EN_CIRCUITO`** (`common/stock/reserva.ts`, y su espejo en
