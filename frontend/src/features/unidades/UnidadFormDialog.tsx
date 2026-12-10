@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Loader2 } from "lucide-react"
+import { CornerDownRight, Loader2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -150,10 +150,10 @@ export function UnidadFormDialog({
         .filter((u) => !esEdicion || u.id !== unidad?.id)
         .map((u) => ({
           value: String(u.id),
-          label: `${u.nombreIndentado} (${u.sigla})`,
-          // La sigla ya esta en el label, pero el nombre indentado trae guiones
-          // de jerarquia: se repite para que la busqueda por sigla sea directa.
-          busqueda: u.sigla,
+          label: u.nombre,
+          // La sigla en gris al lado; la jerarquía, como sangría en la lista.
+          descripcion: u.sigla,
+          nivel: u.nivel,
         })),
     ]
   }, [unidadesParaSelector, esEdicion, unidad])
@@ -288,6 +288,12 @@ export function UnidadFormDialog({
               options={opcionesPadre}
               onSelectOption={(o) => proponerAprobadorDelPadre(o.value)}
               placeholder="Seleccionar unidad padre..."
+              footer={
+                <span className="flex items-center gap-1.5">
+                  <CornerDownRight aria-hidden className="size-3.5" />
+                  La flecha indica que la unidad depende de la que está arriba.
+                </span>
+              }
               vacio="No hay unidades que coincidan."
               disabled={guardando || cargandoUnidades}
               required={false}

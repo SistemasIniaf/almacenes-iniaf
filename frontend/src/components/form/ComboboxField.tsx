@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Controller } from "react-hook-form"
-import { Check, ChevronsUpDown, ImageOff, Loader2 } from "lucide-react"
+import {
+  Check,
+  ChevronsUpDown,
+  CornerDownRight,
+  ImageOff,
+  Loader2,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -51,6 +57,14 @@ export interface ComboboxOption {
    * así queda alineado con el de las demás.
    */
   sufijo?: string
+  /**
+   * Nivel en una jerarquía (0 = raíz): en la LISTA la opción hija lleva una
+   * flecha «↳» (depende de la de arriba) corrida un escalón por nivel, y la
+   * raíz va en negrita (ej. «Depende de»).
+   * El botón cerrado no lleva sangría. Reemplaza a los guiones que se
+   * anteponían al nombre (2026-12-10: no se entendía qué significaban).
+   */
+  nivel?: number
   /** Texto extra por el que también se puede buscar (ej. el código). */
   busqueda?: string
   /**
@@ -409,7 +423,23 @@ export function ComboboxField<T extends FieldValues>({
                           {conImagenes && (
                             <Miniatura url={opcion.imagen} alt={opcion.label} />
                           )}
-                          <span className="flex min-w-0 flex-col">
+                          {/* Una opción hija lleva la flecha «↳» (depende de la
+                              de arriba) y se corre un escalón por nivel. */}
+                          {!!opcion.nivel && (
+                            <CornerDownRight
+                              aria-hidden
+                              className="size-4 shrink-0 text-muted-foreground group-data-[selected=true]/opcion:text-accent-foreground"
+                              style={{
+                                marginLeft: `${(opcion.nivel - 1) * 1.5}rem`,
+                              }}
+                            />
+                          )}
+                          <span
+                            className={cn(
+                              "flex min-w-0 flex-col",
+                              opcion.nivel === 0 && "font-semibold"
+                            )}
+                          >
                             <span className="truncate">
                               <EtiquetaOpcion opcion={opcion} />
                             </span>

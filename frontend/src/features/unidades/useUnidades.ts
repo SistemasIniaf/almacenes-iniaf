@@ -107,11 +107,11 @@ interface UnidadParaSelector {
   sigla: string
   /** Si delega la aprobación (no se la puede elegir como aprobadora: sin cadenas). */
   unidadAprobadoraId: number | null
-  /** Nombre con indentacion visual para mostrar la jerarquia. */
-  nombreIndentado: string
+  /** Profundidad en el árbol (0 = raíz): los selectores la dibujan como sangría. */
+  nivel: number
 }
 
-/** Aplana el arbol en una lista ordenada con indentacion visual. */
+/** Aplana el arbol en una lista ordenada, con el nivel de cada unidad. */
 function aplanarArbolConIndentacion(
   nodos: UnidadArbol[],
   nivel: number
@@ -123,7 +123,7 @@ function aplanarArbolConIndentacion(
       nombre: nodo.nombre,
       sigla: nodo.sigla,
       unidadAprobadoraId: nodo.unidadAprobadoraId,
-      nombreIndentado: "—".repeat(nivel) + (nivel > 0 ? " " : "") + nodo.nombre,
+      nivel,
     })
     resultado.push(...aplanarArbolConIndentacion(nodo.hijos, nivel + 1))
   }
