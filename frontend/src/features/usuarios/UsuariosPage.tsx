@@ -1,11 +1,11 @@
 import { useState } from "react"
 import {
   CornerDownRight,
+  Building2,
   History,
   KeyRound,
   Pencil,
   Plus,
-  RotateCcwKey,
   Search,
   Warehouse,
 } from "lucide-react"
@@ -263,7 +263,7 @@ export function UsuariosPage() {
             <TableRow>
               <TableHead>Usuario / Rol</TableHead>
               <TableHead>Nombre y cargo</TableHead>
-              <TableHead>Almacén</TableHead>
+              <TableHead>Unidad / Almacén</TableHead>
               <TableHead className="w-36">Estado</TableHead>
               {puedeEscribir && (
                 <TableHead className="text-right">Acciones</TableHead>
@@ -374,11 +374,24 @@ export function UsuariosPage() {
                         DE SEMILLAS (ODS) ORURO»): parten renglón en vez de
                         empujar las acciones fuera de la tabla. */}
                     <TableCell className="whitespace-normal">
-                      {describirAlmacen(usuario) ? (
-                        <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                          <Warehouse className="size-3.5 shrink-0" />
-                          {describirAlmacen(usuario)}
-                        </span>
+                      {usuario.unidad || describirAlmacen(usuario) ? (
+                        <div className="flex flex-col gap-0.5 text-sm">
+                          {usuario.unidad && (
+                            <span
+                              className="flex items-center gap-1"
+                              title={usuario.unidad.sigla}
+                            >
+                              <Building2 className="size-3.5 shrink-0 text-muted-foreground" />
+                              {usuario.unidad.nombre}
+                            </span>
+                          )}
+                          {describirAlmacen(usuario) && (
+                            <span className="flex items-center gap-1 text-muted-foreground">
+                              <Warehouse className="size-3.5 shrink-0" />
+                              {describirAlmacen(usuario)}
+                            </span>
+                          )}
+                        </div>
                       ) : (
                         <span className="text-muted-foreground">—</span>
                       )}
@@ -446,7 +459,7 @@ export function UsuariosPage() {
                             del menú. */}
                         {!esPropia && (
                           <IconAction
-                            icono={RotateCcwKey}
+                            icono={KeyRound}
                             etiqueta="Restablecer contraseña"
                             onClick={() => setUsuarioARestablecer(usuario)}
                           />
@@ -510,8 +523,8 @@ export function UsuariosPage() {
               ¿Restablecer la contraseña de «{usuarioARestablecer?.nombre}»?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Su contraseña vuelve a ser la inicial: la que tenía deja de
-              funcionar. Sirve cuando se la olvidó.
+              Su contraseña actual se borra y la cuenta vuelve a la contraseña
+              inicial definida por el sistema.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
