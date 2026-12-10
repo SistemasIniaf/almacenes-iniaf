@@ -7,6 +7,7 @@ import {
   Pencil,
   Plus,
   Search,
+  UsersRound,
   Warehouse,
 } from "lucide-react"
 
@@ -47,6 +48,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth"
 import {
   ROLES,
   ROL_BADGE_CLASS,
+  ROL_ICONO,
   ROL_LABEL,
 } from "@/features/auth/lib/auth.types"
 import { tienePermiso } from "@/features/auth/lib/permisos"
@@ -231,12 +233,20 @@ export function UsuariosPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper">
-            <SelectItem value="todos">Todos los roles</SelectItem>
-            {ROLES.map((valor) => (
-              <SelectItem key={valor} value={valor}>
-                {ROL_LABEL[valor]}
-              </SelectItem>
-            ))}
+            {/* Mismos íconos que el selector de rol del formulario. */}
+            <SelectItem value="todos">
+              <UsersRound className="text-muted-foreground" aria-hidden />
+              Todos los roles
+            </SelectItem>
+            {ROLES.map((valor) => {
+              const Icono = ROL_ICONO[valor]
+              return (
+                <SelectItem key={valor} value={valor}>
+                  <Icono className="text-muted-foreground" aria-hidden />
+                  {ROL_LABEL[valor]}
+                </SelectItem>
+              )
+            })}
           </SelectContent>
         </Select>
 
