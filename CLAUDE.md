@@ -482,6 +482,12 @@ Con el paso 9 termina todo el backend que NO depende de reglas pendientes.
   inicio sin decir nada se lee como que el enlace está roto.
   Dos rutas usan un permiso **distinto al de su listado**, porque abrirlas es otra acción:
   `ingresos/nuevo` va con `ingresosEscribir` y `egresos/nuevo` con `egresosCrear`.
+- **Direcciones inexistentes y errores** (2026-12-10): con sesión, una dirección que no existe
+  cae en `routes/PaginaNoEncontrada.tsx` (ruta `*` dentro del layout, con el menú a la vista;
+  sin sesión, `ProtectedRoute` manda antes al login). Y la raíz del router lleva
+  `errorElement: <ErrorDeRuta />` (`routes/ErrorDeRuta.tsx`): pantalla completa «Página no
+  encontrada» o «Algo salió mal» en vez de la de desarrollo de React Router, en inglés. No usa
+  la sesión ni el layout (pueden ser lo que falló) y sus botones recargan.
 
 **`GET /auth/me` devuelve el PERFIL, no el token** (cambio del 2026-07-30): va a la BD y agrega
 `nombre`, `cargo`, y `unidad`/`almacen` con sus nombres — el token solo lleva ids, y el nombre de
