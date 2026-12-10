@@ -7,6 +7,7 @@ import * as bcrypt from 'bcrypt';
 
 import { PrismaClient } from '../src/generated/prisma/client';
 import { opcionesConexion } from '../src/prisma/opciones-conexion';
+import { abrirVersiones } from '../src/common/unidad/version-unidad';
 import { FUENTES_INIAF } from './data/fuentes-iniaf';
 import { UNIDADES_INIAF } from './data/unidades-iniaf';
 
@@ -262,6 +263,15 @@ async function sembrarUnidades() {
       data: { padreId: u.padre ? (idPorSigla.get(u.padre) ?? null) : null },
     });
   }
+
+  // Su primera version (ver UnidadVersion): sin ella ningun pedido ni ingreso
+  // podria apuntarles.
+  await abrirVersiones(
+    prisma,
+    nuevas.map((u) => idPorSigla.get(u.sigla)!),
+    'CARGA INICIAL (ORGANIGRAMA DEL SEED)',
+    null,
+  );
 
   console.log(
     `✅ Unidades del organigrama (grupo MOF): ${nuevas.length} creadas, ${UNIDADES_INIAF.length - nuevas.length} ya existían (no se tocan).`,

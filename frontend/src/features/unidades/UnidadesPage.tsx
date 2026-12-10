@@ -1,5 +1,11 @@
 import { useMemo, useState } from "react"
-import { ChevronsDownUp, ChevronsUpDown, Plus, Search } from "lucide-react"
+import {
+  ChevronsDownUp,
+  ChevronsUpDown,
+  Network,
+  Plus,
+  Search,
+} from "lucide-react"
 
 import {
   AlertDialog,
@@ -15,6 +21,9 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Textarea } from "@/components/ui/textarea"
+import { HistorialUnidadSheet } from "@/features/unidades/HistorialUnidadSheet"
+import { OrganigramaDialog } from "@/features/unidades/OrganigramaDialog"
 import { useAuth } from "@/features/auth/hooks/useAuth"
 import { tienePermiso } from "@/features/auth/lib/permisos"
 import { UnidadFormDialog } from "@/features/unidades/UnidadFormDialog"
@@ -44,11 +53,19 @@ export function UnidadesPage() {
   const [busqueda, setBusqueda] = useState("")
   const [soloActivas, setSoloActivas] = useState(false)
   const [expandidos, setExpandidos] = useState<Set<number>>(new Set())
+  // Las RAÍCES arrancan abiertas: con la Dirección General Ejecutiva como raíz
+  // única, cerrada escondería todo el organigrama detrás de una fila. Se guarda
+  // cuáles cerró el usuario (no cuáles abrió) para no inicializar en un efecto.
+  const [raicesCerradas, setRaicesCerradas] = useState<Set<number>>(new Set())
   const [dialogoAbierto, setDialogoAbierto] = useState(false)
   const [unidadEnEdicion, setUnidadEnEdicion] = useState<UnidadArbol | null>(
     null
   )
   const [aDesactivar, setADesactivar] = useState<UnidadArbol | null>(null)
+  // La baja es un cambio de organigrama: lleva motivo, que queda en la historia.
+  const [motivoBaja, setMotivoBaja] = useState("")
+  const [enHistorial, setEnHistorial] = useState<UnidadArbol | null>(null)
+  const [verOrganigrama, setVerOrganigrama] = useState(false)
 
   // El filtrado es local: el arbol completo ya vino en una sola peticion.
   const busquedaDiferida = useDebouncedValue(busqueda, 200)
@@ -106,13 +123,26 @@ export function UnidadesPage() {
 
   // Con filtro activo se expande todo: si no, las coincidencias quedarian
   // escondidas dentro de nodos colapsados y pareceria que no hay resultados.
-  const idsVisibles = useMemo(
-    () => idsDelArbol(arbolFiltrado),
-    [arbolFiltrado]
-  )
-  const expandidosEfectivos = hayFiltro ? new Set(idsVisibles) : expandidos
+  const idsVisibles = useMemo(() => idsDelArbol(arbolFiltrado), [arbolFiltrado])
+  const idsRaiz = useMemo(() => (arbol ?? []).map((r) => r.id), [arbol])
+  const expandidosEfectivos = hayFiltro
+    ? new Set(idsVisibles)
+    : new Set([
+        ...expandidos,
+        ...idsRaiz.filter((id) => !raicesCerradas.has(id)),
+      ])
 
   function alternarNodo(id: number) {
+    const alternar = (previos: Set<number>) => {
+      const siguiente = new Set(previos)
+      if (siguiente.has(id)) siguiente.delete(id)
+      else siguiente.add(id)
+      return siguiente
+    }
+    if (idsRaiz.includes(id)) {
+      setRaicesCerradas(alternar)
+      return
+    }
     setExpandidos((previos) => {
       const siguiente = new Set(previos)
       if (siguiente.has(id)) siguiente.delete(id)
@@ -132,14 +162,23 @@ export function UnidadesPage() {
   }
 
   async function confirmarDesactivacion() {
-    if (!aDesactivar) return
+    if (!aDesactivar || !motivoBaja.trim()) return
     try {
-      await desactivar.mutateAsync(aDesactivar.id)
+      await desactivar.mutateAsync({
+        id: aDesactivar.id,
+        motivo: motivoBaja.trim(),
+      })
+      cerrarBaja()
     } catch {
-      // El toast de error lo emite la mutacion.
-    } finally {
-      setADesactivar(null)
+      // El toast de error lo emite la mutacion. El diálogo queda abierto: el
+      // backend lista lo que falta resolver (pedidos, usuarios) y el motivo
+      // escrito no se pierde.
     }
+  }
+
+  function cerrarBaja() {
+    setADesactivar(null)
+    setMotivoBaja("")
   }
 
   async function handleActivar(unidad: UnidadArbol) {
@@ -165,12 +204,19 @@ export function UnidadesPage() {
           </p>
         </div>
 
-        {puedeEscribir && (
-          <Button onClick={abrirCreacion}>
-            <Plus className="size-4" />
-            Nueva unidad
+        <div className="flex gap-2">
+          {/* El organigrama a una fecha (y su PDF): lo ve también quien solo lee. */}
+          <Button variant="outline" onClick={() => setVerOrganigrama(true)}>
+            <Network className="size-4" />
+            Organigrama
           </Button>
-        )}
+          {puedeEscribir && (
+            <Button onClick={abrirCreacion}>
+              <Plus className="size-4" />
+              Nueva unidad
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -197,7 +243,10 @@ export function UnidadesPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setExpandidos(new Set(idsDelArbol(arbol ?? [])))}
+            onClick={() => {
+              setExpandidos(new Set(idsDelArbol(arbol ?? [])))
+              setRaicesCerradas(new Set())
+            }}
             disabled={hayFiltro || !arbol}
           >
             <ChevronsUpDown className="size-4" />
@@ -206,7 +255,10 @@ export function UnidadesPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setExpandidos(new Set())}
+            onClick={() => {
+              setExpandidos(new Set())
+              setRaicesCerradas(new Set(idsRaiz))
+            }}
             disabled={hayFiltro || !arbol}
           >
             <ChevronsDownUp className="size-4" />
@@ -255,6 +307,7 @@ export function UnidadesPage() {
                 onEditar={abrirEdicion}
                 onActivar={handleActivar}
                 onDesactivar={setADesactivar}
+                onHistorial={setEnHistorial}
                 porId={porId}
                 aprobadorDe={aprobadorDe}
               />
@@ -277,9 +330,20 @@ export function UnidadesPage() {
         unidad={unidadEnEdicion}
       />
 
+      {verOrganigrama && (
+        <OrganigramaDialog onClose={() => setVerOrganigrama(false)} />
+      )}
+
+      {enHistorial && (
+        <HistorialUnidadSheet
+          unidad={enHistorial}
+          onClose={() => setEnHistorial(null)}
+        />
+      )}
+
       <AlertDialog
         open={aDesactivar !== null}
-        onOpenChange={(abierto) => !abierto && setADesactivar(null)}
+        onOpenChange={(abierto) => !abierto && cerrarBaja()}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -288,7 +352,9 @@ export function UnidadesPage() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               La unidad no se elimina: queda inactiva y deja de poder asignarse
-              a usuarios. Podes volver a activarla editandola.
+              a usuarios. Sus pedidos e ingresos conservan el nombre que tenían.
+              Solo se da de baja vacía: sin pedidos sin cerrar ni usuarios
+              activos (si quedan, se listan).
               {aDesactivar && descendientesADesactivar > 0 && (
                 <>
                   {" "}
@@ -300,6 +366,23 @@ export function UnidadesPage() {
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium">
+              Motivo <span className="text-red-500">*</span>
+            </span>
+            <Textarea
+              value={motivoBaja}
+              // Mayúsculas como todo texto libre del sistema (ver TextareaField).
+              onChange={(e) => setMotivoBaja(e.target.value.toUpperCase())}
+              placeholder="MOF 2027, RA Nº 12/2027"
+              maxLength={300}
+              rows={2}
+              disabled={desactivar.isPending}
+            />
+            <span className="text-muted-foreground">
+              Queda en la historia de la unidad.
+            </span>
+          </label>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={desactivar.isPending}>
               Cancelar
@@ -311,7 +394,7 @@ export function UnidadesPage() {
                 event.preventDefault()
                 void confirmarDesactivacion()
               }}
-              disabled={desactivar.isPending}
+              disabled={desactivar.isPending || !motivoBaja.trim()}
             >
               Desactivar
             </AlertDialogAction>

@@ -9,6 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Unidad.js'
+export type * from './models/UnidadVersion.js'
 export type * from './models/Almacen.js'
 export type * from './models/AlmacenUnidad.js'
 export type * from './models/Usuario.js'

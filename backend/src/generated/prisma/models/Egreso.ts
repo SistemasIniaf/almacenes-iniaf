@@ -47,6 +47,7 @@ export type EgresoAvgAggregateOutputType = {
   gestion: number | null
   almacenId: number | null
   unidadId: number | null
+  unidadVersionId: number | null
   solicitanteId: number | null
   entregadoPorId: number | null
   entregadoPorAsignacionId: number | null
@@ -60,6 +61,7 @@ export type EgresoSumAggregateOutputType = {
   gestion: number | null
   almacenId: number | null
   unidadId: number | null
+  unidadVersionId: number | null
   solicitanteId: number | null
   entregadoPorId: number | null
   entregadoPorAsignacionId: number | null
@@ -74,6 +76,7 @@ export type EgresoMinAggregateOutputType = {
   gestion: number | null
   almacenId: number | null
   unidadId: number | null
+  unidadVersionId: number | null
   solicitanteId: number | null
   justificacion: string | null
   reservaDesde: Date | null
@@ -96,6 +99,7 @@ export type EgresoMaxAggregateOutputType = {
   gestion: number | null
   almacenId: number | null
   unidadId: number | null
+  unidadVersionId: number | null
   solicitanteId: number | null
   justificacion: string | null
   reservaDesde: Date | null
@@ -118,6 +122,7 @@ export type EgresoCountAggregateOutputType = {
   gestion: number
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: number
   reservaDesde: number
@@ -141,6 +146,7 @@ export type EgresoAvgAggregateInputType = {
   gestion?: true
   almacenId?: true
   unidadId?: true
+  unidadVersionId?: true
   solicitanteId?: true
   entregadoPorId?: true
   entregadoPorAsignacionId?: true
@@ -154,6 +160,7 @@ export type EgresoSumAggregateInputType = {
   gestion?: true
   almacenId?: true
   unidadId?: true
+  unidadVersionId?: true
   solicitanteId?: true
   entregadoPorId?: true
   entregadoPorAsignacionId?: true
@@ -168,6 +175,7 @@ export type EgresoMinAggregateInputType = {
   gestion?: true
   almacenId?: true
   unidadId?: true
+  unidadVersionId?: true
   solicitanteId?: true
   justificacion?: true
   reservaDesde?: true
@@ -190,6 +198,7 @@ export type EgresoMaxAggregateInputType = {
   gestion?: true
   almacenId?: true
   unidadId?: true
+  unidadVersionId?: true
   solicitanteId?: true
   justificacion?: true
   reservaDesde?: true
@@ -212,6 +221,7 @@ export type EgresoCountAggregateInputType = {
   gestion?: true
   almacenId?: true
   unidadId?: true
+  unidadVersionId?: true
   solicitanteId?: true
   justificacion?: true
   reservaDesde?: true
@@ -321,6 +331,7 @@ export type EgresoGroupByOutputType = {
   gestion: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde: Date
@@ -366,6 +377,7 @@ export type EgresoWhereInput = {
   gestion?: Prisma.IntNullableFilter<"Egreso"> | number | null
   almacenId?: Prisma.IntFilter<"Egreso"> | number
   unidadId?: Prisma.IntFilter<"Egreso"> | number
+  unidadVersionId?: Prisma.IntFilter<"Egreso"> | number
   solicitanteId?: Prisma.IntFilter<"Egreso"> | number
   justificacion?: Prisma.StringFilter<"Egreso"> | string
   reservaDesde?: Prisma.DateTimeFilter<"Egreso"> | Date | string
@@ -381,6 +393,7 @@ export type EgresoWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Egreso"> | Date | string
   almacen?: Prisma.XOR<Prisma.AlmacenScalarRelationFilter, Prisma.AlmacenWhereInput>
   unidad?: Prisma.XOR<Prisma.UnidadScalarRelationFilter, Prisma.UnidadWhereInput>
+  unidadVersion?: Prisma.XOR<Prisma.UnidadVersionScalarRelationFilter, Prisma.UnidadVersionWhereInput>
   solicitante?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
   entregadoPor?: Prisma.XOR<Prisma.UsuarioNullableScalarRelationFilter, Prisma.UsuarioWhereInput> | null
   entregadoPorAsignacion?: Prisma.XOR<Prisma.AsignacionUsuarioNullableScalarRelationFilter, Prisma.AsignacionUsuarioWhereInput> | null
@@ -398,6 +411,7 @@ export type EgresoOrderByWithRelationInput = {
   gestion?: Prisma.SortOrderInput | Prisma.SortOrder
   almacenId?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
+  unidadVersionId?: Prisma.SortOrder
   solicitanteId?: Prisma.SortOrder
   justificacion?: Prisma.SortOrder
   reservaDesde?: Prisma.SortOrder
@@ -413,6 +427,7 @@ export type EgresoOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   almacen?: Prisma.AlmacenOrderByWithRelationInput
   unidad?: Prisma.UnidadOrderByWithRelationInput
+  unidadVersion?: Prisma.UnidadVersionOrderByWithRelationInput
   solicitante?: Prisma.UsuarioOrderByWithRelationInput
   entregadoPor?: Prisma.UsuarioOrderByWithRelationInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioOrderByWithRelationInput
@@ -434,6 +449,7 @@ export type EgresoWhereUniqueInput = Prisma.AtLeast<{
   gestion?: Prisma.IntNullableFilter<"Egreso"> | number | null
   almacenId?: Prisma.IntFilter<"Egreso"> | number
   unidadId?: Prisma.IntFilter<"Egreso"> | number
+  unidadVersionId?: Prisma.IntFilter<"Egreso"> | number
   solicitanteId?: Prisma.IntFilter<"Egreso"> | number
   justificacion?: Prisma.StringFilter<"Egreso"> | string
   reservaDesde?: Prisma.DateTimeFilter<"Egreso"> | Date | string
@@ -449,6 +465,7 @@ export type EgresoWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Egreso"> | Date | string
   almacen?: Prisma.XOR<Prisma.AlmacenScalarRelationFilter, Prisma.AlmacenWhereInput>
   unidad?: Prisma.XOR<Prisma.UnidadScalarRelationFilter, Prisma.UnidadWhereInput>
+  unidadVersion?: Prisma.XOR<Prisma.UnidadVersionScalarRelationFilter, Prisma.UnidadVersionWhereInput>
   solicitante?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
   entregadoPor?: Prisma.XOR<Prisma.UsuarioNullableScalarRelationFilter, Prisma.UsuarioWhereInput> | null
   entregadoPorAsignacion?: Prisma.XOR<Prisma.AsignacionUsuarioNullableScalarRelationFilter, Prisma.AsignacionUsuarioWhereInput> | null
@@ -466,6 +483,7 @@ export type EgresoOrderByWithAggregationInput = {
   gestion?: Prisma.SortOrderInput | Prisma.SortOrder
   almacenId?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
+  unidadVersionId?: Prisma.SortOrder
   solicitanteId?: Prisma.SortOrder
   justificacion?: Prisma.SortOrder
   reservaDesde?: Prisma.SortOrder
@@ -496,6 +514,7 @@ export type EgresoScalarWhereWithAggregatesInput = {
   gestion?: Prisma.IntNullableWithAggregatesFilter<"Egreso"> | number | null
   almacenId?: Prisma.IntWithAggregatesFilter<"Egreso"> | number
   unidadId?: Prisma.IntWithAggregatesFilter<"Egreso"> | number
+  unidadVersionId?: Prisma.IntWithAggregatesFilter<"Egreso"> | number
   solicitanteId?: Prisma.IntWithAggregatesFilter<"Egreso"> | number
   justificacion?: Prisma.StringWithAggregatesFilter<"Egreso"> | string
   reservaDesde?: Prisma.DateTimeWithAggregatesFilter<"Egreso"> | Date | string
@@ -525,6 +544,7 @@ export type EgresoCreateInput = {
   updatedAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutEgresosInput
   unidad: Prisma.UnidadCreateNestedOneWithoutEgresosInput
+  unidadVersion: Prisma.UnidadVersionCreateNestedOneWithoutEgresosInput
   solicitante: Prisma.UsuarioCreateNestedOneWithoutEgresosSolicitadosInput
   entregadoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosEntregadosInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutEgresosEntregadosInput
@@ -542,6 +562,7 @@ export type EgresoUncheckedCreateInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -574,6 +595,7 @@ export type EgresoUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutEgresosNestedInput
   unidad?: Prisma.UnidadUpdateOneRequiredWithoutEgresosNestedInput
+  unidadVersion?: Prisma.UnidadVersionUpdateOneRequiredWithoutEgresosNestedInput
   solicitante?: Prisma.UsuarioUpdateOneRequiredWithoutEgresosSolicitadosNestedInput
   entregadoPor?: Prisma.UsuarioUpdateOneWithoutEgresosEntregadosNestedInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutEgresosEntregadosNestedInput
@@ -591,6 +613,7 @@ export type EgresoUncheckedUpdateInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -616,6 +639,7 @@ export type EgresoCreateManyInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -652,6 +676,7 @@ export type EgresoUncheckedUpdateManyInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -695,6 +720,7 @@ export type EgresoCountOrderByAggregateInput = {
   gestion?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
+  unidadVersionId?: Prisma.SortOrder
   solicitanteId?: Prisma.SortOrder
   justificacion?: Prisma.SortOrder
   reservaDesde?: Prisma.SortOrder
@@ -716,6 +742,7 @@ export type EgresoAvgOrderByAggregateInput = {
   gestion?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
+  unidadVersionId?: Prisma.SortOrder
   solicitanteId?: Prisma.SortOrder
   entregadoPorId?: Prisma.SortOrder
   entregadoPorAsignacionId?: Prisma.SortOrder
@@ -730,6 +757,7 @@ export type EgresoMaxOrderByAggregateInput = {
   gestion?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
+  unidadVersionId?: Prisma.SortOrder
   solicitanteId?: Prisma.SortOrder
   justificacion?: Prisma.SortOrder
   reservaDesde?: Prisma.SortOrder
@@ -752,6 +780,7 @@ export type EgresoMinOrderByAggregateInput = {
   gestion?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
+  unidadVersionId?: Prisma.SortOrder
   solicitanteId?: Prisma.SortOrder
   justificacion?: Prisma.SortOrder
   reservaDesde?: Prisma.SortOrder
@@ -773,6 +802,7 @@ export type EgresoSumOrderByAggregateInput = {
   gestion?: Prisma.SortOrder
   almacenId?: Prisma.SortOrder
   unidadId?: Prisma.SortOrder
+  unidadVersionId?: Prisma.SortOrder
   solicitanteId?: Prisma.SortOrder
   entregadoPorId?: Prisma.SortOrder
   entregadoPorAsignacionId?: Prisma.SortOrder
@@ -824,6 +854,48 @@ export type EgresoUncheckedUpdateManyWithoutUnidadNestedInput = {
   connect?: Prisma.EgresoWhereUniqueInput | Prisma.EgresoWhereUniqueInput[]
   update?: Prisma.EgresoUpdateWithWhereUniqueWithoutUnidadInput | Prisma.EgresoUpdateWithWhereUniqueWithoutUnidadInput[]
   updateMany?: Prisma.EgresoUpdateManyWithWhereWithoutUnidadInput | Prisma.EgresoUpdateManyWithWhereWithoutUnidadInput[]
+  deleteMany?: Prisma.EgresoScalarWhereInput | Prisma.EgresoScalarWhereInput[]
+}
+
+export type EgresoCreateNestedManyWithoutUnidadVersionInput = {
+  create?: Prisma.XOR<Prisma.EgresoCreateWithoutUnidadVersionInput, Prisma.EgresoUncheckedCreateWithoutUnidadVersionInput> | Prisma.EgresoCreateWithoutUnidadVersionInput[] | Prisma.EgresoUncheckedCreateWithoutUnidadVersionInput[]
+  connectOrCreate?: Prisma.EgresoCreateOrConnectWithoutUnidadVersionInput | Prisma.EgresoCreateOrConnectWithoutUnidadVersionInput[]
+  createMany?: Prisma.EgresoCreateManyUnidadVersionInputEnvelope
+  connect?: Prisma.EgresoWhereUniqueInput | Prisma.EgresoWhereUniqueInput[]
+}
+
+export type EgresoUncheckedCreateNestedManyWithoutUnidadVersionInput = {
+  create?: Prisma.XOR<Prisma.EgresoCreateWithoutUnidadVersionInput, Prisma.EgresoUncheckedCreateWithoutUnidadVersionInput> | Prisma.EgresoCreateWithoutUnidadVersionInput[] | Prisma.EgresoUncheckedCreateWithoutUnidadVersionInput[]
+  connectOrCreate?: Prisma.EgresoCreateOrConnectWithoutUnidadVersionInput | Prisma.EgresoCreateOrConnectWithoutUnidadVersionInput[]
+  createMany?: Prisma.EgresoCreateManyUnidadVersionInputEnvelope
+  connect?: Prisma.EgresoWhereUniqueInput | Prisma.EgresoWhereUniqueInput[]
+}
+
+export type EgresoUpdateManyWithoutUnidadVersionNestedInput = {
+  create?: Prisma.XOR<Prisma.EgresoCreateWithoutUnidadVersionInput, Prisma.EgresoUncheckedCreateWithoutUnidadVersionInput> | Prisma.EgresoCreateWithoutUnidadVersionInput[] | Prisma.EgresoUncheckedCreateWithoutUnidadVersionInput[]
+  connectOrCreate?: Prisma.EgresoCreateOrConnectWithoutUnidadVersionInput | Prisma.EgresoCreateOrConnectWithoutUnidadVersionInput[]
+  upsert?: Prisma.EgresoUpsertWithWhereUniqueWithoutUnidadVersionInput | Prisma.EgresoUpsertWithWhereUniqueWithoutUnidadVersionInput[]
+  createMany?: Prisma.EgresoCreateManyUnidadVersionInputEnvelope
+  set?: Prisma.EgresoWhereUniqueInput | Prisma.EgresoWhereUniqueInput[]
+  disconnect?: Prisma.EgresoWhereUniqueInput | Prisma.EgresoWhereUniqueInput[]
+  delete?: Prisma.EgresoWhereUniqueInput | Prisma.EgresoWhereUniqueInput[]
+  connect?: Prisma.EgresoWhereUniqueInput | Prisma.EgresoWhereUniqueInput[]
+  update?: Prisma.EgresoUpdateWithWhereUniqueWithoutUnidadVersionInput | Prisma.EgresoUpdateWithWhereUniqueWithoutUnidadVersionInput[]
+  updateMany?: Prisma.EgresoUpdateManyWithWhereWithoutUnidadVersionInput | Prisma.EgresoUpdateManyWithWhereWithoutUnidadVersionInput[]
+  deleteMany?: Prisma.EgresoScalarWhereInput | Prisma.EgresoScalarWhereInput[]
+}
+
+export type EgresoUncheckedUpdateManyWithoutUnidadVersionNestedInput = {
+  create?: Prisma.XOR<Prisma.EgresoCreateWithoutUnidadVersionInput, Prisma.EgresoUncheckedCreateWithoutUnidadVersionInput> | Prisma.EgresoCreateWithoutUnidadVersionInput[] | Prisma.EgresoUncheckedCreateWithoutUnidadVersionInput[]
+  connectOrCreate?: Prisma.EgresoCreateOrConnectWithoutUnidadVersionInput | Prisma.EgresoCreateOrConnectWithoutUnidadVersionInput[]
+  upsert?: Prisma.EgresoUpsertWithWhereUniqueWithoutUnidadVersionInput | Prisma.EgresoUpsertWithWhereUniqueWithoutUnidadVersionInput[]
+  createMany?: Prisma.EgresoCreateManyUnidadVersionInputEnvelope
+  set?: Prisma.EgresoWhereUniqueInput | Prisma.EgresoWhereUniqueInput[]
+  disconnect?: Prisma.EgresoWhereUniqueInput | Prisma.EgresoWhereUniqueInput[]
+  delete?: Prisma.EgresoWhereUniqueInput | Prisma.EgresoWhereUniqueInput[]
+  connect?: Prisma.EgresoWhereUniqueInput | Prisma.EgresoWhereUniqueInput[]
+  update?: Prisma.EgresoUpdateWithWhereUniqueWithoutUnidadVersionInput | Prisma.EgresoUpdateWithWhereUniqueWithoutUnidadVersionInput[]
+  updateMany?: Prisma.EgresoUpdateManyWithWhereWithoutUnidadVersionInput | Prisma.EgresoUpdateManyWithWhereWithoutUnidadVersionInput[]
   deleteMany?: Prisma.EgresoScalarWhereInput | Prisma.EgresoScalarWhereInput[]
 }
 
@@ -1140,6 +1212,7 @@ export type EgresoCreateWithoutUnidadInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutEgresosInput
+  unidadVersion: Prisma.UnidadVersionCreateNestedOneWithoutEgresosInput
   solicitante: Prisma.UsuarioCreateNestedOneWithoutEgresosSolicitadosInput
   entregadoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosEntregadosInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutEgresosEntregadosInput
@@ -1156,6 +1229,7 @@ export type EgresoUncheckedCreateWithoutUnidadInput = {
   numero?: number | null
   gestion?: number | null
   almacenId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -1210,6 +1284,7 @@ export type EgresoScalarWhereInput = {
   gestion?: Prisma.IntNullableFilter<"Egreso"> | number | null
   almacenId?: Prisma.IntFilter<"Egreso"> | number
   unidadId?: Prisma.IntFilter<"Egreso"> | number
+  unidadVersionId?: Prisma.IntFilter<"Egreso"> | number
   solicitanteId?: Prisma.IntFilter<"Egreso"> | number
   justificacion?: Prisma.StringFilter<"Egreso"> | string
   reservaDesde?: Prisma.DateTimeFilter<"Egreso"> | Date | string
@@ -1225,6 +1300,81 @@ export type EgresoScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Egreso"> | Date | string
 }
 
+export type EgresoCreateWithoutUnidadVersionInput = {
+  estado?: $Enums.EstadoEgreso
+  numero?: number | null
+  gestion?: number | null
+  justificacion: string
+  reservaDesde?: Date | string
+  fechaEnvio?: Date | string | null
+  fechaEntrega?: Date | string | null
+  anuladoEn?: Date | string | null
+  motivoAnulacion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  almacen: Prisma.AlmacenCreateNestedOneWithoutEgresosInput
+  unidad: Prisma.UnidadCreateNestedOneWithoutEgresosInput
+  solicitante: Prisma.UsuarioCreateNestedOneWithoutEgresosSolicitadosInput
+  entregadoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosEntregadosInput
+  entregadoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutEgresosEntregadosInput
+  anuladoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosAnuladosInput
+  anuladoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutEgresosAnuladosInput
+  detalles?: Prisma.EgresoDetalleCreateNestedManyWithoutEgresoInput
+  historial?: Prisma.EgresoHistorialCreateNestedManyWithoutEgresoInput
+  movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutEgresoInput
+}
+
+export type EgresoUncheckedCreateWithoutUnidadVersionInput = {
+  id?: number
+  estado?: $Enums.EstadoEgreso
+  numero?: number | null
+  gestion?: number | null
+  almacenId: number
+  unidadId: number
+  solicitanteId: number
+  justificacion: string
+  reservaDesde?: Date | string
+  fechaEnvio?: Date | string | null
+  fechaEntrega?: Date | string | null
+  entregadoPorId?: number | null
+  entregadoPorAsignacionId?: number | null
+  anuladoPorId?: number | null
+  anuladoPorAsignacionId?: number | null
+  anuladoEn?: Date | string | null
+  motivoAnulacion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  detalles?: Prisma.EgresoDetalleUncheckedCreateNestedManyWithoutEgresoInput
+  historial?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutEgresoInput
+  movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutEgresoInput
+}
+
+export type EgresoCreateOrConnectWithoutUnidadVersionInput = {
+  where: Prisma.EgresoWhereUniqueInput
+  create: Prisma.XOR<Prisma.EgresoCreateWithoutUnidadVersionInput, Prisma.EgresoUncheckedCreateWithoutUnidadVersionInput>
+}
+
+export type EgresoCreateManyUnidadVersionInputEnvelope = {
+  data: Prisma.EgresoCreateManyUnidadVersionInput | Prisma.EgresoCreateManyUnidadVersionInput[]
+  skipDuplicates?: boolean
+}
+
+export type EgresoUpsertWithWhereUniqueWithoutUnidadVersionInput = {
+  where: Prisma.EgresoWhereUniqueInput
+  update: Prisma.XOR<Prisma.EgresoUpdateWithoutUnidadVersionInput, Prisma.EgresoUncheckedUpdateWithoutUnidadVersionInput>
+  create: Prisma.XOR<Prisma.EgresoCreateWithoutUnidadVersionInput, Prisma.EgresoUncheckedCreateWithoutUnidadVersionInput>
+}
+
+export type EgresoUpdateWithWhereUniqueWithoutUnidadVersionInput = {
+  where: Prisma.EgresoWhereUniqueInput
+  data: Prisma.XOR<Prisma.EgresoUpdateWithoutUnidadVersionInput, Prisma.EgresoUncheckedUpdateWithoutUnidadVersionInput>
+}
+
+export type EgresoUpdateManyWithWhereWithoutUnidadVersionInput = {
+  where: Prisma.EgresoScalarWhereInput
+  data: Prisma.XOR<Prisma.EgresoUpdateManyMutationInput, Prisma.EgresoUncheckedUpdateManyWithoutUnidadVersionInput>
+}
+
 export type EgresoCreateWithoutAlmacenInput = {
   estado?: $Enums.EstadoEgreso
   numero?: number | null
@@ -1238,6 +1388,7 @@ export type EgresoCreateWithoutAlmacenInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   unidad: Prisma.UnidadCreateNestedOneWithoutEgresosInput
+  unidadVersion: Prisma.UnidadVersionCreateNestedOneWithoutEgresosInput
   solicitante: Prisma.UsuarioCreateNestedOneWithoutEgresosSolicitadosInput
   entregadoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosEntregadosInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutEgresosEntregadosInput
@@ -1254,6 +1405,7 @@ export type EgresoUncheckedCreateWithoutAlmacenInput = {
   numero?: number | null
   gestion?: number | null
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -1312,6 +1464,7 @@ export type EgresoCreateWithoutSolicitanteInput = {
   updatedAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutEgresosInput
   unidad: Prisma.UnidadCreateNestedOneWithoutEgresosInput
+  unidadVersion: Prisma.UnidadVersionCreateNestedOneWithoutEgresosInput
   entregadoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosEntregadosInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutEgresosEntregadosInput
   anuladoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosAnuladosInput
@@ -1328,6 +1481,7 @@ export type EgresoUncheckedCreateWithoutSolicitanteInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   justificacion: string
   reservaDesde?: Date | string
   fechaEnvio?: Date | string | null
@@ -1369,6 +1523,7 @@ export type EgresoCreateWithoutEntregadoPorInput = {
   updatedAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutEgresosInput
   unidad: Prisma.UnidadCreateNestedOneWithoutEgresosInput
+  unidadVersion: Prisma.UnidadVersionCreateNestedOneWithoutEgresosInput
   solicitante: Prisma.UsuarioCreateNestedOneWithoutEgresosSolicitadosInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutEgresosEntregadosInput
   anuladoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosAnuladosInput
@@ -1385,6 +1540,7 @@ export type EgresoUncheckedCreateWithoutEntregadoPorInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -1426,6 +1582,7 @@ export type EgresoCreateWithoutAnuladoPorInput = {
   updatedAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutEgresosInput
   unidad: Prisma.UnidadCreateNestedOneWithoutEgresosInput
+  unidadVersion: Prisma.UnidadVersionCreateNestedOneWithoutEgresosInput
   solicitante: Prisma.UsuarioCreateNestedOneWithoutEgresosSolicitadosInput
   entregadoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosEntregadosInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutEgresosEntregadosInput
@@ -1442,6 +1599,7 @@ export type EgresoUncheckedCreateWithoutAnuladoPorInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -1531,6 +1689,7 @@ export type EgresoCreateWithoutEntregadoPorAsignacionInput = {
   updatedAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutEgresosInput
   unidad: Prisma.UnidadCreateNestedOneWithoutEgresosInput
+  unidadVersion: Prisma.UnidadVersionCreateNestedOneWithoutEgresosInput
   solicitante: Prisma.UsuarioCreateNestedOneWithoutEgresosSolicitadosInput
   entregadoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosEntregadosInput
   anuladoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosAnuladosInput
@@ -1547,6 +1706,7 @@ export type EgresoUncheckedCreateWithoutEntregadoPorAsignacionInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -1588,6 +1748,7 @@ export type EgresoCreateWithoutAnuladoPorAsignacionInput = {
   updatedAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutEgresosInput
   unidad: Prisma.UnidadCreateNestedOneWithoutEgresosInput
+  unidadVersion: Prisma.UnidadVersionCreateNestedOneWithoutEgresosInput
   solicitante: Prisma.UsuarioCreateNestedOneWithoutEgresosSolicitadosInput
   entregadoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosEntregadosInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutEgresosEntregadosInput
@@ -1604,6 +1765,7 @@ export type EgresoUncheckedCreateWithoutAnuladoPorAsignacionInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -1677,6 +1839,7 @@ export type EgresoCreateWithoutMovimientosInput = {
   updatedAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutEgresosInput
   unidad: Prisma.UnidadCreateNestedOneWithoutEgresosInput
+  unidadVersion: Prisma.UnidadVersionCreateNestedOneWithoutEgresosInput
   solicitante: Prisma.UsuarioCreateNestedOneWithoutEgresosSolicitadosInput
   entregadoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosEntregadosInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutEgresosEntregadosInput
@@ -1693,6 +1856,7 @@ export type EgresoUncheckedCreateWithoutMovimientosInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -1740,6 +1904,7 @@ export type EgresoUpdateWithoutMovimientosInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutEgresosNestedInput
   unidad?: Prisma.UnidadUpdateOneRequiredWithoutEgresosNestedInput
+  unidadVersion?: Prisma.UnidadVersionUpdateOneRequiredWithoutEgresosNestedInput
   solicitante?: Prisma.UsuarioUpdateOneRequiredWithoutEgresosSolicitadosNestedInput
   entregadoPor?: Prisma.UsuarioUpdateOneWithoutEgresosEntregadosNestedInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutEgresosEntregadosNestedInput
@@ -1756,6 +1921,7 @@ export type EgresoUncheckedUpdateWithoutMovimientosInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1787,6 +1953,7 @@ export type EgresoCreateWithoutDetallesInput = {
   updatedAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutEgresosInput
   unidad: Prisma.UnidadCreateNestedOneWithoutEgresosInput
+  unidadVersion: Prisma.UnidadVersionCreateNestedOneWithoutEgresosInput
   solicitante: Prisma.UsuarioCreateNestedOneWithoutEgresosSolicitadosInput
   entregadoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosEntregadosInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutEgresosEntregadosInput
@@ -1803,6 +1970,7 @@ export type EgresoUncheckedCreateWithoutDetallesInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -1850,6 +2018,7 @@ export type EgresoUpdateWithoutDetallesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutEgresosNestedInput
   unidad?: Prisma.UnidadUpdateOneRequiredWithoutEgresosNestedInput
+  unidadVersion?: Prisma.UnidadVersionUpdateOneRequiredWithoutEgresosNestedInput
   solicitante?: Prisma.UsuarioUpdateOneRequiredWithoutEgresosSolicitadosNestedInput
   entregadoPor?: Prisma.UsuarioUpdateOneWithoutEgresosEntregadosNestedInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutEgresosEntregadosNestedInput
@@ -1866,6 +2035,7 @@ export type EgresoUncheckedUpdateWithoutDetallesInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1897,6 +2067,7 @@ export type EgresoCreateWithoutHistorialInput = {
   updatedAt?: Date | string
   almacen: Prisma.AlmacenCreateNestedOneWithoutEgresosInput
   unidad: Prisma.UnidadCreateNestedOneWithoutEgresosInput
+  unidadVersion: Prisma.UnidadVersionCreateNestedOneWithoutEgresosInput
   solicitante: Prisma.UsuarioCreateNestedOneWithoutEgresosSolicitadosInput
   entregadoPor?: Prisma.UsuarioCreateNestedOneWithoutEgresosEntregadosInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutEgresosEntregadosInput
@@ -1913,6 +2084,7 @@ export type EgresoUncheckedCreateWithoutHistorialInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -1960,6 +2132,7 @@ export type EgresoUpdateWithoutHistorialInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutEgresosNestedInput
   unidad?: Prisma.UnidadUpdateOneRequiredWithoutEgresosNestedInput
+  unidadVersion?: Prisma.UnidadVersionUpdateOneRequiredWithoutEgresosNestedInput
   solicitante?: Prisma.UsuarioUpdateOneRequiredWithoutEgresosSolicitadosNestedInput
   entregadoPor?: Prisma.UsuarioUpdateOneWithoutEgresosEntregadosNestedInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutEgresosEntregadosNestedInput
@@ -1976,6 +2149,7 @@ export type EgresoUncheckedUpdateWithoutHistorialInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1999,6 +2173,7 @@ export type EgresoCreateManyUnidadInput = {
   numero?: number | null
   gestion?: number | null
   almacenId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -2027,6 +2202,7 @@ export type EgresoUpdateWithoutUnidadInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutEgresosNestedInput
+  unidadVersion?: Prisma.UnidadVersionUpdateOneRequiredWithoutEgresosNestedInput
   solicitante?: Prisma.UsuarioUpdateOneRequiredWithoutEgresosSolicitadosNestedInput
   entregadoPor?: Prisma.UsuarioUpdateOneWithoutEgresosEntregadosNestedInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutEgresosEntregadosNestedInput
@@ -2043,6 +2219,7 @@ export type EgresoUncheckedUpdateWithoutUnidadInput = {
   numero?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2067,6 +2244,100 @@ export type EgresoUncheckedUpdateManyWithoutUnidadInput = {
   numero?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
+  solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
+  justificacion?: Prisma.StringFieldUpdateOperationsInput | string
+  reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fechaEnvio?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  entregadoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  entregadoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anuladoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anuladoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EgresoCreateManyUnidadVersionInput = {
+  id?: number
+  estado?: $Enums.EstadoEgreso
+  numero?: number | null
+  gestion?: number | null
+  almacenId: number
+  unidadId: number
+  solicitanteId: number
+  justificacion: string
+  reservaDesde?: Date | string
+  fechaEnvio?: Date | string | null
+  fechaEntrega?: Date | string | null
+  entregadoPorId?: number | null
+  entregadoPorAsignacionId?: number | null
+  anuladoPorId?: number | null
+  anuladoPorAsignacionId?: number | null
+  anuladoEn?: Date | string | null
+  motivoAnulacion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EgresoUpdateWithoutUnidadVersionInput = {
+  estado?: Prisma.EnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso
+  numero?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  justificacion?: Prisma.StringFieldUpdateOperationsInput | string
+  reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fechaEnvio?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  almacen?: Prisma.AlmacenUpdateOneRequiredWithoutEgresosNestedInput
+  unidad?: Prisma.UnidadUpdateOneRequiredWithoutEgresosNestedInput
+  solicitante?: Prisma.UsuarioUpdateOneRequiredWithoutEgresosSolicitadosNestedInput
+  entregadoPor?: Prisma.UsuarioUpdateOneWithoutEgresosEntregadosNestedInput
+  entregadoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutEgresosEntregadosNestedInput
+  anuladoPor?: Prisma.UsuarioUpdateOneWithoutEgresosAnuladosNestedInput
+  anuladoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutEgresosAnuladosNestedInput
+  detalles?: Prisma.EgresoDetalleUpdateManyWithoutEgresoNestedInput
+  historial?: Prisma.EgresoHistorialUpdateManyWithoutEgresoNestedInput
+  movimientos?: Prisma.MovimientoKardexUpdateManyWithoutEgresoNestedInput
+}
+
+export type EgresoUncheckedUpdateWithoutUnidadVersionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  estado?: Prisma.EnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso
+  numero?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  almacenId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
+  justificacion?: Prisma.StringFieldUpdateOperationsInput | string
+  reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fechaEnvio?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fechaEntrega?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  entregadoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  entregadoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anuladoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anuladoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  detalles?: Prisma.EgresoDetalleUncheckedUpdateManyWithoutEgresoNestedInput
+  historial?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutEgresoNestedInput
+  movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutEgresoNestedInput
+}
+
+export type EgresoUncheckedUpdateManyWithoutUnidadVersionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  estado?: Prisma.EnumEstadoEgresoFieldUpdateOperationsInput | $Enums.EstadoEgreso
+  numero?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  almacenId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2088,6 +2359,7 @@ export type EgresoCreateManyAlmacenInput = {
   numero?: number | null
   gestion?: number | null
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -2116,6 +2388,7 @@ export type EgresoUpdateWithoutAlmacenInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   unidad?: Prisma.UnidadUpdateOneRequiredWithoutEgresosNestedInput
+  unidadVersion?: Prisma.UnidadVersionUpdateOneRequiredWithoutEgresosNestedInput
   solicitante?: Prisma.UsuarioUpdateOneRequiredWithoutEgresosSolicitadosNestedInput
   entregadoPor?: Prisma.UsuarioUpdateOneWithoutEgresosEntregadosNestedInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutEgresosEntregadosNestedInput
@@ -2132,6 +2405,7 @@ export type EgresoUncheckedUpdateWithoutAlmacenInput = {
   numero?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2156,6 +2430,7 @@ export type EgresoUncheckedUpdateManyWithoutAlmacenInput = {
   numero?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2178,6 +2453,7 @@ export type EgresoCreateManySolicitanteInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   justificacion: string
   reservaDesde?: Date | string
   fechaEnvio?: Date | string | null
@@ -2199,6 +2475,7 @@ export type EgresoCreateManyEntregadoPorInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -2220,6 +2497,7 @@ export type EgresoCreateManyAnuladoPorInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -2248,6 +2526,7 @@ export type EgresoUpdateWithoutSolicitanteInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutEgresosNestedInput
   unidad?: Prisma.UnidadUpdateOneRequiredWithoutEgresosNestedInput
+  unidadVersion?: Prisma.UnidadVersionUpdateOneRequiredWithoutEgresosNestedInput
   entregadoPor?: Prisma.UsuarioUpdateOneWithoutEgresosEntregadosNestedInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutEgresosEntregadosNestedInput
   anuladoPor?: Prisma.UsuarioUpdateOneWithoutEgresosAnuladosNestedInput
@@ -2264,6 +2543,7 @@ export type EgresoUncheckedUpdateWithoutSolicitanteInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fechaEnvio?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2288,6 +2568,7 @@ export type EgresoUncheckedUpdateManyWithoutSolicitanteInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fechaEnvio?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2316,6 +2597,7 @@ export type EgresoUpdateWithoutEntregadoPorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutEgresosNestedInput
   unidad?: Prisma.UnidadUpdateOneRequiredWithoutEgresosNestedInput
+  unidadVersion?: Prisma.UnidadVersionUpdateOneRequiredWithoutEgresosNestedInput
   solicitante?: Prisma.UsuarioUpdateOneRequiredWithoutEgresosSolicitadosNestedInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutEgresosEntregadosNestedInput
   anuladoPor?: Prisma.UsuarioUpdateOneWithoutEgresosAnuladosNestedInput
@@ -2332,6 +2614,7 @@ export type EgresoUncheckedUpdateWithoutEntregadoPorInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2356,6 +2639,7 @@ export type EgresoUncheckedUpdateManyWithoutEntregadoPorInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2384,6 +2668,7 @@ export type EgresoUpdateWithoutAnuladoPorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutEgresosNestedInput
   unidad?: Prisma.UnidadUpdateOneRequiredWithoutEgresosNestedInput
+  unidadVersion?: Prisma.UnidadVersionUpdateOneRequiredWithoutEgresosNestedInput
   solicitante?: Prisma.UsuarioUpdateOneRequiredWithoutEgresosSolicitadosNestedInput
   entregadoPor?: Prisma.UsuarioUpdateOneWithoutEgresosEntregadosNestedInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutEgresosEntregadosNestedInput
@@ -2400,6 +2685,7 @@ export type EgresoUncheckedUpdateWithoutAnuladoPorInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2424,6 +2710,7 @@ export type EgresoUncheckedUpdateManyWithoutAnuladoPorInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2445,6 +2732,7 @@ export type EgresoCreateManyEntregadoPorAsignacionInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -2466,6 +2754,7 @@ export type EgresoCreateManyAnuladoPorAsignacionInput = {
   gestion?: number | null
   almacenId: number
   unidadId: number
+  unidadVersionId: number
   solicitanteId: number
   justificacion: string
   reservaDesde?: Date | string
@@ -2494,6 +2783,7 @@ export type EgresoUpdateWithoutEntregadoPorAsignacionInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutEgresosNestedInput
   unidad?: Prisma.UnidadUpdateOneRequiredWithoutEgresosNestedInput
+  unidadVersion?: Prisma.UnidadVersionUpdateOneRequiredWithoutEgresosNestedInput
   solicitante?: Prisma.UsuarioUpdateOneRequiredWithoutEgresosSolicitadosNestedInput
   entregadoPor?: Prisma.UsuarioUpdateOneWithoutEgresosEntregadosNestedInput
   anuladoPor?: Prisma.UsuarioUpdateOneWithoutEgresosAnuladosNestedInput
@@ -2510,6 +2800,7 @@ export type EgresoUncheckedUpdateWithoutEntregadoPorAsignacionInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2534,6 +2825,7 @@ export type EgresoUncheckedUpdateManyWithoutEntregadoPorAsignacionInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2562,6 +2854,7 @@ export type EgresoUpdateWithoutAnuladoPorAsignacionInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   almacen?: Prisma.AlmacenUpdateOneRequiredWithoutEgresosNestedInput
   unidad?: Prisma.UnidadUpdateOneRequiredWithoutEgresosNestedInput
+  unidadVersion?: Prisma.UnidadVersionUpdateOneRequiredWithoutEgresosNestedInput
   solicitante?: Prisma.UsuarioUpdateOneRequiredWithoutEgresosSolicitadosNestedInput
   entregadoPor?: Prisma.UsuarioUpdateOneWithoutEgresosEntregadosNestedInput
   entregadoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutEgresosEntregadosNestedInput
@@ -2578,6 +2871,7 @@ export type EgresoUncheckedUpdateWithoutAnuladoPorAsignacionInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2602,6 +2896,7 @@ export type EgresoUncheckedUpdateManyWithoutAnuladoPorAsignacionInput = {
   gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   almacenId?: Prisma.IntFieldUpdateOperationsInput | number
   unidadId?: Prisma.IntFieldUpdateOperationsInput | number
+  unidadVersionId?: Prisma.IntFieldUpdateOperationsInput | number
   solicitanteId?: Prisma.IntFieldUpdateOperationsInput | number
   justificacion?: Prisma.StringFieldUpdateOperationsInput | string
   reservaDesde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2672,6 +2967,7 @@ export type EgresoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   gestion?: boolean
   almacenId?: boolean
   unidadId?: boolean
+  unidadVersionId?: boolean
   solicitanteId?: boolean
   justificacion?: boolean
   reservaDesde?: boolean
@@ -2687,6 +2983,7 @@ export type EgresoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   updatedAt?: boolean
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.UnidadDefaultArgs<ExtArgs>
+  unidadVersion?: boolean | Prisma.UnidadVersionDefaultArgs<ExtArgs>
   solicitante?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
   entregadoPor?: boolean | Prisma.Egreso$entregadoPorArgs<ExtArgs>
   entregadoPorAsignacion?: boolean | Prisma.Egreso$entregadoPorAsignacionArgs<ExtArgs>
@@ -2705,6 +3002,7 @@ export type EgresoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   gestion?: boolean
   almacenId?: boolean
   unidadId?: boolean
+  unidadVersionId?: boolean
   solicitanteId?: boolean
   justificacion?: boolean
   reservaDesde?: boolean
@@ -2720,6 +3018,7 @@ export type EgresoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   updatedAt?: boolean
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.UnidadDefaultArgs<ExtArgs>
+  unidadVersion?: boolean | Prisma.UnidadVersionDefaultArgs<ExtArgs>
   solicitante?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
   entregadoPor?: boolean | Prisma.Egreso$entregadoPorArgs<ExtArgs>
   entregadoPorAsignacion?: boolean | Prisma.Egreso$entregadoPorAsignacionArgs<ExtArgs>
@@ -2734,6 +3033,7 @@ export type EgresoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   gestion?: boolean
   almacenId?: boolean
   unidadId?: boolean
+  unidadVersionId?: boolean
   solicitanteId?: boolean
   justificacion?: boolean
   reservaDesde?: boolean
@@ -2749,6 +3049,7 @@ export type EgresoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   updatedAt?: boolean
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.UnidadDefaultArgs<ExtArgs>
+  unidadVersion?: boolean | Prisma.UnidadVersionDefaultArgs<ExtArgs>
   solicitante?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
   entregadoPor?: boolean | Prisma.Egreso$entregadoPorArgs<ExtArgs>
   entregadoPorAsignacion?: boolean | Prisma.Egreso$entregadoPorAsignacionArgs<ExtArgs>
@@ -2763,6 +3064,7 @@ export type EgresoSelectScalar = {
   gestion?: boolean
   almacenId?: boolean
   unidadId?: boolean
+  unidadVersionId?: boolean
   solicitanteId?: boolean
   justificacion?: boolean
   reservaDesde?: boolean
@@ -2778,10 +3080,11 @@ export type EgresoSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EgresoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "estado" | "numero" | "gestion" | "almacenId" | "unidadId" | "solicitanteId" | "justificacion" | "reservaDesde" | "fechaEnvio" | "fechaEntrega" | "entregadoPorId" | "entregadoPorAsignacionId" | "anuladoPorId" | "anuladoPorAsignacionId" | "anuladoEn" | "motivoAnulacion" | "createdAt" | "updatedAt", ExtArgs["result"]["egreso"]>
+export type EgresoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "estado" | "numero" | "gestion" | "almacenId" | "unidadId" | "unidadVersionId" | "solicitanteId" | "justificacion" | "reservaDesde" | "fechaEnvio" | "fechaEntrega" | "entregadoPorId" | "entregadoPorAsignacionId" | "anuladoPorId" | "anuladoPorAsignacionId" | "anuladoEn" | "motivoAnulacion" | "createdAt" | "updatedAt", ExtArgs["result"]["egreso"]>
 export type EgresoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.UnidadDefaultArgs<ExtArgs>
+  unidadVersion?: boolean | Prisma.UnidadVersionDefaultArgs<ExtArgs>
   solicitante?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
   entregadoPor?: boolean | Prisma.Egreso$entregadoPorArgs<ExtArgs>
   entregadoPorAsignacion?: boolean | Prisma.Egreso$entregadoPorAsignacionArgs<ExtArgs>
@@ -2795,6 +3098,7 @@ export type EgresoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type EgresoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.UnidadDefaultArgs<ExtArgs>
+  unidadVersion?: boolean | Prisma.UnidadVersionDefaultArgs<ExtArgs>
   solicitante?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
   entregadoPor?: boolean | Prisma.Egreso$entregadoPorArgs<ExtArgs>
   entregadoPorAsignacion?: boolean | Prisma.Egreso$entregadoPorAsignacionArgs<ExtArgs>
@@ -2804,6 +3108,7 @@ export type EgresoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type EgresoIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   unidad?: boolean | Prisma.UnidadDefaultArgs<ExtArgs>
+  unidadVersion?: boolean | Prisma.UnidadVersionDefaultArgs<ExtArgs>
   solicitante?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
   entregadoPor?: boolean | Prisma.Egreso$entregadoPorArgs<ExtArgs>
   entregadoPorAsignacion?: boolean | Prisma.Egreso$entregadoPorAsignacionArgs<ExtArgs>
@@ -2816,6 +3121,7 @@ export type $EgresoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   objects: {
     almacen: Prisma.$AlmacenPayload<ExtArgs>
     unidad: Prisma.$UnidadPayload<ExtArgs>
+    unidadVersion: Prisma.$UnidadVersionPayload<ExtArgs>
     solicitante: Prisma.$UsuarioPayload<ExtArgs>
     entregadoPor: Prisma.$UsuarioPayload<ExtArgs> | null
     entregadoPorAsignacion: Prisma.$AsignacionUsuarioPayload<ExtArgs> | null
@@ -2840,6 +3146,12 @@ export type $EgresoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
      */
     almacenId: number
     unidadId: number
+    /**
+     * Como se llamaba la unidad al crearse el pedido, renovada al PRIMER envio
+     * (cuando nace el documento): es lo que se muestra e imprime. `unidadId`
+     * sigue mandando para el alcance y la aprobacion (ver UnidadVersion).
+     */
+    unidadVersionId: number
     solicitanteId: number
     /**
      * Para que se pide el material. Reemplaza al campo "actividad" del sistema
@@ -3259,6 +3571,7 @@ export interface Prisma__EgresoClient<T, Null = never, ExtArgs extends runtime.T
   readonly [Symbol.toStringTag]: "PrismaPromise"
   almacen<T extends Prisma.AlmacenDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AlmacenDefaultArgs<ExtArgs>>): Prisma.Prisma__AlmacenClient<runtime.Types.Result.GetResult<Prisma.$AlmacenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   unidad<T extends Prisma.UnidadDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UnidadDefaultArgs<ExtArgs>>): Prisma.Prisma__UnidadClient<runtime.Types.Result.GetResult<Prisma.$UnidadPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  unidadVersion<T extends Prisma.UnidadVersionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UnidadVersionDefaultArgs<ExtArgs>>): Prisma.Prisma__UnidadVersionClient<runtime.Types.Result.GetResult<Prisma.$UnidadVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   solicitante<T extends Prisma.UsuarioDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UsuarioDefaultArgs<ExtArgs>>): Prisma.Prisma__UsuarioClient<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   entregadoPor<T extends Prisma.Egreso$entregadoPorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Egreso$entregadoPorArgs<ExtArgs>>): Prisma.Prisma__UsuarioClient<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   entregadoPorAsignacion<T extends Prisma.Egreso$entregadoPorAsignacionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Egreso$entregadoPorAsignacionArgs<ExtArgs>>): Prisma.Prisma__AsignacionUsuarioClient<runtime.Types.Result.GetResult<Prisma.$AsignacionUsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -3302,6 +3615,7 @@ export interface EgresoFieldRefs {
   readonly gestion: Prisma.FieldRef<"Egreso", 'Int'>
   readonly almacenId: Prisma.FieldRef<"Egreso", 'Int'>
   readonly unidadId: Prisma.FieldRef<"Egreso", 'Int'>
+  readonly unidadVersionId: Prisma.FieldRef<"Egreso", 'Int'>
   readonly solicitanteId: Prisma.FieldRef<"Egreso", 'Int'>
   readonly justificacion: Prisma.FieldRef<"Egreso", 'String'>
   readonly reservaDesde: Prisma.FieldRef<"Egreso", 'DateTime'>

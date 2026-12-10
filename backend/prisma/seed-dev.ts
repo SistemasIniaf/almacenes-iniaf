@@ -5,6 +5,7 @@ import * as bcrypt from 'bcrypt';
 
 import { PrismaClient } from '../src/generated/prisma/client';
 import { opcionesConexion } from '../src/prisma/opciones-conexion';
+import { abrirVersiones } from '../src/common/unidad/version-unidad';
 import { Rol } from '../src/generated/prisma/enums';
 
 /**
@@ -210,6 +211,13 @@ async function main() {
     });
     unidadPorSigla.set(u.sigla, row.id);
   }
+  // Una version por unidad nueva o cambiada (ver UnidadVersion).
+  await abrirVersiones(
+    prisma,
+    [...unidadPorSigla.values()],
+    'SEED DE DESARROLLO',
+    null,
+  );
 
   const almacenPorNombre = new Map<string, number>();
   for (const a of almacenes) {

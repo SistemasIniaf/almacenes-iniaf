@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Unidad: 'Unidad',
+  UnidadVersion: 'UnidadVersion',
   Almacen: 'Almacen',
   AlmacenUnidad: 'AlmacenUnidad',
   Usuario: 'Usuario',
@@ -106,6 +107,26 @@ export const UnidadScalarFieldEnum = {
 } as const
 
 export type UnidadScalarFieldEnum = (typeof UnidadScalarFieldEnum)[keyof typeof UnidadScalarFieldEnum]
+
+
+export const UnidadVersionScalarFieldEnum = {
+  id: 'id',
+  unidadId: 'unidadId',
+  nombre: 'nombre',
+  sigla: 'sigla',
+  grupo: 'grupo',
+  activo: 'activo',
+  padreId: 'padreId',
+  unidadAprobadoraId: 'unidadAprobadoraId',
+  desde: 'desde',
+  hasta: 'hasta',
+  motivo: 'motivo',
+  registradoPorId: 'registradoPorId',
+  registradoPorAsignacionId: 'registradoPorAsignacionId',
+  createdAt: 'createdAt'
+} as const
+
+export type UnidadVersionScalarFieldEnum = (typeof UnidadVersionScalarFieldEnum)[keyof typeof UnidadVersionScalarFieldEnum]
 
 
 export const AlmacenScalarFieldEnum = {
@@ -262,6 +283,7 @@ export const IngresoScalarFieldEnum = {
   fuenteFinanciamientoId: 'fuenteFinanciamientoId',
   responsableConformidadId: 'responsableConformidadId',
   unidadSolicitanteId: 'unidadSolicitanteId',
+  unidadSolicitanteVersionId: 'unidadSolicitanteVersionId',
   registradoPorId: 'registradoPorId',
   registradoPorAsignacionId: 'registradoPorAsignacionId',
   anuladoPorId: 'anuladoPorId',
@@ -320,6 +342,7 @@ export const EgresoScalarFieldEnum = {
   gestion: 'gestion',
   almacenId: 'almacenId',
   unidadId: 'unidadId',
+  unidadVersionId: 'unidadVersionId',
   solicitanteId: 'solicitanteId',
   justificacion: 'justificacion',
   reservaDesde: 'reservaDesde',

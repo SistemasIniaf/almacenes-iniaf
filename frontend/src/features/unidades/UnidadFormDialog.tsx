@@ -19,6 +19,7 @@ import type { ComboboxOption } from "@/components/form/ComboboxField"
 import { InputField } from "@/components/form/InputField"
 import { SelectField } from "@/components/form/SelectField"
 import {
+  cambiosDeOrganigrama,
   NUEVO_GRUPO,
   padreIdToForm,
   padreIdToPayload,
@@ -33,7 +34,10 @@ import {
 } from "@/features/unidades/useUnidades"
 import { useUsuarios } from "@/features/usuarios/useUsuarios"
 
-import type { UnidadFormValues } from "@/features/unidades/unidades.schema"
+import type {
+  UnidadFormValues,
+  UnidadOriginal,
+} from "@/features/unidades/unidades.schema"
 import type { UnidadArbol } from "@/features/unidades/unidades.types"
 
 interface UnidadFormDialogProps {
@@ -51,6 +55,7 @@ const VALORES_INICIALES: UnidadFormValues = {
   unidadAprobadoraId: "",
   grupo: "",
   grupoNuevo: "",
+  motivo: "",
 }
 
 export function UnidadFormDialog({
@@ -74,15 +79,43 @@ export function UnidadFormDialog({
     [aprobadoresPagina]
   )
 
-  const { control, handleSubmit, reset, setValue } =
-    useForm<UnidadFormValues>({
-      resolver: zodResolver(unidadSchema(esEdicion)),
-      defaultValues: VALORES_INICIALES,
-    })
+  // Lo que tenía la unidad al abrir: contra eso se decide si el cambio es de
+  // ORGANIGRAMA (nombre, sigla, «Depende de», baja) y pide motivo.
+  const original = useMemo<UnidadOriginal | null>(
+    () =>
+      unidad
+        ? {
+            nombre: unidad.nombre,
+            sigla: unidad.sigla,
+            padreId: padreIdToForm(unidad.padreId),
+            activo: unidad.activo,
+          }
+        : null,
+    [unidad]
+  )
+
+  const { control, handleSubmit, reset, setValue } = useForm<UnidadFormValues>({
+    resolver: zodResolver(unidadSchema(esEdicion, original)),
+    defaultValues: VALORES_INICIALES,
+  })
 
   const padreIdSeleccionado = useWatch({ control, name: "padreId" })
   const grupoSeleccionado = useWatch({ control, name: "grupo" })
   const esRaiz = padreIdSeleccionado === ""
+  const [nombreActual, siglaActual, activoActual] = useWatch({
+    control,
+    name: ["nombre", "sigla", "activo"],
+  })
+  const cambios = cambiosDeOrganigrama(
+    {
+      nombre: nombreActual ?? "",
+      sigla: siglaActual ?? "",
+      padreId: padreIdSeleccionado ?? "",
+      activo: activoActual ?? true,
+    },
+    original
+  )
+  const pideMotivo = cambios.length > 0
 
   // Opciones del select de grupo: los existentes + "crear uno nuevo".
   const opcionesGrupo = [
@@ -104,6 +137,7 @@ export function UnidadFormDialog({
             unidadAprobadoraId: padreIdToForm(unidad.unidadAprobadoraId),
             grupo: unidad.grupo ?? "",
             grupoNuevo: "",
+            motivo: "",
           }
         : VALORES_INICIALES
     )
@@ -146,7 +180,10 @@ export function UnidadFormDialog({
   // titular o se designa otro aprobador en esa unidad, la delegación sigue sola.
   // Solo aparecen unidades con aprobador activo, que por regla no delegan: no
   // hay cadenas (el backend lo valida igual).
-  const unidadAprobadoraActual = useWatch({ control, name: "unidadAprobadoraId" })
+  const unidadAprobadoraActual = useWatch({
+    control,
+    name: "unidadAprobadoraId",
+  })
   const opcionesAprobadora = useMemo(() => {
     const opciones: ComboboxOption[] = aprobadores
       .filter((a) => a.unidadId !== unidad?.id)
@@ -197,7 +234,13 @@ export function UnidadFormDialog({
             : "Creá después un aprobador en esta unidad, o elegí uno de la lista",
         }
     return [sinDelegar, ...opciones]
-  }, [aprobadores, unidadesParaSelector, unidad, unidadAprobadoraActual, esEdicion])
+  }, [
+    aprobadores,
+    unidadesParaSelector,
+    unidad,
+    unidadAprobadoraActual,
+    esEdicion,
+  ])
 
   /**
    * Al CREAR una unidad hija se propone el aprobador del padre: el suyo propio
@@ -225,6 +268,8 @@ export function UnidadFormDialog({
         activo: values.activo,
         padreId: padreIdToPayload(values.padreId),
         unidadAprobadoraId: padreIdToPayload(values.unidadAprobadoraId),
+        // Vacío no viaja: el backend lo pide solo si el cambio es de organigrama.
+        ...(values.motivo.trim() ? { motivo: values.motivo.trim() } : {}),
       }
 
       if (esEdicion) {
@@ -357,6 +402,26 @@ export function UnidadFormDialog({
               disabled={guardando}
               description="Las unidades inactivas no se pueden asignar a usuarios."
             />
+
+            {/* Motivo: al crear es opcional; al editar aparece (y es
+                obligatorio) recién cuando el cambio es de ORGANIGRAMA. Queda en
+                la historia de la unidad. Los pedidos e ingresos ya emitidos
+                conservan el nombre que tenían. */}
+            {(!esEdicion || pideMotivo) && (
+              <InputField
+                name="motivo"
+                label={esEdicion ? "Motivo del cambio" : "Motivo del alta"}
+                control={control}
+                placeholder="MOF 2027, RA Nº 12/2027"
+                disabled={guardando}
+                required={esEdicion}
+                description={
+                  esEdicion
+                    ? `Cambia: ${cambios.join(", ")}. Queda en la historia de la unidad; los pedidos e ingresos anteriores conservan el nombre que tenían.`
+                    : "Opcional. Queda en la historia de la unidad."
+                }
+              />
+            )}
 
             <DialogFooter className="mt-2">
               <Button

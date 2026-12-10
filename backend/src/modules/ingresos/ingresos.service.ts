@@ -40,6 +40,11 @@ import {
   conFirmantes,
   FIRMA,
 } from '../../common/firma/firma';
+import {
+  conUnidadesEmitidas,
+  UNIDAD_EMITIDA,
+  versionVigenteUnidad,
+} from '../../common/unidad/version-unidad';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
 import { AnularIngresoDto } from './dto/anular-ingreso.dto';
@@ -178,7 +183,9 @@ const ingresoFullSelect = {
   proveedor: { select: { id: true, nombre: true, nit: true } },
   fuenteFinanciamiento: { select: { id: true, nombre: true } },
   responsableConformidad: { select: { id: true, nombre: true, cargo: true } },
-  unidadSolicitante: { select: { id: true, nombre: true, sigla: true } },
+  // Como se llamaba la unidad al registrarse (ver common/unidad):
+  // `conUnidadesEmitidas` la devuelve como `unidadSolicitante`.
+  unidadSolicitanteVersion: UNIDAD_EMITIDA,
   // La PERSONA que firmo, no el titular de hoy de la cuenta (ver
   // common/firma): `conFirmantes` las devuelve como `registradoPor` / `anuladoPor`.
   registradoPorAsignacion: FIRMA,
@@ -327,7 +334,7 @@ export class IngresosService {
       throw new NotFoundException(`No existe el ingreso con id ${id}`);
     }
     await this.verificarScope(ingreso.almacenId, user);
-    return conFirmantes(ingreso);
+    return conUnidadesEmitidas(conFirmantes(ingreso));
   }
 
   // ---------------------------------------------------------------------------
@@ -386,6 +393,10 @@ export class IngresosService {
           registradoPorId: user.id,
           registradoPorAsignacionId: await asignacionVigente(tx, user.id),
           ...this.datosDesdeDto(dto),
+          unidadSolicitanteVersionId:
+            dto.unidadSolicitanteId != null
+              ? await versionVigenteUnidad(tx, dto.unidadSolicitanteId)
+              : null,
         },
         select: { id: true },
       });
@@ -480,6 +491,17 @@ export class IngresosService {
         data: {
           ...this.datosDesdeDto(dto),
           ...(nuevaFecha ? { fechaIngreso: nuevaFecha } : {}),
+          // Cambiar la unidad solicitante toma su nombre de HOY; reenviar la
+          // misma conserva el que tenia al registrarse (ver common/unidad).
+          ...(dto.unidadSolicitanteId !== undefined &&
+          dto.unidadSolicitanteId !== existente.unidadSolicitanteId
+            ? {
+                unidadSolicitanteVersionId:
+                  dto.unidadSolicitanteId != null
+                    ? await versionVigenteUnidad(tx, dto.unidadSolicitanteId)
+                    : null,
+              }
+            : {}),
         },
       });
 
@@ -792,6 +814,8 @@ export class IngresosService {
         almacenId: true,
         // Lo necesita el update para saber si el responsable CAMBIO (ver abajo).
         responsableConformidadId: true,
+        // Para saber si la unidad solicitante CAMBIO (y tomar su version de hoy).
+        unidadSolicitanteId: true,
         // Los necesita la correccion de fecha del super_admin: para saber si la
         // fecha cambio de verdad y si hay que re-estampar el correlativo.
         fechaIngreso: true,

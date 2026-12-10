@@ -266,6 +266,7 @@ export type UnidadWhereInput = {
   almacenes?: Prisma.AlmacenUnidadListRelationFilter
   ingresosSolicitados?: Prisma.IngresoListRelationFilter
   egresos?: Prisma.EgresoListRelationFilter
+  versiones?: Prisma.UnidadVersionListRelationFilter
 }
 
 export type UnidadOrderByWithRelationInput = {
@@ -286,6 +287,7 @@ export type UnidadOrderByWithRelationInput = {
   almacenes?: Prisma.AlmacenUnidadOrderByRelationAggregateInput
   ingresosSolicitados?: Prisma.IngresoOrderByRelationAggregateInput
   egresos?: Prisma.EgresoOrderByRelationAggregateInput
+  versiones?: Prisma.UnidadVersionOrderByRelationAggregateInput
 }
 
 export type UnidadWhereUniqueInput = Prisma.AtLeast<{
@@ -309,6 +311,7 @@ export type UnidadWhereUniqueInput = Prisma.AtLeast<{
   almacenes?: Prisma.AlmacenUnidadListRelationFilter
   ingresosSolicitados?: Prisma.IngresoListRelationFilter
   egresos?: Prisma.EgresoListRelationFilter
+  versiones?: Prisma.UnidadVersionListRelationFilter
 }, "id" | "nombre" | "sigla">
 
 export type UnidadOrderByWithAggregationInput = {
@@ -358,6 +361,7 @@ export type UnidadCreateInput = {
   almacenes?: Prisma.AlmacenUnidadCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadUncheckedCreateInput = {
@@ -376,6 +380,7 @@ export type UnidadUncheckedCreateInput = {
   almacenes?: Prisma.AlmacenUnidadUncheckedCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoUncheckedCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoUncheckedCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadUpdateInput = {
@@ -393,6 +398,7 @@ export type UnidadUpdateInput = {
   almacenes?: Prisma.AlmacenUnidadUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUncheckedUpdateInput = {
@@ -411,6 +417,7 @@ export type UnidadUncheckedUpdateInput = {
   almacenes?: Prisma.AlmacenUnidadUncheckedUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUncheckedUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUncheckedUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUncheckedUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadCreateManyInput = {
@@ -662,6 +669,20 @@ export type UnidadUncheckedUpdateManyWithoutUnidadAprobadoraNestedInput = {
   deleteMany?: Prisma.UnidadScalarWhereInput | Prisma.UnidadScalarWhereInput[]
 }
 
+export type UnidadCreateNestedOneWithoutVersionesInput = {
+  create?: Prisma.XOR<Prisma.UnidadCreateWithoutVersionesInput, Prisma.UnidadUncheckedCreateWithoutVersionesInput>
+  connectOrCreate?: Prisma.UnidadCreateOrConnectWithoutVersionesInput
+  connect?: Prisma.UnidadWhereUniqueInput
+}
+
+export type UnidadUpdateOneRequiredWithoutVersionesNestedInput = {
+  create?: Prisma.XOR<Prisma.UnidadCreateWithoutVersionesInput, Prisma.UnidadUncheckedCreateWithoutVersionesInput>
+  connectOrCreate?: Prisma.UnidadCreateOrConnectWithoutVersionesInput
+  upsert?: Prisma.UnidadUpsertWithoutVersionesInput
+  connect?: Prisma.UnidadWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UnidadUpdateToOneWithWhereWithoutVersionesInput, Prisma.UnidadUpdateWithoutVersionesInput>, Prisma.UnidadUncheckedUpdateWithoutVersionesInput>
+}
+
 export type UnidadCreateNestedOneWithoutAlmacenesInput = {
   create?: Prisma.XOR<Prisma.UnidadCreateWithoutAlmacenesInput, Prisma.UnidadUncheckedCreateWithoutAlmacenesInput>
   connectOrCreate?: Prisma.UnidadCreateOrConnectWithoutAlmacenesInput
@@ -736,6 +757,7 @@ export type UnidadCreateWithoutHijosInput = {
   almacenes?: Prisma.AlmacenUnidadCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadUncheckedCreateWithoutHijosInput = {
@@ -753,6 +775,7 @@ export type UnidadUncheckedCreateWithoutHijosInput = {
   almacenes?: Prisma.AlmacenUnidadUncheckedCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoUncheckedCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoUncheckedCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadCreateOrConnectWithoutHijosInput = {
@@ -774,6 +797,7 @@ export type UnidadCreateWithoutPadreInput = {
   almacenes?: Prisma.AlmacenUnidadCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadUncheckedCreateWithoutPadreInput = {
@@ -791,6 +815,7 @@ export type UnidadUncheckedCreateWithoutPadreInput = {
   almacenes?: Prisma.AlmacenUnidadUncheckedCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoUncheckedCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoUncheckedCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadCreateOrConnectWithoutPadreInput = {
@@ -817,6 +842,7 @@ export type UnidadCreateWithoutUnidadesDelegadasInput = {
   almacenes?: Prisma.AlmacenUnidadCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadUncheckedCreateWithoutUnidadesDelegadasInput = {
@@ -834,6 +860,7 @@ export type UnidadUncheckedCreateWithoutUnidadesDelegadasInput = {
   almacenes?: Prisma.AlmacenUnidadUncheckedCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoUncheckedCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoUncheckedCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadCreateOrConnectWithoutUnidadesDelegadasInput = {
@@ -855,6 +882,7 @@ export type UnidadCreateWithoutUnidadAprobadoraInput = {
   almacenes?: Prisma.AlmacenUnidadCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadUncheckedCreateWithoutUnidadAprobadoraInput = {
@@ -872,6 +900,7 @@ export type UnidadUncheckedCreateWithoutUnidadAprobadoraInput = {
   almacenes?: Prisma.AlmacenUnidadUncheckedCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoUncheckedCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoUncheckedCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadCreateOrConnectWithoutUnidadAprobadoraInput = {
@@ -909,6 +938,7 @@ export type UnidadUpdateWithoutHijosInput = {
   almacenes?: Prisma.AlmacenUnidadUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUncheckedUpdateWithoutHijosInput = {
@@ -926,6 +956,7 @@ export type UnidadUncheckedUpdateWithoutHijosInput = {
   almacenes?: Prisma.AlmacenUnidadUncheckedUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUncheckedUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUncheckedUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUncheckedUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUpsertWithWhereUniqueWithoutPadreInput = {
@@ -984,6 +1015,7 @@ export type UnidadUpdateWithoutUnidadesDelegadasInput = {
   almacenes?: Prisma.AlmacenUnidadUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUncheckedUpdateWithoutUnidadesDelegadasInput = {
@@ -1001,6 +1033,7 @@ export type UnidadUncheckedUpdateWithoutUnidadesDelegadasInput = {
   almacenes?: Prisma.AlmacenUnidadUncheckedUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUncheckedUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUncheckedUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUncheckedUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUpsertWithWhereUniqueWithoutUnidadAprobadoraInput = {
@@ -1019,6 +1052,92 @@ export type UnidadUpdateManyWithWhereWithoutUnidadAprobadoraInput = {
   data: Prisma.XOR<Prisma.UnidadUpdateManyMutationInput, Prisma.UnidadUncheckedUpdateManyWithoutUnidadAprobadoraInput>
 }
 
+export type UnidadCreateWithoutVersionesInput = {
+  nombre: string
+  sigla: string
+  activo?: boolean
+  grupo?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  padre?: Prisma.UnidadCreateNestedOneWithoutHijosInput
+  hijos?: Prisma.UnidadCreateNestedManyWithoutPadreInput
+  unidadAprobadora?: Prisma.UnidadCreateNestedOneWithoutUnidadesDelegadasInput
+  unidadesDelegadas?: Prisma.UnidadCreateNestedManyWithoutUnidadAprobadoraInput
+  usuarios?: Prisma.UsuarioCreateNestedManyWithoutUnidadInput
+  almacenes?: Prisma.AlmacenUnidadCreateNestedManyWithoutUnidadInput
+  ingresosSolicitados?: Prisma.IngresoCreateNestedManyWithoutUnidadSolicitanteInput
+  egresos?: Prisma.EgresoCreateNestedManyWithoutUnidadInput
+}
+
+export type UnidadUncheckedCreateWithoutVersionesInput = {
+  id?: number
+  nombre: string
+  sigla: string
+  activo?: boolean
+  grupo?: string | null
+  padreId?: number | null
+  unidadAprobadoraId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hijos?: Prisma.UnidadUncheckedCreateNestedManyWithoutPadreInput
+  unidadesDelegadas?: Prisma.UnidadUncheckedCreateNestedManyWithoutUnidadAprobadoraInput
+  usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutUnidadInput
+  almacenes?: Prisma.AlmacenUnidadUncheckedCreateNestedManyWithoutUnidadInput
+  ingresosSolicitados?: Prisma.IngresoUncheckedCreateNestedManyWithoutUnidadSolicitanteInput
+  egresos?: Prisma.EgresoUncheckedCreateNestedManyWithoutUnidadInput
+}
+
+export type UnidadCreateOrConnectWithoutVersionesInput = {
+  where: Prisma.UnidadWhereUniqueInput
+  create: Prisma.XOR<Prisma.UnidadCreateWithoutVersionesInput, Prisma.UnidadUncheckedCreateWithoutVersionesInput>
+}
+
+export type UnidadUpsertWithoutVersionesInput = {
+  update: Prisma.XOR<Prisma.UnidadUpdateWithoutVersionesInput, Prisma.UnidadUncheckedUpdateWithoutVersionesInput>
+  create: Prisma.XOR<Prisma.UnidadCreateWithoutVersionesInput, Prisma.UnidadUncheckedCreateWithoutVersionesInput>
+  where?: Prisma.UnidadWhereInput
+}
+
+export type UnidadUpdateToOneWithWhereWithoutVersionesInput = {
+  where?: Prisma.UnidadWhereInput
+  data: Prisma.XOR<Prisma.UnidadUpdateWithoutVersionesInput, Prisma.UnidadUncheckedUpdateWithoutVersionesInput>
+}
+
+export type UnidadUpdateWithoutVersionesInput = {
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  sigla?: Prisma.StringFieldUpdateOperationsInput | string
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  padre?: Prisma.UnidadUpdateOneWithoutHijosNestedInput
+  hijos?: Prisma.UnidadUpdateManyWithoutPadreNestedInput
+  unidadAprobadora?: Prisma.UnidadUpdateOneWithoutUnidadesDelegadasNestedInput
+  unidadesDelegadas?: Prisma.UnidadUpdateManyWithoutUnidadAprobadoraNestedInput
+  usuarios?: Prisma.UsuarioUpdateManyWithoutUnidadNestedInput
+  almacenes?: Prisma.AlmacenUnidadUpdateManyWithoutUnidadNestedInput
+  ingresosSolicitados?: Prisma.IngresoUpdateManyWithoutUnidadSolicitanteNestedInput
+  egresos?: Prisma.EgresoUpdateManyWithoutUnidadNestedInput
+}
+
+export type UnidadUncheckedUpdateWithoutVersionesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  sigla?: Prisma.StringFieldUpdateOperationsInput | string
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  padreId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  unidadAprobadoraId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hijos?: Prisma.UnidadUncheckedUpdateManyWithoutPadreNestedInput
+  unidadesDelegadas?: Prisma.UnidadUncheckedUpdateManyWithoutUnidadAprobadoraNestedInput
+  usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutUnidadNestedInput
+  almacenes?: Prisma.AlmacenUnidadUncheckedUpdateManyWithoutUnidadNestedInput
+  ingresosSolicitados?: Prisma.IngresoUncheckedUpdateManyWithoutUnidadSolicitanteNestedInput
+  egresos?: Prisma.EgresoUncheckedUpdateManyWithoutUnidadNestedInput
+}
+
 export type UnidadCreateWithoutAlmacenesInput = {
   nombre: string
   sigla: string
@@ -1033,6 +1152,7 @@ export type UnidadCreateWithoutAlmacenesInput = {
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadUncheckedCreateWithoutAlmacenesInput = {
@@ -1050,6 +1170,7 @@ export type UnidadUncheckedCreateWithoutAlmacenesInput = {
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoUncheckedCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoUncheckedCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadCreateOrConnectWithoutAlmacenesInput = {
@@ -1082,6 +1203,7 @@ export type UnidadUpdateWithoutAlmacenesInput = {
   usuarios?: Prisma.UsuarioUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUncheckedUpdateWithoutAlmacenesInput = {
@@ -1099,6 +1221,7 @@ export type UnidadUncheckedUpdateWithoutAlmacenesInput = {
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUncheckedUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUncheckedUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUncheckedUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadCreateWithoutUsuariosInput = {
@@ -1115,6 +1238,7 @@ export type UnidadCreateWithoutUsuariosInput = {
   almacenes?: Prisma.AlmacenUnidadCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadUncheckedCreateWithoutUsuariosInput = {
@@ -1132,6 +1256,7 @@ export type UnidadUncheckedCreateWithoutUsuariosInput = {
   almacenes?: Prisma.AlmacenUnidadUncheckedCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoUncheckedCreateNestedManyWithoutUnidadSolicitanteInput
   egresos?: Prisma.EgresoUncheckedCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadCreateOrConnectWithoutUsuariosInput = {
@@ -1164,6 +1289,7 @@ export type UnidadUpdateWithoutUsuariosInput = {
   almacenes?: Prisma.AlmacenUnidadUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUncheckedUpdateWithoutUsuariosInput = {
@@ -1181,6 +1307,7 @@ export type UnidadUncheckedUpdateWithoutUsuariosInput = {
   almacenes?: Prisma.AlmacenUnidadUncheckedUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUncheckedUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUncheckedUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUncheckedUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadCreateWithoutIngresosSolicitadosInput = {
@@ -1197,6 +1324,7 @@ export type UnidadCreateWithoutIngresosSolicitadosInput = {
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutUnidadInput
   almacenes?: Prisma.AlmacenUnidadCreateNestedManyWithoutUnidadInput
   egresos?: Prisma.EgresoCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadUncheckedCreateWithoutIngresosSolicitadosInput = {
@@ -1214,6 +1342,7 @@ export type UnidadUncheckedCreateWithoutIngresosSolicitadosInput = {
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutUnidadInput
   almacenes?: Prisma.AlmacenUnidadUncheckedCreateNestedManyWithoutUnidadInput
   egresos?: Prisma.EgresoUncheckedCreateNestedManyWithoutUnidadInput
+  versiones?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadCreateOrConnectWithoutIngresosSolicitadosInput = {
@@ -1246,6 +1375,7 @@ export type UnidadUpdateWithoutIngresosSolicitadosInput = {
   usuarios?: Prisma.UsuarioUpdateManyWithoutUnidadNestedInput
   almacenes?: Prisma.AlmacenUnidadUpdateManyWithoutUnidadNestedInput
   egresos?: Prisma.EgresoUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUncheckedUpdateWithoutIngresosSolicitadosInput = {
@@ -1263,6 +1393,7 @@ export type UnidadUncheckedUpdateWithoutIngresosSolicitadosInput = {
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutUnidadNestedInput
   almacenes?: Prisma.AlmacenUnidadUncheckedUpdateManyWithoutUnidadNestedInput
   egresos?: Prisma.EgresoUncheckedUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUncheckedUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadCreateWithoutEgresosInput = {
@@ -1279,6 +1410,7 @@ export type UnidadCreateWithoutEgresosInput = {
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutUnidadInput
   almacenes?: Prisma.AlmacenUnidadCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoCreateNestedManyWithoutUnidadSolicitanteInput
+  versiones?: Prisma.UnidadVersionCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadUncheckedCreateWithoutEgresosInput = {
@@ -1296,6 +1428,7 @@ export type UnidadUncheckedCreateWithoutEgresosInput = {
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutUnidadInput
   almacenes?: Prisma.AlmacenUnidadUncheckedCreateNestedManyWithoutUnidadInput
   ingresosSolicitados?: Prisma.IngresoUncheckedCreateNestedManyWithoutUnidadSolicitanteInput
+  versiones?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutUnidadInput
 }
 
 export type UnidadCreateOrConnectWithoutEgresosInput = {
@@ -1328,6 +1461,7 @@ export type UnidadUpdateWithoutEgresosInput = {
   usuarios?: Prisma.UsuarioUpdateManyWithoutUnidadNestedInput
   almacenes?: Prisma.AlmacenUnidadUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUpdateManyWithoutUnidadSolicitanteNestedInput
+  versiones?: Prisma.UnidadVersionUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUncheckedUpdateWithoutEgresosInput = {
@@ -1345,6 +1479,7 @@ export type UnidadUncheckedUpdateWithoutEgresosInput = {
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutUnidadNestedInput
   almacenes?: Prisma.AlmacenUnidadUncheckedUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUncheckedUpdateManyWithoutUnidadSolicitanteNestedInput
+  versiones?: Prisma.UnidadVersionUncheckedUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadCreateManyPadreInput = {
@@ -1383,6 +1518,7 @@ export type UnidadUpdateWithoutPadreInput = {
   almacenes?: Prisma.AlmacenUnidadUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUncheckedUpdateWithoutPadreInput = {
@@ -1400,6 +1536,7 @@ export type UnidadUncheckedUpdateWithoutPadreInput = {
   almacenes?: Prisma.AlmacenUnidadUncheckedUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUncheckedUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUncheckedUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUncheckedUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUncheckedUpdateManyWithoutPadreInput = {
@@ -1427,6 +1564,7 @@ export type UnidadUpdateWithoutUnidadAprobadoraInput = {
   almacenes?: Prisma.AlmacenUnidadUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUncheckedUpdateWithoutUnidadAprobadoraInput = {
@@ -1444,6 +1582,7 @@ export type UnidadUncheckedUpdateWithoutUnidadAprobadoraInput = {
   almacenes?: Prisma.AlmacenUnidadUncheckedUpdateManyWithoutUnidadNestedInput
   ingresosSolicitados?: Prisma.IngresoUncheckedUpdateManyWithoutUnidadSolicitanteNestedInput
   egresos?: Prisma.EgresoUncheckedUpdateManyWithoutUnidadNestedInput
+  versiones?: Prisma.UnidadVersionUncheckedUpdateManyWithoutUnidadNestedInput
 }
 
 export type UnidadUncheckedUpdateManyWithoutUnidadAprobadoraInput = {
@@ -1469,6 +1608,7 @@ export type UnidadCountOutputType = {
   almacenes: number
   ingresosSolicitados: number
   egresos: number
+  versiones: number
 }
 
 export type UnidadCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1478,6 +1618,7 @@ export type UnidadCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   almacenes?: boolean | UnidadCountOutputTypeCountAlmacenesArgs
   ingresosSolicitados?: boolean | UnidadCountOutputTypeCountIngresosSolicitadosArgs
   egresos?: boolean | UnidadCountOutputTypeCountEgresosArgs
+  versiones?: boolean | UnidadCountOutputTypeCountVersionesArgs
 }
 
 /**
@@ -1532,6 +1673,13 @@ export type UnidadCountOutputTypeCountEgresosArgs<ExtArgs extends runtime.Types.
   where?: Prisma.EgresoWhereInput
 }
 
+/**
+ * UnidadCountOutputType without action
+ */
+export type UnidadCountOutputTypeCountVersionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UnidadVersionWhereInput
+}
+
 
 export type UnidadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1551,6 +1699,7 @@ export type UnidadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   almacenes?: boolean | Prisma.Unidad$almacenesArgs<ExtArgs>
   ingresosSolicitados?: boolean | Prisma.Unidad$ingresosSolicitadosArgs<ExtArgs>
   egresos?: boolean | Prisma.Unidad$egresosArgs<ExtArgs>
+  versiones?: boolean | Prisma.Unidad$versionesArgs<ExtArgs>
   _count?: boolean | Prisma.UnidadCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["unidad"]>
 
@@ -1604,6 +1753,7 @@ export type UnidadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   almacenes?: boolean | Prisma.Unidad$almacenesArgs<ExtArgs>
   ingresosSolicitados?: boolean | Prisma.Unidad$ingresosSolicitadosArgs<ExtArgs>
   egresos?: boolean | Prisma.Unidad$egresosArgs<ExtArgs>
+  versiones?: boolean | Prisma.Unidad$versionesArgs<ExtArgs>
   _count?: boolean | Prisma.UnidadCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UnidadIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1626,6 +1776,10 @@ export type $UnidadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     almacenes: Prisma.$AlmacenUnidadPayload<ExtArgs>[]
     ingresosSolicitados: Prisma.$IngresoPayload<ExtArgs>[]
     egresos: Prisma.$EgresoPayload<ExtArgs>[]
+    /**
+     * Historia de la unidad: una fila por cada estado que tuvo (ver UnidadVersion).
+     */
+    versiones: Prisma.$UnidadVersionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -2052,6 +2206,7 @@ export interface Prisma__UnidadClient<T, Null = never, ExtArgs extends runtime.T
   almacenes<T extends Prisma.Unidad$almacenesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Unidad$almacenesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AlmacenUnidadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ingresosSolicitados<T extends Prisma.Unidad$ingresosSolicitadosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Unidad$ingresosSolicitadosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IngresoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   egresos<T extends Prisma.Unidad$egresosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Unidad$egresosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EgresoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  versiones<T extends Prisma.Unidad$versionesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Unidad$versionesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UnidadVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2670,6 +2825,30 @@ export type Unidad$egresosArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.EgresoScalarFieldEnum | Prisma.EgresoScalarFieldEnum[]
+}
+
+/**
+ * Unidad.versiones
+ */
+export type Unidad$versionesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UnidadVersion
+   */
+  select?: Prisma.UnidadVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UnidadVersion
+   */
+  omit?: Prisma.UnidadVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UnidadVersionInclude<ExtArgs> | null
+  where?: Prisma.UnidadVersionWhereInput
+  orderBy?: Prisma.UnidadVersionOrderByWithRelationInput | Prisma.UnidadVersionOrderByWithRelationInput[]
+  cursor?: Prisma.UnidadVersionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UnidadVersionScalarFieldEnum | Prisma.UnidadVersionScalarFieldEnum[]
 }
 
 /**

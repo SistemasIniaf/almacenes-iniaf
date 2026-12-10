@@ -46,4 +46,11 @@ export class CreateUnidadDto {
   @IsOptional()
   @IsInt({ message: 'La unidad aprobadora debe ser un id de unidad valido' })
   unidadAprobadoraId?: number | null;
+
+  /** Por que se crea (ej. «MOF 2027»). Opcional; queda en su historia. */
+  @IsOptional()
+  @IsString()
+  @Recortar()
+  @MaxLength(300)
+  motivo?: string;
 }

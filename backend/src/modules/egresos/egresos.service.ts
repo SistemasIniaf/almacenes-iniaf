@@ -16,6 +16,11 @@ import {
   conFirmantes,
   FIRMA,
 } from '../../common/firma/firma';
+import {
+  conUnidadesEmitidas,
+  UNIDAD_EMITIDA,
+  versionVigenteUnidad,
+} from '../../common/unidad/version-unidad';
 import { bloquearSerie } from '../../common/correlativo/bloquear-serie';
 import { exigirGestionAbierta } from '../../common/cierre/gestion-cerrada';
 import { formatearNumero } from '../../common/formato/numero-documento';
@@ -95,7 +100,9 @@ const egresoListSelect = {
   fechaEntrega: true,
   createdAt: true,
   almacen: { select: { id: true, nombre: true, abreviatura: true } },
-  unidad: { select: { id: true, nombre: true, sigla: true } },
+  // La unidad COMO SE LLAMABA al emitirse el pedido, no la de hoy:
+  // `conUnidadesEmitidas` la devuelve como `unidad` (ver common/unidad).
+  unidadVersion: UNIDAD_EMITIDA,
   solicitante: {
     select: {
       id: true,
@@ -353,7 +360,7 @@ export class EgresosService implements OnModuleInit {
     ]);
 
     return paginated(
-      await this.conEspera(data.map(conVencimiento)),
+      conUnidadesEmitidas(await this.conEspera(data.map(conVencimiento))),
       total,
       page,
       pageSize,
@@ -420,7 +427,7 @@ export class EgresosService implements OnModuleInit {
         justificacion: true,
         createdAt: true,
         almacen: { select: { id: true, nombre: true, abreviatura: true } },
-        unidad: { select: { id: true, sigla: true } },
+        unidadVersion: UNIDAD_EMITIDA,
         solicitante: { select: { id: true, nombre: true } },
         detalles: {
           select: {
@@ -435,7 +442,7 @@ export class EgresosService implements OnModuleInit {
     });
 
     return egresos.map(({ detalles, ...egreso }) => ({
-      ...egreso,
+      ...conUnidadesEmitidas(egreso),
       items: detalles.length,
       total: detalles
         .reduce(
@@ -461,7 +468,7 @@ export class EgresosService implements OnModuleInit {
       conVencimiento(await this.conDisponible(egreso)),
     ]);
     return {
-      ...conFirmantes(conTodo),
+      ...conUnidadesEmitidas(conFirmantes(conTodo)),
       // El pedido es de la MISMA persona que mira: no lo puede aprobar ni
       // entregar (aunque lo pida con otra cuenta). La pantalla esconde esos
       // botones y lo explica.
@@ -691,6 +698,10 @@ export class EgresosService implements OnModuleInit {
           estado: EstadoEgreso.BORRADOR,
           almacenId,
           unidadId: user.unidadId as number,
+          unidadVersionId: await versionVigenteUnidad(
+            tx,
+            user.unidadId as number,
+          ),
           solicitanteId: user.id,
           justificacion: dto.justificacion.trim(),
           detalles: { create: dto.detalles.map((d) => this.datosLinea(d)) },
@@ -829,10 +840,15 @@ export class EgresosService implements OnModuleInit {
       // es el mismo documento, corregido. Hasta el 2026-10-28 el reenvio volvia
       // a tomar MAX + 1, asi que el pedido cambiaba de numero y dejaba el
       // anterior como un hueco en la serie.
+      // El PRIMER envio, ademas, fija la unidad del documento con su nombre de
+      // hoy (ver common/unidad): el borrador pudo crearse antes de un renombre.
       const numeracion =
         egreso.estado === EstadoEgreso.DEVUELTO
           ? {}
-          : await this.siguienteNumero(tx, egreso.almacenId);
+          : {
+              ...(await this.siguienteNumero(tx, egreso.almacenId)),
+              unidadVersionId: await versionVigenteUnidad(tx, egreso.unidadId),
+            };
 
       // Primero el cambio de estado: si dos envios del mismo pedido llegan a la
       // vez (doble clic), el segundo encuentra que ya no esta en manos del

@@ -275,6 +275,7 @@ export type AsignacionUsuarioWhereInput = {
   decisionesEgreso?: Prisma.EgresoHistorialListRelationFilter
   traspasosRegistrados?: Prisma.TraspasoListRelationFilter
   cierresEjecutados?: Prisma.CierreGestionListRelationFilter
+  versionesUnidad?: Prisma.UnidadVersionListRelationFilter
 }
 
 export type AsignacionUsuarioOrderByWithRelationInput = {
@@ -298,6 +299,7 @@ export type AsignacionUsuarioOrderByWithRelationInput = {
   decisionesEgreso?: Prisma.EgresoHistorialOrderByRelationAggregateInput
   traspasosRegistrados?: Prisma.TraspasoOrderByRelationAggregateInput
   cierresEjecutados?: Prisma.CierreGestionOrderByRelationAggregateInput
+  versionesUnidad?: Prisma.UnidadVersionOrderByRelationAggregateInput
 }
 
 export type AsignacionUsuarioWhereUniqueInput = Prisma.AtLeast<{
@@ -324,6 +326,7 @@ export type AsignacionUsuarioWhereUniqueInput = Prisma.AtLeast<{
   decisionesEgreso?: Prisma.EgresoHistorialListRelationFilter
   traspasosRegistrados?: Prisma.TraspasoListRelationFilter
   cierresEjecutados?: Prisma.CierreGestionListRelationFilter
+  versionesUnidad?: Prisma.UnidadVersionListRelationFilter
 }, "id">
 
 export type AsignacionUsuarioOrderByWithAggregationInput = {
@@ -375,6 +378,7 @@ export type AsignacionUsuarioCreateInput = {
   decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUncheckedCreateInput = {
@@ -395,6 +399,7 @@ export type AsignacionUsuarioUncheckedCreateInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUpdateInput = {
@@ -414,6 +419,7 @@ export type AsignacionUsuarioUpdateInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateInput = {
@@ -434,6 +440,7 @@ export type AsignacionUsuarioUncheckedUpdateInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioCreateManyInput = {
@@ -468,6 +475,11 @@ export type AsignacionUsuarioUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type AsignacionUsuarioNullableScalarRelationFilter = {
+  is?: Prisma.AsignacionUsuarioWhereInput | null
+  isNot?: Prisma.AsignacionUsuarioWhereInput | null
+}
+
 export type AsignacionUsuarioListRelationFilter = {
   every?: Prisma.AsignacionUsuarioWhereInput
   some?: Prisma.AsignacionUsuarioWhereInput
@@ -476,11 +488,6 @@ export type AsignacionUsuarioListRelationFilter = {
 
 export type AsignacionUsuarioOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type AsignacionUsuarioNullableScalarRelationFilter = {
-  is?: Prisma.AsignacionUsuarioWhereInput | null
-  isNot?: Prisma.AsignacionUsuarioWhereInput | null
 }
 
 export type AsignacionUsuarioCountOrderByAggregateInput = {
@@ -536,6 +543,22 @@ export type AsignacionUsuarioSumOrderByAggregateInput = {
 export type AsignacionUsuarioScalarRelationFilter = {
   is?: Prisma.AsignacionUsuarioWhereInput
   isNot?: Prisma.AsignacionUsuarioWhereInput
+}
+
+export type AsignacionUsuarioCreateNestedOneWithoutVersionesUnidadInput = {
+  create?: Prisma.XOR<Prisma.AsignacionUsuarioCreateWithoutVersionesUnidadInput, Prisma.AsignacionUsuarioUncheckedCreateWithoutVersionesUnidadInput>
+  connectOrCreate?: Prisma.AsignacionUsuarioCreateOrConnectWithoutVersionesUnidadInput
+  connect?: Prisma.AsignacionUsuarioWhereUniqueInput
+}
+
+export type AsignacionUsuarioUpdateOneWithoutVersionesUnidadNestedInput = {
+  create?: Prisma.XOR<Prisma.AsignacionUsuarioCreateWithoutVersionesUnidadInput, Prisma.AsignacionUsuarioUncheckedCreateWithoutVersionesUnidadInput>
+  connectOrCreate?: Prisma.AsignacionUsuarioCreateOrConnectWithoutVersionesUnidadInput
+  upsert?: Prisma.AsignacionUsuarioUpsertWithoutVersionesUnidadInput
+  disconnect?: Prisma.AsignacionUsuarioWhereInput | boolean
+  delete?: Prisma.AsignacionUsuarioWhereInput | boolean
+  connect?: Prisma.AsignacionUsuarioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AsignacionUsuarioUpdateToOneWithWhereWithoutVersionesUnidadInput, Prisma.AsignacionUsuarioUpdateWithoutVersionesUnidadInput>, Prisma.AsignacionUsuarioUncheckedUpdateWithoutVersionesUnidadInput>
 }
 
 export type AsignacionUsuarioCreateNestedManyWithoutUsuarioInput = {
@@ -640,10 +663,6 @@ export type AsignacionUsuarioUncheckedCreateNestedManyWithoutAsignadoPorAsignaci
   connectOrCreate?: Prisma.AsignacionUsuarioCreateOrConnectWithoutAsignadoPorAsignacionInput | Prisma.AsignacionUsuarioCreateOrConnectWithoutAsignadoPorAsignacionInput[]
   createMany?: Prisma.AsignacionUsuarioCreateManyAsignadoPorAsignacionInputEnvelope
   connect?: Prisma.AsignacionUsuarioWhereUniqueInput | Prisma.AsignacionUsuarioWhereUniqueInput[]
-}
-
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
 }
 
 export type AsignacionUsuarioUpdateOneWithoutAsignacionesHechasNestedInput = {
@@ -790,6 +809,100 @@ export type AsignacionUsuarioUpdateOneRequiredWithoutCierresEjecutadosNestedInpu
   update?: Prisma.XOR<Prisma.XOR<Prisma.AsignacionUsuarioUpdateToOneWithWhereWithoutCierresEjecutadosInput, Prisma.AsignacionUsuarioUpdateWithoutCierresEjecutadosInput>, Prisma.AsignacionUsuarioUncheckedUpdateWithoutCierresEjecutadosInput>
 }
 
+export type AsignacionUsuarioCreateWithoutVersionesUnidadInput = {
+  cargo?: string | null
+  desde: Date | string
+  hasta?: Date | string | null
+  motivo?: string | null
+  createdAt?: Date | string
+  usuario: Prisma.UsuarioCreateNestedOneWithoutAsignacionesInput
+  persona: Prisma.PersonaCreateNestedOneWithoutAsignacionesInput
+  asignadoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutAsignacionesHechasInput
+  asignacionesHechas?: Prisma.AsignacionUsuarioCreateNestedManyWithoutAsignadoPorAsignacionInput
+  ingresosRegistrados?: Prisma.IngresoCreateNestedManyWithoutRegistradoPorAsignacionInput
+  ingresosAnulados?: Prisma.IngresoCreateNestedManyWithoutAnuladoPorAsignacionInput
+  egresosEntregados?: Prisma.EgresoCreateNestedManyWithoutEntregadoPorAsignacionInput
+  egresosAnulados?: Prisma.EgresoCreateNestedManyWithoutAnuladoPorAsignacionInput
+  decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput
+  traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput
+  cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput
+}
+
+export type AsignacionUsuarioUncheckedCreateWithoutVersionesUnidadInput = {
+  id?: number
+  usuarioId: number
+  personaId: number
+  cargo?: string | null
+  desde: Date | string
+  hasta?: Date | string | null
+  motivo?: string | null
+  asignadoPorAsignacionId?: number | null
+  createdAt?: Date | string
+  asignacionesHechas?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutAsignadoPorAsignacionInput
+  ingresosRegistrados?: Prisma.IngresoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
+  ingresosAnulados?: Prisma.IngresoUncheckedCreateNestedManyWithoutAnuladoPorAsignacionInput
+  egresosEntregados?: Prisma.EgresoUncheckedCreateNestedManyWithoutEntregadoPorAsignacionInput
+  egresosAnulados?: Prisma.EgresoUncheckedCreateNestedManyWithoutAnuladoPorAsignacionInput
+  decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput
+  traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
+  cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput
+}
+
+export type AsignacionUsuarioCreateOrConnectWithoutVersionesUnidadInput = {
+  where: Prisma.AsignacionUsuarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.AsignacionUsuarioCreateWithoutVersionesUnidadInput, Prisma.AsignacionUsuarioUncheckedCreateWithoutVersionesUnidadInput>
+}
+
+export type AsignacionUsuarioUpsertWithoutVersionesUnidadInput = {
+  update: Prisma.XOR<Prisma.AsignacionUsuarioUpdateWithoutVersionesUnidadInput, Prisma.AsignacionUsuarioUncheckedUpdateWithoutVersionesUnidadInput>
+  create: Prisma.XOR<Prisma.AsignacionUsuarioCreateWithoutVersionesUnidadInput, Prisma.AsignacionUsuarioUncheckedCreateWithoutVersionesUnidadInput>
+  where?: Prisma.AsignacionUsuarioWhereInput
+}
+
+export type AsignacionUsuarioUpdateToOneWithWhereWithoutVersionesUnidadInput = {
+  where?: Prisma.AsignacionUsuarioWhereInput
+  data: Prisma.XOR<Prisma.AsignacionUsuarioUpdateWithoutVersionesUnidadInput, Prisma.AsignacionUsuarioUncheckedUpdateWithoutVersionesUnidadInput>
+}
+
+export type AsignacionUsuarioUpdateWithoutVersionesUnidadInput = {
+  cargo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  desde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  usuario?: Prisma.UsuarioUpdateOneRequiredWithoutAsignacionesNestedInput
+  persona?: Prisma.PersonaUpdateOneRequiredWithoutAsignacionesNestedInput
+  asignadoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutAsignacionesHechasNestedInput
+  asignacionesHechas?: Prisma.AsignacionUsuarioUpdateManyWithoutAsignadoPorAsignacionNestedInput
+  ingresosRegistrados?: Prisma.IngresoUpdateManyWithoutRegistradoPorAsignacionNestedInput
+  ingresosAnulados?: Prisma.IngresoUpdateManyWithoutAnuladoPorAsignacionNestedInput
+  egresosEntregados?: Prisma.EgresoUpdateManyWithoutEntregadoPorAsignacionNestedInput
+  egresosAnulados?: Prisma.EgresoUpdateManyWithoutAnuladoPorAsignacionNestedInput
+  decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput
+  traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput
+  cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput
+}
+
+export type AsignacionUsuarioUncheckedUpdateWithoutVersionesUnidadInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  usuarioId?: Prisma.IntFieldUpdateOperationsInput | number
+  personaId?: Prisma.IntFieldUpdateOperationsInput | number
+  cargo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  desde?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  asignadoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asignacionesHechas?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutAsignadoPorAsignacionNestedInput
+  ingresosRegistrados?: Prisma.IngresoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
+  ingresosAnulados?: Prisma.IngresoUncheckedUpdateManyWithoutAnuladoPorAsignacionNestedInput
+  egresosEntregados?: Prisma.EgresoUncheckedUpdateManyWithoutEntregadoPorAsignacionNestedInput
+  egresosAnulados?: Prisma.EgresoUncheckedUpdateManyWithoutAnuladoPorAsignacionNestedInput
+  decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput
+  traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
+  cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput
+}
+
 export type AsignacionUsuarioCreateWithoutUsuarioInput = {
   cargo?: string | null
   desde: Date | string
@@ -806,6 +919,7 @@ export type AsignacionUsuarioCreateWithoutUsuarioInput = {
   decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUncheckedCreateWithoutUsuarioInput = {
@@ -825,6 +939,7 @@ export type AsignacionUsuarioUncheckedCreateWithoutUsuarioInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioCreateOrConnectWithoutUsuarioInput = {
@@ -884,6 +999,7 @@ export type AsignacionUsuarioCreateWithoutPersonaInput = {
   decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUncheckedCreateWithoutPersonaInput = {
@@ -903,6 +1019,7 @@ export type AsignacionUsuarioUncheckedCreateWithoutPersonaInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioCreateOrConnectWithoutPersonaInput = {
@@ -947,6 +1064,7 @@ export type AsignacionUsuarioCreateWithoutAsignacionesHechasInput = {
   decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUncheckedCreateWithoutAsignacionesHechasInput = {
@@ -966,6 +1084,7 @@ export type AsignacionUsuarioUncheckedCreateWithoutAsignacionesHechasInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioCreateOrConnectWithoutAsignacionesHechasInput = {
@@ -989,6 +1108,7 @@ export type AsignacionUsuarioCreateWithoutAsignadoPorAsignacionInput = {
   decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUncheckedCreateWithoutAsignadoPorAsignacionInput = {
@@ -1008,6 +1128,7 @@ export type AsignacionUsuarioUncheckedCreateWithoutAsignadoPorAsignacionInput = 
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioCreateOrConnectWithoutAsignadoPorAsignacionInput = {
@@ -1047,6 +1168,7 @@ export type AsignacionUsuarioUpdateWithoutAsignacionesHechasInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateWithoutAsignacionesHechasInput = {
@@ -1066,6 +1188,7 @@ export type AsignacionUsuarioUncheckedUpdateWithoutAsignacionesHechasInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUpsertWithWhereUniqueWithoutAsignadoPorAsignacionInput = {
@@ -1100,6 +1223,7 @@ export type AsignacionUsuarioCreateWithoutIngresosRegistradosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUncheckedCreateWithoutIngresosRegistradosInput = {
@@ -1119,6 +1243,7 @@ export type AsignacionUsuarioUncheckedCreateWithoutIngresosRegistradosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioCreateOrConnectWithoutIngresosRegistradosInput = {
@@ -1142,6 +1267,7 @@ export type AsignacionUsuarioCreateWithoutIngresosAnuladosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUncheckedCreateWithoutIngresosAnuladosInput = {
@@ -1161,6 +1287,7 @@ export type AsignacionUsuarioUncheckedCreateWithoutIngresosAnuladosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioCreateOrConnectWithoutIngresosAnuladosInput = {
@@ -1195,6 +1322,7 @@ export type AsignacionUsuarioUpdateWithoutIngresosRegistradosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateWithoutIngresosRegistradosInput = {
@@ -1214,6 +1342,7 @@ export type AsignacionUsuarioUncheckedUpdateWithoutIngresosRegistradosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUpsertWithoutIngresosAnuladosInput = {
@@ -1243,6 +1372,7 @@ export type AsignacionUsuarioUpdateWithoutIngresosAnuladosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateWithoutIngresosAnuladosInput = {
@@ -1262,6 +1392,7 @@ export type AsignacionUsuarioUncheckedUpdateWithoutIngresosAnuladosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioCreateWithoutEgresosEntregadosInput = {
@@ -1280,6 +1411,7 @@ export type AsignacionUsuarioCreateWithoutEgresosEntregadosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUncheckedCreateWithoutEgresosEntregadosInput = {
@@ -1299,6 +1431,7 @@ export type AsignacionUsuarioUncheckedCreateWithoutEgresosEntregadosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioCreateOrConnectWithoutEgresosEntregadosInput = {
@@ -1322,6 +1455,7 @@ export type AsignacionUsuarioCreateWithoutEgresosAnuladosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUncheckedCreateWithoutEgresosAnuladosInput = {
@@ -1341,6 +1475,7 @@ export type AsignacionUsuarioUncheckedCreateWithoutEgresosAnuladosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioCreateOrConnectWithoutEgresosAnuladosInput = {
@@ -1375,6 +1510,7 @@ export type AsignacionUsuarioUpdateWithoutEgresosEntregadosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateWithoutEgresosEntregadosInput = {
@@ -1394,6 +1530,7 @@ export type AsignacionUsuarioUncheckedUpdateWithoutEgresosEntregadosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUpsertWithoutEgresosAnuladosInput = {
@@ -1423,6 +1560,7 @@ export type AsignacionUsuarioUpdateWithoutEgresosAnuladosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateWithoutEgresosAnuladosInput = {
@@ -1442,6 +1580,7 @@ export type AsignacionUsuarioUncheckedUpdateWithoutEgresosAnuladosInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioCreateWithoutDecisionesEgresoInput = {
@@ -1460,6 +1599,7 @@ export type AsignacionUsuarioCreateWithoutDecisionesEgresoInput = {
   egresosAnulados?: Prisma.EgresoCreateNestedManyWithoutAnuladoPorAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUncheckedCreateWithoutDecisionesEgresoInput = {
@@ -1479,6 +1619,7 @@ export type AsignacionUsuarioUncheckedCreateWithoutDecisionesEgresoInput = {
   egresosAnulados?: Prisma.EgresoUncheckedCreateNestedManyWithoutAnuladoPorAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioCreateOrConnectWithoutDecisionesEgresoInput = {
@@ -1513,6 +1654,7 @@ export type AsignacionUsuarioUpdateWithoutDecisionesEgresoInput = {
   egresosAnulados?: Prisma.EgresoUpdateManyWithoutAnuladoPorAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateWithoutDecisionesEgresoInput = {
@@ -1532,6 +1674,7 @@ export type AsignacionUsuarioUncheckedUpdateWithoutDecisionesEgresoInput = {
   egresosAnulados?: Prisma.EgresoUncheckedUpdateManyWithoutAnuladoPorAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioCreateWithoutTraspasosRegistradosInput = {
@@ -1550,6 +1693,7 @@ export type AsignacionUsuarioCreateWithoutTraspasosRegistradosInput = {
   egresosAnulados?: Prisma.EgresoCreateNestedManyWithoutAnuladoPorAsignacionInput
   decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUncheckedCreateWithoutTraspasosRegistradosInput = {
@@ -1569,6 +1713,7 @@ export type AsignacionUsuarioUncheckedCreateWithoutTraspasosRegistradosInput = {
   egresosAnulados?: Prisma.EgresoUncheckedCreateNestedManyWithoutAnuladoPorAsignacionInput
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedCreateNestedManyWithoutCerradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioCreateOrConnectWithoutTraspasosRegistradosInput = {
@@ -1603,6 +1748,7 @@ export type AsignacionUsuarioUpdateWithoutTraspasosRegistradosInput = {
   egresosAnulados?: Prisma.EgresoUpdateManyWithoutAnuladoPorAsignacionNestedInput
   decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateWithoutTraspasosRegistradosInput = {
@@ -1622,6 +1768,7 @@ export type AsignacionUsuarioUncheckedUpdateWithoutTraspasosRegistradosInput = {
   egresosAnulados?: Prisma.EgresoUncheckedUpdateManyWithoutAnuladoPorAsignacionNestedInput
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioCreateWithoutCierresEjecutadosInput = {
@@ -1640,6 +1787,7 @@ export type AsignacionUsuarioCreateWithoutCierresEjecutadosInput = {
   egresosAnulados?: Prisma.EgresoCreateNestedManyWithoutAnuladoPorAsignacionInput
   decisionesEgreso?: Prisma.EgresoHistorialCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoCreateNestedManyWithoutRegistradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioUncheckedCreateWithoutCierresEjecutadosInput = {
@@ -1659,6 +1807,7 @@ export type AsignacionUsuarioUncheckedCreateWithoutCierresEjecutadosInput = {
   egresosAnulados?: Prisma.EgresoUncheckedCreateNestedManyWithoutAnuladoPorAsignacionInput
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedCreateNestedManyWithoutUsuarioAsignacionInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedCreateNestedManyWithoutRegistradoPorAsignacionInput
 }
 
 export type AsignacionUsuarioCreateOrConnectWithoutCierresEjecutadosInput = {
@@ -1693,6 +1842,7 @@ export type AsignacionUsuarioUpdateWithoutCierresEjecutadosInput = {
   egresosAnulados?: Prisma.EgresoUpdateManyWithoutAnuladoPorAsignacionNestedInput
   decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateWithoutCierresEjecutadosInput = {
@@ -1712,6 +1862,7 @@ export type AsignacionUsuarioUncheckedUpdateWithoutCierresEjecutadosInput = {
   egresosAnulados?: Prisma.EgresoUncheckedUpdateManyWithoutAnuladoPorAsignacionNestedInput
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioCreateManyUsuarioInput = {
@@ -1741,6 +1892,7 @@ export type AsignacionUsuarioUpdateWithoutUsuarioInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateWithoutUsuarioInput = {
@@ -1760,6 +1912,7 @@ export type AsignacionUsuarioUncheckedUpdateWithoutUsuarioInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateManyWithoutUsuarioInput = {
@@ -1800,6 +1953,7 @@ export type AsignacionUsuarioUpdateWithoutPersonaInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateWithoutPersonaInput = {
@@ -1819,6 +1973,7 @@ export type AsignacionUsuarioUncheckedUpdateWithoutPersonaInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateManyWithoutPersonaInput = {
@@ -1859,6 +2014,7 @@ export type AsignacionUsuarioUpdateWithoutAsignadoPorAsignacionInput = {
   decisionesEgreso?: Prisma.EgresoHistorialUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateWithoutAsignadoPorAsignacionInput = {
@@ -1878,6 +2034,7 @@ export type AsignacionUsuarioUncheckedUpdateWithoutAsignadoPorAsignacionInput = 
   decisionesEgreso?: Prisma.EgresoHistorialUncheckedUpdateManyWithoutUsuarioAsignacionNestedInput
   traspasosRegistrados?: Prisma.TraspasoUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
   cierresEjecutados?: Prisma.CierreGestionUncheckedUpdateManyWithoutCerradoPorAsignacionNestedInput
+  versionesUnidad?: Prisma.UnidadVersionUncheckedUpdateManyWithoutRegistradoPorAsignacionNestedInput
 }
 
 export type AsignacionUsuarioUncheckedUpdateManyWithoutAsignadoPorAsignacionInput = {
@@ -1905,6 +2062,7 @@ export type AsignacionUsuarioCountOutputType = {
   decisionesEgreso: number
   traspasosRegistrados: number
   cierresEjecutados: number
+  versionesUnidad: number
 }
 
 export type AsignacionUsuarioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1916,6 +2074,7 @@ export type AsignacionUsuarioCountOutputTypeSelect<ExtArgs extends runtime.Types
   decisionesEgreso?: boolean | AsignacionUsuarioCountOutputTypeCountDecisionesEgresoArgs
   traspasosRegistrados?: boolean | AsignacionUsuarioCountOutputTypeCountTraspasosRegistradosArgs
   cierresEjecutados?: boolean | AsignacionUsuarioCountOutputTypeCountCierresEjecutadosArgs
+  versionesUnidad?: boolean | AsignacionUsuarioCountOutputTypeCountVersionesUnidadArgs
 }
 
 /**
@@ -1984,6 +2143,13 @@ export type AsignacionUsuarioCountOutputTypeCountCierresEjecutadosArgs<ExtArgs e
   where?: Prisma.CierreGestionWhereInput
 }
 
+/**
+ * AsignacionUsuarioCountOutputType without action
+ */
+export type AsignacionUsuarioCountOutputTypeCountVersionesUnidadArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UnidadVersionWhereInput
+}
+
 
 export type AsignacionUsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2006,6 +2172,7 @@ export type AsignacionUsuarioSelect<ExtArgs extends runtime.Types.Extensions.Int
   decisionesEgreso?: boolean | Prisma.AsignacionUsuario$decisionesEgresoArgs<ExtArgs>
   traspasosRegistrados?: boolean | Prisma.AsignacionUsuario$traspasosRegistradosArgs<ExtArgs>
   cierresEjecutados?: boolean | Prisma.AsignacionUsuario$cierresEjecutadosArgs<ExtArgs>
+  versionesUnidad?: boolean | Prisma.AsignacionUsuario$versionesUnidadArgs<ExtArgs>
   _count?: boolean | Prisma.AsignacionUsuarioCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["asignacionUsuario"]>
 
@@ -2064,6 +2231,7 @@ export type AsignacionUsuarioInclude<ExtArgs extends runtime.Types.Extensions.In
   decisionesEgreso?: boolean | Prisma.AsignacionUsuario$decisionesEgresoArgs<ExtArgs>
   traspasosRegistrados?: boolean | Prisma.AsignacionUsuario$traspasosRegistradosArgs<ExtArgs>
   cierresEjecutados?: boolean | Prisma.AsignacionUsuario$cierresEjecutadosArgs<ExtArgs>
+  versionesUnidad?: boolean | Prisma.AsignacionUsuario$versionesUnidadArgs<ExtArgs>
   _count?: boolean | Prisma.AsignacionUsuarioCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AsignacionUsuarioIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2091,6 +2259,7 @@ export type $AsignacionUsuarioPayload<ExtArgs extends runtime.Types.Extensions.I
     decisionesEgreso: Prisma.$EgresoHistorialPayload<ExtArgs>[]
     traspasosRegistrados: Prisma.$TraspasoPayload<ExtArgs>[]
     cierresEjecutados: Prisma.$CierreGestionPayload<ExtArgs>[]
+    versionesUnidad: Prisma.$UnidadVersionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -2510,6 +2679,7 @@ export interface Prisma__AsignacionUsuarioClient<T, Null = never, ExtArgs extend
   decisionesEgreso<T extends Prisma.AsignacionUsuario$decisionesEgresoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AsignacionUsuario$decisionesEgresoArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EgresoHistorialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   traspasosRegistrados<T extends Prisma.AsignacionUsuario$traspasosRegistradosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AsignacionUsuario$traspasosRegistradosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TraspasoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cierresEjecutados<T extends Prisma.AsignacionUsuario$cierresEjecutadosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AsignacionUsuario$cierresEjecutadosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CierreGestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  versionesUnidad<T extends Prisma.AsignacionUsuario$versionesUnidadArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AsignacionUsuario$versionesUnidadArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UnidadVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3157,6 +3327,30 @@ export type AsignacionUsuario$cierresEjecutadosArgs<ExtArgs extends runtime.Type
   take?: number
   skip?: number
   distinct?: Prisma.CierreGestionScalarFieldEnum | Prisma.CierreGestionScalarFieldEnum[]
+}
+
+/**
+ * AsignacionUsuario.versionesUnidad
+ */
+export type AsignacionUsuario$versionesUnidadArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UnidadVersion
+   */
+  select?: Prisma.UnidadVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UnidadVersion
+   */
+  omit?: Prisma.UnidadVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UnidadVersionInclude<ExtArgs> | null
+  where?: Prisma.UnidadVersionWhereInput
+  orderBy?: Prisma.UnidadVersionOrderByWithRelationInput | Prisma.UnidadVersionOrderByWithRelationInput[]
+  cursor?: Prisma.UnidadVersionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UnidadVersionScalarFieldEnum | Prisma.UnidadVersionScalarFieldEnum[]
 }
 
 /**

@@ -33,6 +33,11 @@ const base = z.object({
     .string()
     .trim()
     .max(50, "El grupo no puede superar los 50 caracteres"),
+  /** Por qué cambia (queda en la historia). Ver `cambiosDeOrganigrama`. */
+  motivo: z
+    .string()
+    .trim()
+    .max(300, "El motivo no puede superar los 300 caracteres"),
 })
 
 export type UnidadFormValues = z.infer<typeof base>
@@ -48,8 +53,48 @@ export function resolverGrupo(valores: UnidadFormValues): string {
  * El grupo es obligatorio solo al CREAR una unidad raíz (sin padre). En un hijo
  * lo hereda del padre, y en edición no se cambia, por eso es una función.
  */
-export function unidadSchema(esEdicion: boolean) {
+/** Lo que la unidad tenía al abrir el formulario de edición. */
+export interface UnidadOriginal {
+  nombre: string
+  sigla: string
+  padreId: string
+  activo: boolean
+}
+
+/**
+ * Qué cambios de ORGANIGRAMA trae el formulario respecto de la unidad
+ * original: nombre, sigla, «Depende de» o la baja. Son los que exigen motivo
+ * (espejo de `UnidadesService.update`); cambiar quién aprueba o reactivar no.
+ */
+export function cambiosDeOrganigrama(
+  valores: Pick<UnidadFormValues, "nombre" | "sigla" | "padreId" | "activo">,
+  original: UnidadOriginal | null
+): string[] {
+  if (!original) return []
+  const cambios: string[] = []
+  if (valores.nombre.trim() !== original.nombre) cambios.push("nombre")
+  if (valores.sigla.trim() !== original.sigla) cambios.push("sigla")
+  if (valores.padreId !== original.padreId) cambios.push("depende de")
+  if (original.activo && !valores.activo) cambios.push("baja")
+  return cambios
+}
+
+export function unidadSchema(
+  esEdicion: boolean,
+  original: UnidadOriginal | null = null
+) {
   return base.superRefine((valores, ctx) => {
+    if (
+      cambiosDeOrganigrama(valores, original).length > 0 &&
+      !valores.motivo.trim()
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["motivo"],
+        message: "Indicá el motivo del cambio (ej. «MOF 2027, RA Nº …»)",
+      })
+    }
+
     // El grupo solo importa al crear una unidad raíz.
     if (esEdicion || valores.padreId !== "") return
 

@@ -117,6 +117,8 @@ model Unidad {
   almacenes           AlmacenUnidad[]
   ingresosSolicitados Ingreso[]
   egresos             Egreso[]
+  /// Historia de la unidad: una fila por cada estado que tuvo (ver UnidadVersion).
+  versiones           UnidadVersion[]
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -125,6 +127,53 @@ model Unidad {
   @@index([grupo])
   @@index([unidadAprobadoraId])
   @@map("unidades")
+}
+
+/// VERSION de una unidad (2026-12-10, pedido del usuario: el organigrama cambia
+/// cada año —renombres, re-anidamientos, altas y bajas— y lo emitido no puede
+/// cambiar con él). Cada fila es COMO ERA la unidad desde `desde` hasta `hasta`
+/// (null = la vigente; una sola por unidad, indice parcial
+/// `uq_unidad_version_vigente`). Todo cambio de nombre, sigla, padre, grupo,
+/// estado o delegacion cierra la vigente y abre otra, con su motivo y quien lo
+/// hizo.
+///
+/// Los DOCUMENTOS apuntan a la version vigente al emitirse
+/// (`Egreso.unidadVersion`, `Ingreso.unidadSolicitanteVersion`), igual que las
+/// firmas apuntan a la asignacion: un renombre no reescribe pedidos ni ingresos
+/// anteriores. Y el organigrama a una fecha se reconstruye con las versiones
+/// vigentes en ese instante.
+model UnidadVersion {
+  id       Int    @id @default(autoincrement())
+  unidadId Int    @map("unidad_id")
+  unidad   Unidad @relation(fields: [unidadId], references: [id])
+
+  nombre             String
+  sigla              String
+  grupo              String?
+  activo             Boolean
+  /// Ids sueltos (sin FK): describen la foto, no se navegan.
+  padreId            Int?    @map("padre_id")
+  unidadAprobadoraId Int?    @map("unidad_aprobadora_id")
+
+  desde  DateTime  @db.Timestamptz(3)
+  hasta  DateTime? @db.Timestamptz(3)
+  /// Por que cambio (ej. «MOF 2027, RA Nº 12/2027»). Obligatorio al cambiar
+  /// nombre, sigla, padre o al dar de baja; lo exige el service.
+  motivo String?
+
+  /// Quien hizo el cambio (null en la carga inicial: migracion y seed).
+  registradoPorId           Int?               @map("registrado_por_id")
+  registradoPor             Usuario?           @relation("UnidadVersionRegistradaPor", fields: [registradoPorId], references: [id])
+  registradoPorAsignacionId Int?               @map("registrado_por_asignacion_id")
+  registradoPorAsignacion   AsignacionUsuario? @relation("UnidadVersionRegistradaPorAsig", fields: [registradoPorAsignacionId], references: [id])
+
+  egresos  Egreso[]
+  ingresos Ingreso[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([unidadId])
+  @@map("unidad_versiones")
 }
 
 /// Almacen fisico. La institucion tiene 9+.
@@ -253,6 +302,8 @@ model Usuario {
 
   cierresEjecutados CierreGestion[] @relation("CierreGestionCerradoPor")
 
+  versionesUnidad UnidadVersion[] @relation("UnidadVersionRegistradaPor")
+
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -313,6 +364,7 @@ model AsignacionUsuario {
   decisionesEgreso     EgresoHistorial[] @relation("EgresoHistorialAsig")
   traspasosRegistrados Traspaso[]        @relation("TraspasoRegistradoPorAsig")
   cierresEjecutados    CierreGestion[]   @relation("CierreGestionCerradoPorAsig")
+  versionesUnidad      UnidadVersion[]   @relation("UnidadVersionRegistradaPorAsig")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
@@ -476,14 +528,18 @@ model Ingreso {
   numeroFactura           String?   @map("numero_factura")
   observacion             String?
 
-  proveedorId              Int?                  @map("proveedor_id")
-  proveedor                Proveedor?            @relation(fields: [proveedorId], references: [id])
-  fuenteFinanciamientoId   Int?                  @map("fuente_financiamiento_id")
-  fuenteFinanciamiento     FuenteFinanciamiento? @relation(fields: [fuenteFinanciamientoId], references: [id])
-  responsableConformidadId Int?                  @map("responsable_conformidad_id")
-  responsableConformidad   Usuario?              @relation("IngresoResponsableConformidad", fields: [responsableConformidadId], references: [id])
-  unidadSolicitanteId      Int?                  @map("unidad_solicitante_id")
-  unidadSolicitante        Unidad?               @relation(fields: [unidadSolicitanteId], references: [id])
+  proveedorId                Int?                  @map("proveedor_id")
+  proveedor                  Proveedor?            @relation(fields: [proveedorId], references: [id])
+  fuenteFinanciamientoId     Int?                  @map("fuente_financiamiento_id")
+  fuenteFinanciamiento       FuenteFinanciamiento? @relation(fields: [fuenteFinanciamientoId], references: [id])
+  responsableConformidadId   Int?                  @map("responsable_conformidad_id")
+  responsableConformidad     Usuario?              @relation("IngresoResponsableConformidad", fields: [responsableConformidadId], references: [id])
+  unidadSolicitanteId        Int?                  @map("unidad_solicitante_id")
+  unidadSolicitante          Unidad?               @relation(fields: [unidadSolicitanteId], references: [id])
+  /// Como se llamaba la unidad solicitante al registrarse (o al cambiarla): es
+  /// lo que se muestra e imprime (ver UnidadVersion).
+  unidadSolicitanteVersionId Int?                  @map("unidad_solicitante_version_id")
+  unidadSolicitanteVersion   UnidadVersion?        @relation(fields: [unidadSolicitanteVersionId], references: [id])
 
   // Auditoria: quien registro (automatico).
   registradoPorId           Int               @map("registrado_por_id")
@@ -663,10 +719,15 @@ model Egreso {
 
   /// Heredados del solicitante y fijos: el almacen de donde sale el material y
   /// la unidad que lo pide. Ver "Regla de negocio critica" en CLAUDE.md.
-  almacenId Int     @map("almacen_id")
-  almacen   Almacen @relation(fields: [almacenId], references: [id])
-  unidadId  Int     @map("unidad_id")
-  unidad    Unidad  @relation(fields: [unidadId], references: [id])
+  almacenId       Int           @map("almacen_id")
+  almacen         Almacen       @relation(fields: [almacenId], references: [id])
+  unidadId        Int           @map("unidad_id")
+  unidad          Unidad        @relation(fields: [unidadId], references: [id])
+  /// Como se llamaba la unidad al crearse el pedido, renovada al PRIMER envio
+  /// (cuando nace el documento): es lo que se muestra e imprime. `unidadId`
+  /// sigue mandando para el alcance y la aprobacion (ver UnidadVersion).
+  unidadVersionId Int           @map("unidad_version_id")
+  unidadVersion   UnidadVersion @relation(fields: [unidadVersionId], references: [id])
 
   solicitanteId Int     @map("solicitante_id")
   solicitante   Usuario @relation("EgresoSolicitante", fields: [solicitanteId], references: [id])

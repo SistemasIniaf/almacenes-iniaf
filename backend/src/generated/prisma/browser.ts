@@ -25,6 +25,23 @@ export * from './enums.js';
  */
 export type Unidad = Prisma.UnidadModel
 /**
+ * Model UnidadVersion
+ * VERSION de una unidad (2026-12-10, pedido del usuario: el organigrama cambia
+ * cada año —renombres, re-anidamientos, altas y bajas— y lo emitido no puede
+ * cambiar con él). Cada fila es COMO ERA la unidad desde `desde` hasta `hasta`
+ * (null = la vigente; una sola por unidad, indice parcial
+ * `uq_unidad_version_vigente`). Todo cambio de nombre, sigla, padre, grupo,
+ * estado o delegacion cierra la vigente y abre otra, con su motivo y quien lo
+ * hizo.
+ * 
+ * Los DOCUMENTOS apuntan a la version vigente al emitirse
+ * (`Egreso.unidadVersion`, `Ingreso.unidadSolicitanteVersion`), igual que las
+ * firmas apuntan a la asignacion: un renombre no reescribe pedidos ni ingresos
+ * anteriores. Y el organigrama a una fecha se reconstruye con las versiones
+ * vigentes en ese instante.
+ */
+export type UnidadVersion = Prisma.UnidadVersionModel
+/**
  * Model Almacen
  * Almacen fisico. La institucion tiene 9+.
  */

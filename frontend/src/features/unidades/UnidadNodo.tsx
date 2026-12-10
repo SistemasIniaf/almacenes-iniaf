@@ -2,6 +2,7 @@ import {
   ChevronDown,
   ChevronRight,
   CornerDownRight,
+  History,
   Pencil,
 } from "lucide-react"
 
@@ -24,6 +25,8 @@ interface UnidadNodoProps {
   onEditar: (unidad: UnidadArbol) => void
   onActivar: (unidad: UnidadArbol) => void
   onDesactivar: (unidad: UnidadArbol) => void
+  /** Abre la historia de la unidad (la ven también quienes solo leen). */
+  onHistorial: (unidad: UnidadArbol) => void
   /** id → unidad, para nombrar a la unidad que aprueba sus pedidos. */
   porId: Map<number, UnidadArbol>
   /** id de unidad → su aprobador activo, para nombrar la CUENTA que aprueba. */
@@ -39,6 +42,7 @@ export function UnidadNodo({
   onEditar,
   onActivar,
   onDesactivar,
+  onHistorial,
   porId,
   aprobadorDe,
 }: UnidadNodoProps) {
@@ -136,6 +140,12 @@ export function UnidadNodo({
           </Badge>
         )}
 
+        <IconAction
+          icono={History}
+          etiqueta="Historial"
+          onClick={() => onHistorial(unidad)}
+        />
+
         {puedeEscribir && (
           <span className="flex shrink-0 items-center gap-0.5">
             {/* Switch de estado (2026-12-08, igual que usuarios): apagar
@@ -175,6 +185,7 @@ export function UnidadNodo({
             onEditar={onEditar}
             onActivar={onActivar}
             onDesactivar={onDesactivar}
+            onHistorial={onHistorial}
             porId={porId}
             aprobadorDe={aprobadorDe}
           />

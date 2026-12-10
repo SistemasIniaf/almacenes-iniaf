@@ -342,7 +342,8 @@ export class KardexService {
           numero: true,
           gestion: true,
           almacen: { select: { abreviatura: true } },
-          unidad: { select: { sigla: true, nombre: true } },
+          // La sigla COMO ERA al emitirse el pedido (ver common/unidad).
+          unidadVersion: { select: { sigla: true, nombre: true } },
           solicitante: { select: { nombre: true } },
         },
       },
@@ -494,7 +495,7 @@ export class KardexService {
               : m.ingreso
                 ? (m.ingreso.proveedor?.nombre ?? '—')
                 : m.egreso
-                  ? `${m.egreso.unidad.sigla} / ${m.egreso.solicitante.nombre}`
+                  ? `${m.egreso.unidadVersion.sigla} / ${m.egreso.solicitante.nombre}`
                   : '—';
           const detalle =
             m.tipo === TipoMovimiento.REVERSION

@@ -385,6 +385,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Unidad: 'Unidad',
+  UnidadVersion: 'UnidadVersion',
   Almacen: 'Almacen',
   AlmacenUnidad: 'AlmacenUnidad',
   Usuario: 'Usuario',
@@ -423,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "unidad" | "almacen" | "almacenUnidad" | "usuario" | "persona" | "asignacionUsuario" | "usuarioAlmacenObservado" | "partida" | "proveedor" | "fuenteFinanciamiento" | "item" | "ingreso" | "ingresoDetalle" | "movimientoKardex" | "egreso" | "egresoDetalle" | "egresoHistorial" | "logoInstitucional" | "logoVersion" | "configuracionSistema" | "traspaso" | "traspasoDetalle" | "cierreGestion" | "cierreSaldo"
+    modelProps: "unidad" | "unidadVersion" | "almacen" | "almacenUnidad" | "usuario" | "persona" | "asignacionUsuario" | "usuarioAlmacenObservado" | "partida" | "proveedor" | "fuenteFinanciamiento" | "item" | "ingreso" | "ingresoDetalle" | "movimientoKardex" | "egreso" | "egresoDetalle" | "egresoHistorial" | "logoInstitucional" | "logoVersion" | "configuracionSistema" | "traspaso" | "traspasoDetalle" | "cierreGestion" | "cierreSaldo"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -498,6 +499,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UnidadCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UnidadCountAggregateOutputType> | number
+        }
+      }
+    }
+    UnidadVersion: {
+      payload: Prisma.$UnidadVersionPayload<ExtArgs>
+      fields: Prisma.UnidadVersionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UnidadVersionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnidadVersionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UnidadVersionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnidadVersionPayload>
+        }
+        findFirst: {
+          args: Prisma.UnidadVersionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnidadVersionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UnidadVersionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnidadVersionPayload>
+        }
+        findMany: {
+          args: Prisma.UnidadVersionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnidadVersionPayload>[]
+        }
+        create: {
+          args: Prisma.UnidadVersionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnidadVersionPayload>
+        }
+        createMany: {
+          args: Prisma.UnidadVersionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UnidadVersionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnidadVersionPayload>[]
+        }
+        delete: {
+          args: Prisma.UnidadVersionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnidadVersionPayload>
+        }
+        update: {
+          args: Prisma.UnidadVersionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnidadVersionPayload>
+        }
+        deleteMany: {
+          args: Prisma.UnidadVersionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UnidadVersionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UnidadVersionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnidadVersionPayload>[]
+        }
+        upsert: {
+          args: Prisma.UnidadVersionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UnidadVersionPayload>
+        }
+        aggregate: {
+          args: Prisma.UnidadVersionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUnidadVersion>
+        }
+        groupBy: {
+          args: Prisma.UnidadVersionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UnidadVersionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UnidadVersionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UnidadVersionCountAggregateOutputType> | number
         }
       }
     }
@@ -2257,6 +2332,26 @@ export const UnidadScalarFieldEnum = {
 export type UnidadScalarFieldEnum = (typeof UnidadScalarFieldEnum)[keyof typeof UnidadScalarFieldEnum]
 
 
+export const UnidadVersionScalarFieldEnum = {
+  id: 'id',
+  unidadId: 'unidadId',
+  nombre: 'nombre',
+  sigla: 'sigla',
+  grupo: 'grupo',
+  activo: 'activo',
+  padreId: 'padreId',
+  unidadAprobadoraId: 'unidadAprobadoraId',
+  desde: 'desde',
+  hasta: 'hasta',
+  motivo: 'motivo',
+  registradoPorId: 'registradoPorId',
+  registradoPorAsignacionId: 'registradoPorAsignacionId',
+  createdAt: 'createdAt'
+} as const
+
+export type UnidadVersionScalarFieldEnum = (typeof UnidadVersionScalarFieldEnum)[keyof typeof UnidadVersionScalarFieldEnum]
+
+
 export const AlmacenScalarFieldEnum = {
   id: 'id',
   nombre: 'nombre',
@@ -2411,6 +2506,7 @@ export const IngresoScalarFieldEnum = {
   fuenteFinanciamientoId: 'fuenteFinanciamientoId',
   responsableConformidadId: 'responsableConformidadId',
   unidadSolicitanteId: 'unidadSolicitanteId',
+  unidadSolicitanteVersionId: 'unidadSolicitanteVersionId',
   registradoPorId: 'registradoPorId',
   registradoPorAsignacionId: 'registradoPorAsignacionId',
   anuladoPorId: 'anuladoPorId',
@@ -2469,6 +2565,7 @@ export const EgresoScalarFieldEnum = {
   gestion: 'gestion',
   almacenId: 'almacenId',
   unidadId: 'unidadId',
+  unidadVersionId: 'unidadVersionId',
   solicitanteId: 'solicitanteId',
   justificacion: 'justificacion',
   reservaDesde: 'reservaDesde',
@@ -2900,6 +2997,7 @@ export type PrismaClientOptions = ({
 }
 export type GlobalOmitConfig = {
   unidad?: Prisma.UnidadOmit
+  unidadVersion?: Prisma.UnidadVersionOmit
   almacen?: Prisma.AlmacenOmit
   almacenUnidad?: Prisma.AlmacenUnidadOmit
   usuario?: Prisma.UsuarioOmit

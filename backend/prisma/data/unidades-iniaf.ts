@@ -11,26 +11,39 @@ export interface UnidadSeed {
 }
 
 export const UNIDADES_INIAF: UnidadSeed[] = [
-  // --- Raices ---
+  // --- Raiz: la Direccion General Ejecutiva. De ella dependen las unidades
+  // de apoyo y las tres direcciones (organigrama institucional, 2026-12-10). ---
   { nombre: 'DIRECCIÓN GENERAL EJECUTIVA', sigla: 'INIAF/DGE/', padre: null },
-  { nombre: 'COORDINACIÓN GENERAL', sigla: 'CO-DGE/', padre: null },
-  { nombre: 'UNIDAD DE ASESORIA LEGAL', sigla: 'UAL/', padre: null },
+  { nombre: 'COORDINACIÓN GENERAL', sigla: 'CO-DGE/', padre: 'INIAF/DGE/' },
+  { nombre: 'UNIDAD DE ASESORIA LEGAL', sigla: 'UAL/', padre: 'INIAF/DGE/' },
   {
     nombre: 'UNIDAD DE PLANIFICACIÓN Y GESTIÓN INSTITUCIONAL',
     sigla: 'UPGI/',
-    padre: null,
+    padre: 'INIAF/DGE/',
   },
-  { nombre: 'UNIDAD DE TRANSPARENCIA', sigla: 'UT/', padre: null },
-  { nombre: 'UNIDAD DEL SNIAF', sigla: 'SNIAF/', padre: null },
-  { nombre: 'UNIDAD DE AUDITORÍA INTERNA', sigla: 'UAI/', padre: null },
+  { nombre: 'UNIDAD DE TRANSPARENCIA', sigla: 'UT/', padre: 'INIAF/DGE/' },
+  { nombre: 'UNIDAD DEL SNIAF', sigla: 'SNIAF/', padre: 'INIAF/DGE/' },
+  { nombre: 'UNIDAD DE AUDITORÍA INTERNA', sigla: 'UAI/', padre: 'INIAF/DGE/' },
   {
     nombre: 'UNIDAD DE IMAGEN INSTITUCIONAL Y DIFUSIÓN',
     sigla: 'UIID/',
-    padre: null,
+    padre: 'INIAF/DGE/',
   },
-  { nombre: 'DIRECCIÓN NACIONAL DE INNOVACIÓN', sigla: 'DNI/', padre: null },
-  { nombre: 'DIRECCIÓN NACIONAL DE SEMILLAS', sigla: 'DNS/', padre: null },
-  { nombre: 'DIRECCIÓN ADMINISTRATIVA FINANCIERA', sigla: 'DAF/', padre: null },
+  {
+    nombre: 'DIRECCIÓN NACIONAL DE INNOVACIÓN',
+    sigla: 'DNI/',
+    padre: 'INIAF/DGE/',
+  },
+  {
+    nombre: 'DIRECCIÓN NACIONAL DE SEMILLAS',
+    sigla: 'DNS/',
+    padre: 'INIAF/DGE/',
+  },
+  {
+    nombre: 'DIRECCIÓN ADMINISTRATIVA FINANCIERA',
+    sigla: 'DAF/',
+    padre: 'INIAF/DGE/',
+  },
 
   // --- DNI ---
   { nombre: 'DIRECCIÓN CENACA', sigla: 'DNI/CENACA/', padre: 'DNI/' },

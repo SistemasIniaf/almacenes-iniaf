@@ -2,10 +2,13 @@ import { api } from "@/lib/api"
 
 import type { PaginatedResult } from "@/lib/types"
 import type {
+  CambioOrganigrama,
   CreateUnidadPayload,
   QueryUnidades,
   Unidad,
+  Organigrama,
   UnidadArbol,
+  UnidadVersion,
   UpdateUnidadPayload,
 } from "@/features/unidades/unidades.types"
 
@@ -53,8 +56,42 @@ export async function actualizarUnidad(
   return data
 }
 
-/** Baja logica: el backend hace `activo = false`, no borra. */
-export async function desactivarUnidad(id: number): Promise<Unidad> {
-  const { data } = await api.delete<Unidad>(`/unidades/${id}`)
+/**
+ * Baja logica: el backend hace `activo = false`, no borra. El motivo queda en
+ * la historia de la unidad (y de sus dependientes, que caen con ella).
+ */
+export async function desactivarUnidad(
+  id: number,
+  motivo: string
+): Promise<Unidad> {
+  const { data } = await api.delete<Unidad>(`/unidades/${id}`, {
+    data: { motivo },
+  })
+  return data
+}
+
+/** El organigrama COMO ERA al cierre de `fecha` (`AAAA-MM-DD`). */
+export async function obtenerOrganigrama(fecha: string): Promise<Organigrama> {
+  const { data } = await api.get<Organigrama>("/unidades/organigrama", {
+    params: { fecha },
+  })
+  return data
+}
+
+/** Los días en que cambió el organigrama, el más reciente primero. */
+export async function obtenerCambiosOrganigrama(): Promise<
+  CambioOrganigrama[]
+> {
+  const { data } = await api.get<CambioOrganigrama[]>(
+    "/unidades/organigrama/cambios"
+  )
+  return data
+}
+
+/** Historia de la unidad: sus versiones, la más reciente primero. */
+export async function obtenerVersionesUnidad(
+  id: number
+): Promise<UnidadVersion[]> {
+  const { data } = await api.get<UnidadVersion[]>(`/unidades/${id}/versiones`)
   return data
 }

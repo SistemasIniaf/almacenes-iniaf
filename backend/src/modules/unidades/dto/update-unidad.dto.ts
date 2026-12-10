@@ -37,4 +37,15 @@ export class UpdateUnidadDto {
   @IsOptional()
   @IsInt({ message: 'La unidad aprobadora debe ser un id de unidad valido' })
   unidadAprobadoraId?: number | null;
+
+  /**
+   * Por que cambia (ej. «MOF 2027, RA Nº 12/2027»). Queda en la historia de la
+   * unidad. El service lo EXIGE si cambian nombre, sigla o padre, o si se da de
+   * baja: son los cambios de organigrama.
+   */
+  @IsOptional()
+  @IsString()
+  @Recortar()
+  @MaxLength(300)
+  motivo?: string;
 }

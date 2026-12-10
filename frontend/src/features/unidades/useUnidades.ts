@@ -12,7 +12,10 @@ import {
   desactivarUnidad,
   listarUnidades,
   obtenerArbolUnidades,
+  obtenerCambiosOrganigrama,
   obtenerGruposUnidades,
+  obtenerOrganigrama,
+  obtenerVersionesUnidad,
 } from "@/features/unidades/unidades.api"
 import { getApiErrorMessage } from "@/lib/api"
 
@@ -29,6 +32,31 @@ export const unidadesKeys = {
   lista: (query: QueryUnidades) => ["unidades", "lista", query] as const,
   arbol: (soloActivas?: boolean) => ["unidades", "arbol", soloActivas] as const,
   selector: () => ["unidades", "selector"] as const,
+  versiones: (id: number) => ["unidades", "versiones", id] as const,
+}
+
+/** El organigrama a una fecha (`AAAA-MM-DD`). */
+export function useOrganigrama(fecha: string) {
+  return useQuery({
+    queryKey: ["unidades", "organigrama", fecha] as const,
+    queryFn: () => obtenerOrganigrama(fecha),
+  })
+}
+
+/** Los días en que cambió el organigrama (atajos del diálogo). */
+export function useCambiosOrganigrama() {
+  return useQuery({
+    queryKey: ["unidades", "organigrama", "cambios"] as const,
+    queryFn: obtenerCambiosOrganigrama,
+  })
+}
+
+/** Historia de una unidad (se pide al abrir el panel). */
+export function useVersionesUnidad(id: number) {
+  return useQuery({
+    queryKey: unidadesKeys.versiones(id),
+    queryFn: () => obtenerVersionesUnidad(id),
+  })
 }
 
 export function useUnidades(query: QueryUnidades) {
@@ -149,7 +177,8 @@ export function useDesactivarUnidad() {
   const invalidar = useInvalidarUnidades()
 
   return useMutation({
-    mutationFn: (id: number) => desactivarUnidad(id),
+    mutationFn: ({ id, motivo }: { id: number; motivo: string }) =>
+      desactivarUnidad(id, motivo),
     onSuccess: (unidad) => {
       invalidar()
       toast.success(`Unidad "${unidad.nombre}" desactivada`)

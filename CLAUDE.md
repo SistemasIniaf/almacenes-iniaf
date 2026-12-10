@@ -96,7 +96,7 @@ almacenes-institucion/
 
 ## Entidades principales
 
-- **Unidad**: nombre, sigla, activo, `grupo`, jerárquica (`padre_id`). Área administrativa. Es un **CATÁLOGO COMPARTIDO**: NO pertenece a un almacén. Cada Almacén **selecciona** qué unidades muestra vía la tabla puente **`AlmacenUnidad`** (muchos-a-muchos) — así los rubros departamentales se crean una sola vez y se reusan. El **`grupo`** (MOF, OTROS…, en MAYÚSCULAS) lo elige la unidad RAÍZ y **los hijos lo heredan** (todo el subárbol comparte grupo); sirve para mostrar el catálogo en tablas por grupo y para agrupar el selector del almacén. El organigrama real del INIAF (54 unidades, grupo MOF) se siembra desde `prisma/data/unidades-iniaf.ts` (idempotente por sigla).
+- **Unidad**: nombre, sigla, activo, `grupo`, jerárquica (`padre_id`). Área administrativa. Es un **CATÁLOGO COMPARTIDO**: NO pertenece a un almacén. Cada Almacén **selecciona** qué unidades muestra vía la tabla puente **`AlmacenUnidad`** (muchos-a-muchos) — así los rubros departamentales se crean una sola vez y se reusan. El **`grupo`** (MOF, OTROS…, en MAYÚSCULAS) lo elige la unidad RAÍZ y **los hijos lo heredan** (todo el subárbol comparte grupo); sirve para mostrar el catálogo en tablas por grupo y para agrupar el selector del almacén. El organigrama real del INIAF (54 unidades, grupo MOF) se siembra desde `prisma/data/unidades-iniaf.ts` (idempotente por sigla). **La Dirección General Ejecutiva es la raíz única** (2026-12-10, según el organigrama institucional): de ella cuelgan las unidades de apoyo y las tres direcciones; las ODS quedan bajo DNS. La jerarquía no decide aprobaciones (eso es el aprobador o la delegación de cada unidad). En Unidades las raíces arrancan abiertas (`raicesCerradas`).
 - **AlmacenUnidad**: puente Almacén ↔ Unidad. Define qué unidades ofrece el selector de "unidad solicitante" del Ingreso de ese almacén.
 - **FuenteFinanciamiento**: nombre (único), activo. Tiene además una columna `codigo` (opcional) que **ya no se muestra ni se carga** desde el 2026-11-04 (pedido del usuario: la fuente es solo su nombre); sigue en la BD y en la API para no perder los códigos ya cargados. **El seed siembra las 40 fuentes reales del INIAF** (`prisma/data/fuentes-iniaf.ts`, 2026-11-04), en MAYÚSCULAS y por nombre exacto: crea las que faltan y **no toca las que ya existen** (`update: {}`), así no reactiva una dada de baja a propósito. Como compara el nombre exacto, una fuente cargada a mano con otra escritura («RECURSOS PROPIOS» vs «REC.PROPIOS») queda duplicada y hay que dar de baja una desde la UI. Recursos Específicos, Banco Mundial, COSUDE, programas TGN… Una sola fuente por Ingreso (va en la cabecera). Baja lógica: queda referenciada por lotes históricos. Escritura para `super_admin` (2026-09-29: cuarto catálogo estructural, ver la entidad `Usuario`/rol `admin` más arriba); lectura además para `admin` y `responsable_almacen` (necesita el selector de fuente al registrar un Ingreso).
 - **Almacen**: nombre, `abreviatura`, activo. Cada institución tiene 9+. La **abreviatura** (2026-11-24, pedido de la institución) es **obligatoria, única y en MAYÚSCULAS** (máx. 20; el service la normaliza, así «lpz» choca con «LPZ»). La columna es **nullable en la BD solo por los almacenes que ya existían**: la exige el DTO al crear y el formulario también al editar, así los viejos la completan la próxima vez que alguien los abre (mismo criterio que la observación obligatoria de ingresos). El buscador del listado también la mira (índice GIN en la migración `20261124120000_almacen_abreviatura`).
@@ -180,6 +180,51 @@ reescribía todos los PDF anteriores.
   `filtroPedidosDeAprobador` (`common/scope/unidad-aprobadora.ts`): alcance y bandeja, aprobar/
   devolver, la espera y `mi-aprobador`. **La delegación de Unidades se conserva** (la usan las 45
   unidades hijas). La red del administrador queda para lo que esto no cubre.
+
+## Organigrama con historia: versiones de unidad (2026-12-10)
+
+El organigrama del INIAF cambia cada año (renombres, re-anidamientos, altas y bajas) y lo emitido
+no puede cambiar con él. Se eligió **versionar por unidad** (no un organigrama entero por gestión,
+que obligaría a duplicar las 54 unidades cada año y a re-asignar usuarios, aprobadores, delegaciones
+y almacenes).
+
+- **`UnidadVersion`** (`unidad_versiones`): cómo era la unidad entre `desde` y `hasta` (null = la
+  vigente; una sola por unidad, índice parcial `uq_unidad_version_vigente`), con motivo y quién lo
+  hizo (cuenta + asignación). Todo cambio de nombre, sigla, padre, grupo, estado o delegación abre
+  una versión nueva (`abrirVersiones`, `common/unidad/version-unidad.ts`; no abre si la foto no
+  cambió). Las cascadas (baja, grupo heredado) abren versión en cada descendiente con el motivo
+  prefijado. **Toda escritura nueva sobre `unidades` tiene que llamarla**, también en los seeds.
+- **Los documentos apuntan a la VERSIÓN**: `Egreso.unidadVersionId` (al crear y de nuevo al PRIMER
+  envío, cuando nace el documento) e `Ingreso.unidadSolicitanteVersionId` (al crear y si se cambia la
+  unidad; el portador de un traspaso la copia). Se leen con `UNIDAD_EMITIDA` +
+  `conUnidadesEmitidas()`, que las devuelven como `unidad` / `unidadSolicitante` con la forma de
+  siempre — el frontend no cambió. `unidadId` sigue mandando para alcance, bandeja y aprobación.
+  Mismo patrón que las firmas (`FIRMA` + `conFirmantes`).
+- **Motivo obligatorio** al cambiar nombre, sigla o «Depende de», y al dar de baja (`DELETE
+  /unidades/:id` lleva `{ motivo }` en el body). Reactivar o cambiar la delegación no lo exigen. El
+  formulario muestra el campo recién cuando el cambio lo pide (`cambiosDeOrganigrama`).
+- **Baja solo con la unidad VACÍA** (`validarBajaVacia`, 409, las dos vías): sin pedidos sin cerrar
+  ni usuarios activos en ella o sus dependientes, y sin unidades que deleguen en ella. Lista todo
+  de una vez, con nombres.
+- **«Historial»** en cada fila de Unidades (`HistorialUnidadSheet`, `GET /unidades/:id/versiones`):
+  versiones con qué cambió respecto de la anterior; padre y aprobadora se nombran COMO ERAN.
+- **Corregir un error de tipeo también crea versión**: los documentos ya emitidos conservan el
+  texto mal escrito. No hay modo «corrección en el lugar» (se descartó por ahora).
+- **Procedimiento ante un cambio de organigrama** (a mitad de gestión o al cierre, da igual): resolver los pedidos de las unidades que desaparecen
+  → aplicar el MOF nuevo (renombrar = editar, mover = editar «Depende de», nuevas = crear, eliminadas
+  = baja) con el motivo «MOF AAAA, RA Nº …» → mover a los usuarios de las eliminadas.
+- **Organigrama a una fecha** (botón «Organigrama» de Unidades, `OrganigramaDialog`, lo ven también
+  quienes solo leen): `GET /unidades/organigrama?fecha=AAAA-MM-DD` arma el árbol con las versiones
+  ACTIVAS vigentes al cierre de ese día (hora de Bolivia; una fecha futura vale hoy). No guarda nada.
+  PDF «ORGANIGRAMA DE UNIDADES AL …» (`organigrama-pdf.ts`, Carta vertical, una tabla por grupo con
+  la jerarquía como sangría y en quién delegaba la aprobación). Agrupar y aplanar viven en
+  `organigrama.ts`, compartido por la pantalla y el PDF. **El organigrama cambia en cualquier
+  momento, no solo al cierre** (aclarado por el usuario el 2026-12-10): por eso los atajos del
+  diálogo no son fechas fijas sino los días en que DE VERDAD cambió (`GET
+  /unidades/organigrama/cambios`, versiones con autor agrupadas por día de Bolivia), cada uno con
+  «Antes» (cierre del día anterior) y «Después». Un cambio rige desde que se registra: no hay
+  fecha de efecto retroactiva, así que conviene cargarlo el día que rige la RA. Ojo: las versiones iniciales arrancan en el
+  `createdAt` de cada unidad, así que antes de esa fecha el organigrama sale vacío.
 
 ## Reglas de unicidad de roles (Opción B: índices únicos parciales en PostgreSQL)
 

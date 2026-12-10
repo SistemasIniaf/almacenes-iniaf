@@ -307,6 +307,9 @@ export class TraspasosService {
                 observacion: true,
                 responsableConformidadId: true,
                 unidadSolicitanteId: true,
+                // El portador conserva la unidad COMO SE LLAMABA en el ingreso
+                // de origen (ver common/unidad).
+                unidadSolicitanteVersionId: true,
               },
             },
           },
