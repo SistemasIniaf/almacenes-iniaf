@@ -42,6 +42,7 @@ import {
 import { useUsuarios } from "@/features/usuarios/useUsuarios"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { getApiErrorMessage } from "@/lib/api"
+import { aMayusculas } from "@/lib/mayusculas"
 
 import type { UnidadArbol } from "@/features/unidades/unidades.types"
 import type { Usuario } from "@/features/usuarios/usuarios.types"
@@ -357,7 +358,7 @@ export function UnidadesPage() {
             <Textarea
               value={motivoBaja}
               // Mayúsculas como todo texto libre del sistema (ver TextareaField).
-              onChange={(e) => setMotivoBaja(e.target.value.toUpperCase())}
+              onChange={(e) => setMotivoBaja(aMayusculas(e.target))}
               placeholder="MOF 2027, RA Nº 12/2027"
               maxLength={300}
               rows={2}

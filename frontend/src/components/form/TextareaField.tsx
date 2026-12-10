@@ -1,5 +1,6 @@
 import { Controller } from "react-hook-form"
 
+import { aMayusculas } from "@/lib/mayusculas"
 import { cn } from "@/lib/utils"
 import { Textarea } from "@/components/ui/textarea"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
@@ -65,8 +66,7 @@ export function TextareaField<T extends FieldValues>({
               maxLength={maxLength}
               onChange={
                 mayusculas
-                  ? (evento) =>
-                      field.onChange(evento.target.value.toLocaleUpperCase())
+                  ? (evento) => field.onChange(aMayusculas(evento.target))
                   : field.onChange
               }
             />

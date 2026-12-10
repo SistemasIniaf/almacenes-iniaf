@@ -64,6 +64,7 @@ import {
   precio,
 } from "@/lib/formato"
 import { cn } from "@/lib/utils"
+import { aMayusculas } from "@/lib/mayusculas"
 
 import type {
   LoteDisponible,
@@ -282,7 +283,7 @@ function NuevoTraspaso() {
             id="motivo"
             value={motivo}
             // Mayúsculas al escribir, como todo texto libre del sistema.
-            onChange={(e) => setMotivo(e.target.value.toUpperCase())}
+            onChange={(e) => setMotivo(aMayusculas(e.target))}
             maxLength={300}
             rows={2}
             placeholder="EJ. CIERRE DEL ALMACÉN"

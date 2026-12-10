@@ -2,6 +2,7 @@ import { Controller } from "react-hook-form"
 
 import { Input } from "@/components/ui/input"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { aMayusculas } from "@/lib/mayusculas"
 import { cn } from "@/lib/utils"
 
 import type { LucideIcon } from "lucide-react"
@@ -112,8 +113,7 @@ export function InputField<T extends FieldValues>({
               value={field.value ?? ""}
               onChange={
                 enMayusculas
-                  ? (evento) =>
-                      field.onChange(evento.target.value.toLocaleUpperCase())
+                  ? (evento) => field.onChange(aMayusculas(evento.target))
                   : field.onChange
               }
               className={cn(Icono && "pl-9")}
