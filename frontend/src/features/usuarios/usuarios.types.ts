@@ -101,6 +101,7 @@ export interface ClaveInicial {
  */
 export const ROLES_DE_PUESTO: Rol[] = [
   "responsable_almacen",
+  "autorizador_almacen",
   "aprobador",
   "admin",
   "super_admin",
@@ -151,12 +152,14 @@ export const ROLES_CON_UNIDAD: Rol[] = [
   "solicitador",
   "aprobador",
   "responsable_almacen",
+  "autorizador_almacen",
 ]
 
 export const ROLES_CON_ALMACEN: Rol[] = [
   "solicitador",
   "aprobador",
   "responsable_almacen",
+  "autorizador_almacen",
 ]
 
 /** Roles sin cargo obligatorio — espejo de ROLES_SIN_CARGO del service. */
@@ -181,5 +184,9 @@ export function permiteObservados(rol: Rol): boolean {
 
 /** Roles que solo puede haber uno ACTIVO por unidad o por almacén. */
 export function esRolUnico(rol: Rol): boolean {
-  return rol === "aprobador" || rol === "responsable_almacen"
+  return (
+    rol === "aprobador" ||
+    rol === "responsable_almacen" ||
+    rol === "autorizador_almacen"
+  )
 }

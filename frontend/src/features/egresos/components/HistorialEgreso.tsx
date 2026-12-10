@@ -4,8 +4,10 @@ import {
   ChevronUp,
   CircleOff,
   FilePlus,
+  ListChecks,
   PackageCheck,
   Send,
+  ShieldCheck,
   TimerOff,
   X,
 } from "lucide-react"
@@ -47,6 +49,13 @@ function iconoDe(paso: {
   if (paso.estadoNuevo === "ANULADO") return Ban
   if (esRechazo(paso)) return X
   if (paso.estadoNuevo === "PENDIENTE_APROBADOR") return Send
+  if (paso.estadoNuevo === "PENDIENTE_REVISION") return Check
+  if (paso.estadoNuevo === "PENDIENTE_AUTORIZACION") return ListChecks
+  if (
+    paso.estadoNuevo === "PENDIENTE_RESPONSABLE_ALMACEN" &&
+    paso.estadoAnterior === "PENDIENTE_AUTORIZACION"
+  )
+    return ShieldCheck
   if (paso.estadoNuevo === "PENDIENTE_RESPONSABLE_ALMACEN") return Check
   return PackageCheck
 }

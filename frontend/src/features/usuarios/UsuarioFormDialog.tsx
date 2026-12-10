@@ -91,6 +91,8 @@ const DESC_ALMACEN: Partial<Record<Rol, string>> = {
   solicitador: "Es el almacén destino fijo de sus egresos.",
   aprobador: "Almacén al que queda asociado el aprobador.",
   responsable_almacen: "Solo puede haber un responsable activo por almacén.",
+  autorizador_almacen:
+    "Autoriza los pedidos de este almacén. Solo uno activo por almacén.",
 }
 
 export function UsuarioFormDialog({

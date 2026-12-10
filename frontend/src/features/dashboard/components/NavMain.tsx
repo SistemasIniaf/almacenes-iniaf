@@ -229,7 +229,8 @@ export function NavMain() {
   const tieneBandeja =
     user?.rol === "solicitador" ||
     user?.rol === "aprobador" ||
-    user?.rol === "responsable_almacen"
+    user?.rol === "responsable_almacen" ||
+    user?.rol === "autorizador_almacen"
   const { data: resumen } = useResumenEgresos({ enabled: tieneBandeja })
 
   /** Solo se dibuja con algo pendiente: un «0» permanente es ruido. */

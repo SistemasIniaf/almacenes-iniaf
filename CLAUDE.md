@@ -101,7 +101,7 @@ almacenes-institucion/
 - **FuenteFinanciamiento**: nombre (único), activo. Tiene además una columna `codigo` (opcional) que **ya no se muestra ni se carga** desde el 2026-11-04 (pedido del usuario: la fuente es solo su nombre); sigue en la BD y en la API para no perder los códigos ya cargados. **El seed siembra las 40 fuentes reales del INIAF** (`prisma/data/fuentes-iniaf.ts`, 2026-11-04), en MAYÚSCULAS y por nombre exacto: crea las que faltan y **no toca las que ya existen** (`update: {}`), así no reactiva una dada de baja a propósito. Como compara el nombre exacto, una fuente cargada a mano con otra escritura («RECURSOS PROPIOS» vs «REC.PROPIOS») queda duplicada y hay que dar de baja una desde la UI. Recursos Específicos, Banco Mundial, COSUDE, programas TGN… Una sola fuente por Ingreso (va en la cabecera). Baja lógica: queda referenciada por lotes históricos. Escritura para `super_admin` (2026-09-29: cuarto catálogo estructural, ver la entidad `Usuario`/rol `admin` más arriba); lectura además para `admin` y `responsable_almacen` (necesita el selector de fuente al registrar un Ingreso).
 - **Almacen**: nombre, `abreviatura`, activo. Cada institución tiene 9+. La **abreviatura** (2026-11-24, pedido de la institución) es **obligatoria, única y en MAYÚSCULAS** (máx. 20; el service la normaliza, así «lpz» choca con «LPZ»). La columna es **nullable en la BD solo por los almacenes que ya existían**: la exige el DTO al crear y el formulario también al editar, así los viejos la completan la próxima vez que alguien los abre (mismo criterio que la observación obligatoria de ingresos). El buscador del listado también la mira (índice GIN en la migración `20261124120000_almacen_abreviatura`).
 - **Usuario**: username (no email), password (hash bcrypt), nombre, `cargo`, activo, `unidad_id`, `almacen_id`, `rol`. `almacen_id` es INDEPENDIENTE de `unidad_id` (no están ligados). **`nombre` y `cargo` se guardan SIEMPRE en MAYÚSCULAS** (así figuran en los documentos oficiales de la institución): el `InputField` lo fuerza al escribir —hoy es el comportamiento por defecto de TODO el sistema, ver "Mayúsculas automáticas"— y el service lo normaliza igual, porque **la API es la fuente de verdad** y el front no es una barrera. `cargo` es **obligatorio salvo para `super_admin`/`admin`** (los dos roles que no ocupan un puesto en el organigrama); por eso la columna sigue nullable en la BD y la regla vive en el service (`ROLES_SIN_CARGO`).
-- **Roles** (6): `super_admin`, `admin`, `solicitador`, `aprobador`, `responsable_almacen`, `observador_almacen`.
+- **Roles** (7): `super_admin`, `admin`, `solicitador`, `aprobador`, `responsable_almacen`, `autorizador_almacen` (2026-12-10, ver «Almacenes con AUTORIZACIÓN»), `observador_almacen`.
   - `super_admin`: sin unidad ni almacén, sin cargo obligatorio. Acceso total. **Único en todo el sistema** (2026-09-29): no se puede crear un segundo, ni siquiera si el existente está inactivo — mismo criterio que ya usaba el bootstrap del seed (`prisma/seed.ts`, busca cualquier super_admin sin filtrar por `activo`). Se valida en `UsuariosService.validarSuperAdminUnico`. Es lo que hace inofensivo que **nadie pueda desactivar su propia cuenta** (regla general, ver abajo): si se permitiera un segundo super_admin, uno inactivo podría dejar al otro sin forma de reactivarlo salvo acceso directo a la base. Por la misma razón **su rol no se puede cambiar** (2026-10-30, pedido del usuario): pasarlo a admin u otro rol dejaría al sistema sin super_admin y sin nadie que pudiera crear otro. Lo rechaza `UsuariosService.update` (403) y el formulario muestra el selector de Rol deshabilitado para esa cuenta.
   - `admin`: sin unidad ni almacén, sin cargo obligatorio. Igual que super_admin salvo que **NO gestiona los cuatro catálogos estructurales: Unidades, Almacenes, Partidas ni Fuentes de financiamiento** (cambio del 2026-08-03 para Unidades/Almacenes/Partidas —antes admin sí gestionaba Almacenes—, y del 2026-09-29 para Fuentes —antes admin también las escribía—). Los **lee** —los necesita para poblar los selectores al crear usuarios o registrar un ingreso— pero no los crea, edita ni desactiva. La regla vive en los `@Roles` de cada controlador (escritura `super_admin`, lectura `super_admin` + `admin` + el rol operativo que corresponda) y la espeja `PERMISOS` en el frontend.
     Sobre USUARIOS en particular, **el admin solo MIRA** (2026-10-29, pedido del usuario): ve el listado y la ficha, pero **no crea, no edita, no da de baja ni reactiva, no restablece contraseñas, no ve la contraseña inicial ni copia datos de acceso** — todo eso es del `super_admin`. La barrera es un `@Roles(Rol.super_admin)` en cada método de escritura de `UsuariosController` (el de la clase, `super_admin` + `admin`, queda como el de LECTURA), espejada en el frontend por `usuariosEscribir` y `usuariosEditar` (`permisos.ts`), que ahora son solo del super_admin. Antes (2026-09-29) el admin creaba y daba de baja usuarios operativos, con la salvedad de no tocar cuentas admin/super_admin (`esRolAdminOSuperAdmin()` en el service, `puedeGestionarRol()` en el front): esas guardas se borraron porque ya no quedaba camino por el que el admin llegara a ellas.
@@ -238,6 +238,11 @@ WHERE rol = 'aprobador' AND activo = true;
 CREATE UNIQUE INDEX uq_responsable_por_almacen
 ON usuarios (almacen_id)
 WHERE rol = 'responsable_almacen' AND activo = true;
+
+-- 2026-12-10
+CREATE UNIQUE INDEX uq_autorizador_por_almacen
+ON usuarios (almacen_id)
+WHERE rol = 'autorizador_almacen' AND activo = true;
 ```
 
 **OJO al tocar el enum `Rol`**: el predicado de estos índices castea al tipo (`rol = 'aprobador'::"Rol"`), así que cualquier migración que recree el enum tiene que **dropearlos antes y recrearlos después**; si no, el `ALTER COLUMN ... TYPE` falla con `operator does not exist: "Rol_new" = "Rol"`. Está resuelto así en `20260721180000_quita_rol_central`.
@@ -272,6 +277,29 @@ PENDIENTE_RESPONSABLE_ALMACEN   (responsable del almacén del solicitante — ú
    ▼
 APROBADO (entregado)
 ```
+
+**Almacenes con AUTORIZACIÓN (2026-12-10, pedido de la institución, opción A)**: en Oficina
+Nacional, después del responsable autoriza el jefe de la Unidad Administrativa, ANTES de la
+entrega. Es configurable por almacén con el interruptor **`Almacen.requiereAutorizacion`** («Requiere
+autorización» en el formulario de Almacenes); false = el circuito de siempre. Quien autoriza tiene
+**rol propio, `autorizador_almacen`**, calcado de `responsable_almacen`: unidad y almacén, cuenta de
+puesto, **único ACTIVO por almacén** (índice `uq_autorizador_por_almacen` + service). Se descartó
+usar una cuenta `aprobador` elegida en el almacén: obligaba a ser el aprobador de alguna unidad (y la
+UAD delega en DAF) y mezclaba aprobar una unidad con autorizar un almacén. Que el circuito dependa del
+interruptor y no de que exista la cuenta es a propósito: si el autorizador se da de baja, los pedidos
+esperan (en rojo, como sin responsable) en vez de saltear el paso. Si el jefe además aprueba pedidos
+de su unidad, usa dos cuentas (misma persona).
+Con autorización: `PENDIENTE_APROBADOR → PENDIENTE_REVISION` (el responsable ajusta cantidades,
+`POST /:id/revisar`, guarda `EgresoDetalle.cantidadAutorizada`, NO mueve stock) `→
+PENDIENTE_AUTORIZACION` (`POST /:id/autorizar`, o devuelve) `→ PENDIENTE_RESPONSABLE_ALMACEN` (entrega,
+con tope = lo autorizado). El camino lo decide el almacén al APROBAR. El autorizador ve los pedidos de
+su almacén (`almacenesPermitidos`), su bandeja son los que esperan su autorización y solo devuelve en
+ese paso. No se apaga el interruptor con pedidos en revisión/autorización (409). Los estados del
+circuito viven en UN lugar: **`ESTADOS_EN_CIRCUITO`** (`common/stock/reserva.ts`, y su espejo en
+`egresos.types.ts`): reserva, cierre, baja de unidades y almacenes lo usan. La reserva sigue contando
+lo SOLICITADO hasta la entrega. El PDF suma la casilla «Autorizado por». Migraciones
+`20261210200000_egresos_autorizacion` y `20261210200100_autorizador_unico` (el índice va aparte:
+Postgres no deja usar un valor de enum en la transacción que lo agrega).
 
 **`DEVUELTO` (2026-10-28, pedido del usuario)**: hasta esa fecha el rechazo volvía a `BORRADOR`, y
 el sistema distinguía «nunca enviado» de «rechazado» mirando si tenía número, en media docena de

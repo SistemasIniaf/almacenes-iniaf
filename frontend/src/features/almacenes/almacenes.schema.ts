@@ -20,6 +20,8 @@ export const almacenSchema = z.object({
   activo: z.boolean(),
   /** Ids de las unidades que muestra el almacén (catálogo compartido). */
   unidadIds: z.array(z.number()),
+  /** Los pedidos pasan por el autorizador de almacén (2026-12-10). */
+  requiereAutorizacion: z.boolean(),
 })
 
 export type AlmacenFormValues = z.infer<typeof almacenSchema>

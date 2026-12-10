@@ -2357,6 +2357,7 @@ export const AlmacenScalarFieldEnum = {
   nombre: 'nombre',
   abreviatura: 'abreviatura',
   activo: 'activo',
+  requiereAutorizacion: 'requiereAutorizacion',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2590,6 +2591,7 @@ export const EgresoDetalleScalarFieldEnum = {
   ingresoDetalleId: 'ingresoDetalleId',
   cantidadSolicitada: 'cantidadSolicitada',
   cantidadEntregada: 'cantidadEntregada',
+  cantidadAutorizada: 'cantidadAutorizada',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

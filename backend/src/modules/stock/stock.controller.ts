@@ -27,6 +27,7 @@ import { StockService } from './stock.service';
   Rol.observador_almacen,
   Rol.solicitador,
   Rol.aprobador,
+  Rol.autorizador_almacen,
 )
 @Controller('stock')
 export class StockController {

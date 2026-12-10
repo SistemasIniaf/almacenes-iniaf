@@ -39,6 +39,7 @@ export type AlmacenMinAggregateOutputType = {
   nombre: string | null
   abreviatura: string | null
   activo: boolean | null
+  requiereAutorizacion: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -48,6 +49,7 @@ export type AlmacenMaxAggregateOutputType = {
   nombre: string | null
   abreviatura: string | null
   activo: boolean | null
+  requiereAutorizacion: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -57,6 +59,7 @@ export type AlmacenCountAggregateOutputType = {
   nombre: number
   abreviatura: number
   activo: number
+  requiereAutorizacion: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -76,6 +79,7 @@ export type AlmacenMinAggregateInputType = {
   nombre?: true
   abreviatura?: true
   activo?: true
+  requiereAutorizacion?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -85,6 +89,7 @@ export type AlmacenMaxAggregateInputType = {
   nombre?: true
   abreviatura?: true
   activo?: true
+  requiereAutorizacion?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -94,6 +99,7 @@ export type AlmacenCountAggregateInputType = {
   nombre?: true
   abreviatura?: true
   activo?: true
+  requiereAutorizacion?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -190,6 +196,7 @@ export type AlmacenGroupByOutputType = {
   nombre: string
   abreviatura: string | null
   activo: boolean
+  requiereAutorizacion: boolean
   createdAt: Date
   updatedAt: Date
   _count: AlmacenCountAggregateOutputType | null
@@ -222,6 +229,7 @@ export type AlmacenWhereInput = {
   nombre?: Prisma.StringFilter<"Almacen"> | string
   abreviatura?: Prisma.StringNullableFilter<"Almacen"> | string | null
   activo?: Prisma.BoolFilter<"Almacen"> | boolean
+  requiereAutorizacion?: Prisma.BoolFilter<"Almacen"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Almacen"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Almacen"> | Date | string
   usuarios?: Prisma.UsuarioListRelationFilter
@@ -240,6 +248,7 @@ export type AlmacenOrderByWithRelationInput = {
   nombre?: Prisma.SortOrder
   abreviatura?: Prisma.SortOrderInput | Prisma.SortOrder
   activo?: Prisma.SortOrder
+  requiereAutorizacion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   usuarios?: Prisma.UsuarioOrderByRelationAggregateInput
@@ -261,6 +270,7 @@ export type AlmacenWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.AlmacenWhereInput[]
   NOT?: Prisma.AlmacenWhereInput | Prisma.AlmacenWhereInput[]
   activo?: Prisma.BoolFilter<"Almacen"> | boolean
+  requiereAutorizacion?: Prisma.BoolFilter<"Almacen"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Almacen"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Almacen"> | Date | string
   usuarios?: Prisma.UsuarioListRelationFilter
@@ -279,6 +289,7 @@ export type AlmacenOrderByWithAggregationInput = {
   nombre?: Prisma.SortOrder
   abreviatura?: Prisma.SortOrderInput | Prisma.SortOrder
   activo?: Prisma.SortOrder
+  requiereAutorizacion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AlmacenCountOrderByAggregateInput
@@ -296,6 +307,7 @@ export type AlmacenScalarWhereWithAggregatesInput = {
   nombre?: Prisma.StringWithAggregatesFilter<"Almacen"> | string
   abreviatura?: Prisma.StringNullableWithAggregatesFilter<"Almacen"> | string | null
   activo?: Prisma.BoolWithAggregatesFilter<"Almacen"> | boolean
+  requiereAutorizacion?: Prisma.BoolWithAggregatesFilter<"Almacen"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Almacen"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Almacen"> | Date | string
 }
@@ -304,6 +316,7 @@ export type AlmacenCreateInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutAlmacenInput
@@ -322,6 +335,7 @@ export type AlmacenUncheckedCreateInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAlmacenInput
@@ -339,6 +353,7 @@ export type AlmacenUpdateInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUpdateManyWithoutAlmacenNestedInput
@@ -357,6 +372,7 @@ export type AlmacenUncheckedUpdateInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutAlmacenNestedInput
@@ -375,6 +391,7 @@ export type AlmacenCreateManyInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -383,6 +400,7 @@ export type AlmacenUpdateManyMutationInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -392,6 +410,7 @@ export type AlmacenUncheckedUpdateManyInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -401,6 +420,7 @@ export type AlmacenCountOrderByAggregateInput = {
   nombre?: Prisma.SortOrder
   abreviatura?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  requiereAutorizacion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -414,6 +434,7 @@ export type AlmacenMaxOrderByAggregateInput = {
   nombre?: Prisma.SortOrder
   abreviatura?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  requiereAutorizacion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -423,6 +444,7 @@ export type AlmacenMinOrderByAggregateInput = {
   nombre?: Prisma.SortOrder
   abreviatura?: Prisma.SortOrder
   activo?: Prisma.SortOrder
+  requiereAutorizacion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -573,6 +595,7 @@ export type AlmacenCreateWithoutUnidadesInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutAlmacenInput
@@ -590,6 +613,7 @@ export type AlmacenUncheckedCreateWithoutUnidadesInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAlmacenInput
@@ -622,6 +646,7 @@ export type AlmacenUpdateWithoutUnidadesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUpdateManyWithoutAlmacenNestedInput
@@ -639,6 +664,7 @@ export type AlmacenUncheckedUpdateWithoutUnidadesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutAlmacenNestedInput
@@ -655,6 +681,7 @@ export type AlmacenCreateWithoutUsuariosInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   observadores?: Prisma.UsuarioAlmacenObservadoCreateNestedManyWithoutAlmacenInput
@@ -672,6 +699,7 @@ export type AlmacenUncheckedCreateWithoutUsuariosInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   observadores?: Prisma.UsuarioAlmacenObservadoUncheckedCreateNestedManyWithoutAlmacenInput
@@ -704,6 +732,7 @@ export type AlmacenUpdateWithoutUsuariosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observadores?: Prisma.UsuarioAlmacenObservadoUpdateManyWithoutAlmacenNestedInput
@@ -721,6 +750,7 @@ export type AlmacenUncheckedUpdateWithoutUsuariosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observadores?: Prisma.UsuarioAlmacenObservadoUncheckedUpdateManyWithoutAlmacenNestedInput
@@ -737,6 +767,7 @@ export type AlmacenCreateWithoutObservadoresInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutAlmacenInput
@@ -754,6 +785,7 @@ export type AlmacenUncheckedCreateWithoutObservadoresInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAlmacenInput
@@ -786,6 +818,7 @@ export type AlmacenUpdateWithoutObservadoresInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUpdateManyWithoutAlmacenNestedInput
@@ -803,6 +836,7 @@ export type AlmacenUncheckedUpdateWithoutObservadoresInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutAlmacenNestedInput
@@ -819,6 +853,7 @@ export type AlmacenCreateWithoutIngresosInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutAlmacenInput
@@ -836,6 +871,7 @@ export type AlmacenUncheckedCreateWithoutIngresosInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAlmacenInput
@@ -868,6 +904,7 @@ export type AlmacenUpdateWithoutIngresosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUpdateManyWithoutAlmacenNestedInput
@@ -885,6 +922,7 @@ export type AlmacenUncheckedUpdateWithoutIngresosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutAlmacenNestedInput
@@ -901,6 +939,7 @@ export type AlmacenCreateWithoutMovimientosInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutAlmacenInput
@@ -918,6 +957,7 @@ export type AlmacenUncheckedCreateWithoutMovimientosInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAlmacenInput
@@ -950,6 +990,7 @@ export type AlmacenUpdateWithoutMovimientosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUpdateManyWithoutAlmacenNestedInput
@@ -967,6 +1008,7 @@ export type AlmacenUncheckedUpdateWithoutMovimientosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutAlmacenNestedInput
@@ -983,6 +1025,7 @@ export type AlmacenCreateWithoutEgresosInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutAlmacenInput
@@ -1000,6 +1043,7 @@ export type AlmacenUncheckedCreateWithoutEgresosInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAlmacenInput
@@ -1032,6 +1076,7 @@ export type AlmacenUpdateWithoutEgresosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUpdateManyWithoutAlmacenNestedInput
@@ -1049,6 +1094,7 @@ export type AlmacenUncheckedUpdateWithoutEgresosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutAlmacenNestedInput
@@ -1065,6 +1111,7 @@ export type AlmacenCreateWithoutTraspasosSalientesInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutAlmacenInput
@@ -1082,6 +1129,7 @@ export type AlmacenUncheckedCreateWithoutTraspasosSalientesInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAlmacenInput
@@ -1103,6 +1151,7 @@ export type AlmacenCreateWithoutTraspasosEntrantesInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutAlmacenInput
@@ -1120,6 +1169,7 @@ export type AlmacenUncheckedCreateWithoutTraspasosEntrantesInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAlmacenInput
@@ -1152,6 +1202,7 @@ export type AlmacenUpdateWithoutTraspasosSalientesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUpdateManyWithoutAlmacenNestedInput
@@ -1169,6 +1220,7 @@ export type AlmacenUncheckedUpdateWithoutTraspasosSalientesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutAlmacenNestedInput
@@ -1196,6 +1248,7 @@ export type AlmacenUpdateWithoutTraspasosEntrantesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUpdateManyWithoutAlmacenNestedInput
@@ -1213,6 +1266,7 @@ export type AlmacenUncheckedUpdateWithoutTraspasosEntrantesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutAlmacenNestedInput
@@ -1229,6 +1283,7 @@ export type AlmacenCreateWithoutCierresInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioCreateNestedManyWithoutAlmacenInput
@@ -1246,6 +1301,7 @@ export type AlmacenUncheckedCreateWithoutCierresInput = {
   nombre: string
   abreviatura?: string | null
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   usuarios?: Prisma.UsuarioUncheckedCreateNestedManyWithoutAlmacenInput
@@ -1278,6 +1334,7 @@ export type AlmacenUpdateWithoutCierresInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUpdateManyWithoutAlmacenNestedInput
@@ -1295,6 +1352,7 @@ export type AlmacenUncheckedUpdateWithoutCierresInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   abreviatura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiereAutorizacion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuarios?: Prisma.UsuarioUncheckedUpdateManyWithoutAlmacenNestedInput
@@ -1415,6 +1473,7 @@ export type AlmacenSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   nombre?: boolean
   abreviatura?: boolean
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   usuarios?: boolean | Prisma.Almacen$usuariosArgs<ExtArgs>
@@ -1434,6 +1493,7 @@ export type AlmacenSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   nombre?: boolean
   abreviatura?: boolean
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["almacen"]>
@@ -1443,6 +1503,7 @@ export type AlmacenSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   nombre?: boolean
   abreviatura?: boolean
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["almacen"]>
@@ -1452,11 +1513,12 @@ export type AlmacenSelectScalar = {
   nombre?: boolean
   abreviatura?: boolean
   activo?: boolean
+  requiereAutorizacion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AlmacenOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "abreviatura" | "activo" | "createdAt" | "updatedAt", ExtArgs["result"]["almacen"]>
+export type AlmacenOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "abreviatura" | "activo" | "requiereAutorizacion" | "createdAt" | "updatedAt", ExtArgs["result"]["almacen"]>
 export type AlmacenInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   usuarios?: boolean | Prisma.Almacen$usuariosArgs<ExtArgs>
   observadores?: boolean | Prisma.Almacen$observadoresArgs<ExtArgs>
@@ -1495,6 +1557,15 @@ export type $AlmacenPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      */
     abreviatura: string | null
     activo: boolean
+    /**
+     * Los pedidos pasan por la autorización del `autorizador_almacen` del
+     * almacén después de la revisión del responsable (2026-12-10: Oficina
+     * Nacional). false = el circuito de siempre (aprobador → responsable). Es un
+     * interruptor aparte de la cuenta a propósito: si el autorizador se da de
+     * baja, el circuito no cambia solo: los pedidos esperan, como sin
+     * responsable.
+     */
+    requiereAutorizacion: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["almacen"]>
@@ -1933,6 +2004,7 @@ export interface AlmacenFieldRefs {
   readonly nombre: Prisma.FieldRef<"Almacen", 'String'>
   readonly abreviatura: Prisma.FieldRef<"Almacen", 'String'>
   readonly activo: Prisma.FieldRef<"Almacen", 'Boolean'>
+  readonly requiereAutorizacion: Prisma.FieldRef<"Almacen", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Almacen", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Almacen", 'DateTime'>
 }

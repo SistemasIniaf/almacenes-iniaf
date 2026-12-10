@@ -31,6 +31,11 @@ export class UpdateAlmacenDto {
   @IsBoolean()
   activo?: boolean;
 
+  /** Los pedidos pasan por la autorización del autorizador_almacen (2026-12-10). */
+  @OpcionalNoNulo()
+  @IsBoolean()
+  requiereAutorizacion?: boolean;
+
   /** Reemplaza el conjunto de unidades del almacén (si se envía). */
   @OpcionalNoNulo()
   @IsArray()

@@ -30,6 +30,11 @@ export class CreateAlmacenDto {
   @IsBoolean()
   activo?: boolean;
 
+  /** Los pedidos pasan por la autorización del autorizador_almacen (2026-12-10). */
+  @IsOptional()
+  @IsBoolean()
+  requiereAutorizacion?: boolean;
+
   /**
    * Unidades (del catálogo compartido) que este almacén muestra en el selector
    * de "unidad solicitante" del Ingreso. Muchos-a-muchos; se pueden repetir

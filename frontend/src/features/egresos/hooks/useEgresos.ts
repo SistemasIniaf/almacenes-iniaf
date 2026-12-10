@@ -10,6 +10,8 @@ import {
   actualizarEgreso,
   anularEgreso,
   aprobarEgreso,
+  autorizarEgreso,
+  revisarEgreso,
   crearEgreso,
   descartarEgreso,
   desistirEgreso,
@@ -170,6 +172,31 @@ export function useAprobarEgreso() {
     onSuccess: () => {
       invalidar()
       toast.success("Pedido aprobado: pasa al responsable de almacén")
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  })
+}
+
+export function useRevisarEgreso() {
+  const invalidar = useInvalidarEgresos()
+  return useMutation({
+    mutationFn: ({ id, ...payload }: EntregaPayload & { id: number }) =>
+      revisarEgreso(id, payload),
+    onSuccess: () => {
+      invalidar()
+      toast.success("Cantidades revisadas: el pedido pasa a autorización")
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  })
+}
+
+export function useAutorizarEgreso() {
+  const invalidar = useInvalidarEgresos()
+  return useMutation({
+    mutationFn: (id: number) => autorizarEgreso(id),
+    onSuccess: () => {
+      invalidar()
+      toast.success("Pedido autorizado: pasa al almacén para la entrega")
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
   })

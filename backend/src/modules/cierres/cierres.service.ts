@@ -1,3 +1,4 @@
+import { ESTADOS_EN_CIRCUITO } from '../../common/stock/reserva';
 import {
   BadRequestException,
   ConflictException,
@@ -32,8 +33,7 @@ import { QueryCuadrosDto } from './dto/query-cuadros.dto';
  * numero ni tocan el kardex.
  */
 const ESTADOS_ABIERTOS: EstadoEgreso[] = [
-  EstadoEgreso.PENDIENTE_APROBADOR,
-  EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN,
+  ...ESTADOS_EN_CIRCUITO,
   EstadoEgreso.DEVUELTO,
 ];
 

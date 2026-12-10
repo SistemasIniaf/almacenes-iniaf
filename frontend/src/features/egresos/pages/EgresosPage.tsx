@@ -75,6 +75,7 @@ import {
   ESTADO_DETALLE,
   ESTADOS_CON_MOVIMIENTO,
   ESTADOS_DEL_SOLICITANTE,
+  ESTADOS_EN_CIRCUITO,
   esDeGestionTerminada,
   ESTADO_LABEL,
   ESTADO_PUNTO,
@@ -104,8 +105,7 @@ const MOVIMIENTO = "movimiento"
 const ESTADOS: EstadoEgreso[] = [
   "BORRADOR",
   "DEVUELTO",
-  "PENDIENTE_APROBADOR",
-  "PENDIENTE_RESPONSABLE_ALMACEN",
+  ...ESTADOS_EN_CIRCUITO,
   "ENTREGADO",
   "ANULADO",
   "DESISTIDO",
@@ -125,7 +125,9 @@ export function EgresosPage() {
   // Quien decide algo en el circuito arranca en SU bandeja: lo que espera su
   // firma. El resto ve todo lo que le toca por alcance.
   const tieneBandeja =
-    user?.rol === "aprobador" || user?.rol === "responsable_almacen"
+    user?.rol === "aprobador" ||
+    user?.rol === "responsable_almacen" ||
+    user?.rol === "autorizador_almacen"
 
   // Las tarjetas de la home enlazan acá con el estado ya elegido (?estado=…).
   // Es solo el valor INICIAL: a partir de ahí manda el selector, que no escribe

@@ -9,6 +9,7 @@ import {
   Undo2,
   Inbox,
   PackageCheck,
+  ShieldCheck,
   Plus,
   Users,
 } from "lucide-react"
@@ -55,6 +56,8 @@ const BAJADA: Record<Rol, string> = {
     "Aprobás o rechazás los pedidos de tu unidad. Las cantidades las ajusta el almacén al entregar.",
   responsable_almacen:
     "Registrás los ingresos de tu almacén y entregás el material de los pedidos aprobados.",
+  autorizador_almacen:
+    "Autorizás los pedidos de tu almacén después de que el encargado revisa las cantidades.",
   observador_almacen:
     "Consultás el stock, el kardex y los movimientos de los almacenes que tenés asignados.",
 }
@@ -117,8 +120,9 @@ export function DashboardHomePage() {
   const columnas = 5 + (esSolicitador ? 0 : 1) + (veVariosAlmacenes ? 1 : 0)
   const esAprobador = rol === "aprobador"
   const esResponsable = rol === "responsable_almacen"
-  // Los dos roles que deciden algo: su tabla es la bandeja, no el histórico.
-  const tieneBandeja = esAprobador || esResponsable
+  const esAutorizador = rol === "autorizador_almacen"
+  // Los roles que deciden algo: su tabla es la bandeja, no el histórico.
+  const tieneBandeja = esAprobador || esResponsable || esAutorizador
   const veIngresos = tienePermiso(user, "ingresosLeer")
 
   // Cada conteo significa lo correcto para quien lo pide porque el alcance lo
@@ -129,6 +133,10 @@ export function DashboardHomePage() {
   const enAlmacen = useConteoEgresos({
     estado: "PENDIENTE_RESPONSABLE_ALMACEN",
   })
+  const porAutorizar = useConteoEgresos(
+    { estado: "PENDIENTE_AUTORIZACION" },
+    esAutorizador
+  )
   const entregados = useConteoEgresos({ estado: "ENTREGADO", gestion })
   const ingresos = useConteoIngresos(
     { estado: "CONFIRMADO", gestion },
@@ -188,6 +196,20 @@ export function DashboardHomePage() {
       urgente: esAprobador,
       tono: "ambar" as const,
     },
+    ...(esAutorizador
+      ? [
+          {
+            titulo: "Pendientes de autorización",
+            valor: porAutorizar.data,
+            cargando: porAutorizar.isPending,
+            detalle: "Revisados por el almacén, esperan tu autorización",
+            a: "/egresos?estado=PENDIENTE_AUTORIZACION",
+            icono: ShieldCheck,
+            urgente: true,
+            tono: "ambar" as const,
+          },
+        ]
+      : []),
     {
       titulo: "Pendientes de entrega",
       valor: enAlmacen.data,
@@ -224,7 +246,9 @@ export function DashboardHomePage() {
       : []),
   ]
 
-  const tituloTabla = esAprobador
+  const tituloTabla = esAutorizador
+    ? "Esperando tu autorización"
+    : esAprobador
     ? "Esperando tu firma"
     : esResponsable
       ? "Listos para entregar"
@@ -232,7 +256,9 @@ export function DashboardHomePage() {
         ? "Tus últimos pedidos"
         : "Últimos pedidos"
 
-  const tablaVacia = esAprobador
+  const tablaVacia = esAutorizador
+    ? "No hay pedidos esperando tu autorización."
+    : esAprobador
     ? "No hay pedidos esperando tu firma."
     : esResponsable
       ? "No hay pedidos listos para entregar."

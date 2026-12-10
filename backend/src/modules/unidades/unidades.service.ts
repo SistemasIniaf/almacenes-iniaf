@@ -1,3 +1,4 @@
+import { ESTADOS_EN_CIRCUITO } from '../../common/stock/reserva';
 import {
   BadRequestException,
   ConflictException,
@@ -51,8 +52,7 @@ export interface NodoOrganigrama {
 const ESTADOS_ABIERTOS: EstadoEgreso[] = [
   EstadoEgreso.BORRADOR,
   EstadoEgreso.DEVUELTO,
-  EstadoEgreso.PENDIENTE_APROBADOR,
-  EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN,
+  ...ESTADOS_EN_CIRCUITO,
 ];
 
 /** Cuantos nombres se listan en un mensaje antes de resumir «y N más». */

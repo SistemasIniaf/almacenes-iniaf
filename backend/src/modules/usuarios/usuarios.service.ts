@@ -33,18 +33,25 @@ import { UpdateUsuarioDto } from './dto/update-usuario.dto';
 // Los tres roles del circuito de egresos (solicitador -> aprobador ->
 // responsable_almacen) llevan unidad Y almacen. La unicidad no va junta con eso:
 // el aprobador es unico por UNIDAD y el responsable, unico por ALMACEN.
+// El autorizador_almacen (2026-12-10) se calca del responsable: unidad y
+// almacen, unico activo por almacen.
 const ROLES_CON_UNIDAD: Rol[] = [
   Rol.solicitador,
   Rol.aprobador,
   Rol.responsable_almacen,
+  Rol.autorizador_almacen,
 ];
 const ROLES_CON_ALMACEN: Rol[] = [
   Rol.solicitador,
   Rol.aprobador,
   Rol.responsable_almacen,
+  Rol.autorizador_almacen,
 ];
 const ROLES_UNICOS_POR_UNIDAD: Rol[] = [Rol.aprobador];
-const ROLES_UNICOS_POR_ALMACEN: Rol[] = [Rol.responsable_almacen];
+const ROLES_UNICOS_POR_ALMACEN: Rol[] = [
+  Rol.responsable_almacen,
+  Rol.autorizador_almacen,
+];
 
 // Los dos roles administrativos no ocupan un puesto en el organigrama, asi que
 // son los unicos sin cargo. Para el resto es obligatorio.
@@ -57,6 +64,7 @@ const ROLES_SIN_CARGO: Rol[] = [Rol.super_admin, Rol.admin];
  */
 export const ROLES_DE_PUESTO: Rol[] = [
   Rol.responsable_almacen,
+  Rol.autorizador_almacen,
   Rol.aprobador,
   Rol.admin,
   Rol.super_admin,

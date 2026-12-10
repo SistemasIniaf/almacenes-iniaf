@@ -5,6 +5,7 @@ export const ROLES = [
   "solicitador",
   "aprobador",
   "responsable_almacen",
+  "autorizador_almacen",
   "observador_almacen",
 ] as const
 
@@ -17,6 +18,7 @@ export const ROL_LABEL: Record<Rol, string> = {
   solicitador: "Solicitador",
   aprobador: "Aprobador",
   responsable_almacen: "Responsable de almacen",
+  autorizador_almacen: "Autorizador de almacen",
   observador_almacen: "Observador de almacen",
 }
 
@@ -37,6 +39,8 @@ export const ROL_BADGE_CLASS: Record<Rol, string> = {
     "border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200",
   responsable_almacen:
     "border-sky-300 bg-sky-100 text-sky-800 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-200",
+  autorizador_almacen:
+    "border-teal-300 bg-teal-100 text-teal-800 dark:border-teal-900 dark:bg-teal-950 dark:text-teal-200",
   observador_almacen:
     "border-dashed border-border bg-transparent text-muted-foreground",
 }

@@ -24,6 +24,7 @@ export const Rol = {
   solicitador: 'solicitador',
   aprobador: 'aprobador',
   responsable_almacen: 'responsable_almacen',
+  autorizador_almacen: 'autorizador_almacen',
   observador_almacen: 'observador_almacen'
 } as const
 
@@ -51,6 +52,8 @@ export const EstadoEgreso = {
   BORRADOR: 'BORRADOR',
   DEVUELTO: 'DEVUELTO',
   PENDIENTE_APROBADOR: 'PENDIENTE_APROBADOR',
+  PENDIENTE_REVISION: 'PENDIENTE_REVISION',
+  PENDIENTE_AUTORIZACION: 'PENDIENTE_AUTORIZACION',
   PENDIENTE_RESPONSABLE_ALMACEN: 'PENDIENTE_RESPONSABLE_ALMACEN',
   ENTREGADO: 'ENTREGADO',
   ANULADO: 'ANULADO',

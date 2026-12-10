@@ -18,6 +18,11 @@ export interface Almacen {
   activo: boolean
   /** Unidades que este almacén muestra en el selector de "unidad solicitante". */
   unidades: UnidadDeAlmacen[]
+  /**
+   * Sus pedidos pasan por la autorización del autorizador de almacén después
+   * de la revisión del responsable (2026-12-10). false = el circuito de siempre.
+   */
+  requiereAutorizacion: boolean
   createdAt: string
   updatedAt: string
 }
@@ -35,6 +40,7 @@ export interface CreateAlmacenPayload {
   activo?: boolean
   /** Ids de las unidades (catálogo compartido) que muestra el almacén. */
   unidadIds?: number[]
+  requiereAutorizacion?: boolean
 }
 
 export type UpdateAlmacenPayload = Partial<CreateAlmacenPayload>

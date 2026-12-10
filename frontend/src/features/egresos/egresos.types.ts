@@ -12,6 +12,13 @@ export type EstadoEgreso =
    */
   | "DEVUELTO"
   | "PENDIENTE_APROBADOR"
+  /**
+   * Solo en almacenes con autorización (2026-12-10): el responsable revisa y
+   * ajusta cantidades; después autoriza la cuenta del almacén y recién ahí se
+   * entrega (PENDIENTE_RESPONSABLE_ALMACEN).
+   */
+  | "PENDIENTE_REVISION"
+  | "PENDIENTE_AUTORIZACION"
   | "PENDIENTE_RESPONSABLE_ALMACEN"
   | "ENTREGADO"
   | "ANULADO"
@@ -26,6 +33,17 @@ export type EstadoEgreso =
  * corre el reloj de la reserva. Espeja `ESTADOS_CON_RELOJ` del backend.
  */
 export const ESTADOS_DEL_SOLICITANTE: EstadoEgreso[] = ["BORRADOR", "DEVUELTO"]
+
+/**
+ * Enviado y esperando una decisión. Espeja `ESTADOS_EN_CIRCUITO` del backend:
+ * si se agrega un paso, va acá.
+ */
+export const ESTADOS_EN_CIRCUITO: EstadoEgreso[] = [
+  "PENDIENTE_APROBADOR",
+  "PENDIENTE_REVISION",
+  "PENDIENTE_AUTORIZACION",
+  "PENDIENTE_RESPONSABLE_ALMACEN",
+]
 
 /**
  * Etiqueta CORTA, para los badges de las tablas y la ficha. Dice qué falta, en
@@ -60,6 +78,9 @@ export const ESTADO_LABEL: Record<EstadoEgreso, string> = {
   // Se descartó «Rechazado», que se lee como un trámite cerrado.
   DEVUELTO: "Devuelto",
   PENDIENTE_APROBADOR: "Pendiente de aprobación",
+  // Los dos pasos de los almacenes con autorización, en la misma serie.
+  PENDIENTE_REVISION: "Pendiente de revisión",
+  PENDIENTE_AUTORIZACION: "Pendiente de autorización",
   PENDIENTE_RESPONSABLE_ALMACEN: "Pendiente de entrega",
   ENTREGADO: "Entregado",
   ANULADO: "Anulado",
@@ -79,6 +100,8 @@ export const ESTADO_DETALLE: Record<EstadoEgreso, string> = {
   BORRADOR: "Pendiente de envío",
   DEVUELTO: "Devuelto al solicitante para corregir",
   PENDIENTE_APROBADOR: "Esperando al aprobador de unidad",
+  PENDIENTE_REVISION: "Esperando la revisión del almacén",
+  PENDIENTE_AUTORIZACION: "Esperando la autorización",
   PENDIENTE_RESPONSABLE_ALMACEN: "Esperando entrega en almacén",
   ENTREGADO: "Entregado",
   ANULADO: "Anulado",
@@ -97,6 +120,9 @@ export const ESTADO_PUNTO: Record<EstadoEgreso, TonoPunto> = {
   DEVUELTO: "espera",
   PENDIENTE_APROBADOR: "espera",
   // Ya pasó la aprobación: avanzó un paso y está en manos del almacén.
+  PENDIENTE_REVISION: "proceso",
+  // Espera una firma, como la aprobación.
+  PENDIENTE_AUTORIZACION: "espera",
   PENDIENTE_RESPONSABLE_ALMACEN: "proceso",
   ENTREGADO: "ok",
   ANULADO: "alto",
@@ -129,8 +155,8 @@ export function esRechazo(paso: {
   estadoNuevo: EstadoEgreso
 }) {
   return (
-    (paso.estadoAnterior === "PENDIENTE_APROBADOR" ||
-      paso.estadoAnterior === "PENDIENTE_RESPONSABLE_ALMACEN") &&
+    paso.estadoAnterior != null &&
+    ESTADOS_EN_CIRCUITO.includes(paso.estadoAnterior) &&
     ESTADOS_DEL_SOLICITANTE.includes(paso.estadoNuevo)
   )
 }
@@ -201,11 +227,13 @@ export function describirPaso(paso: {
       accion: "Rechazó el pedido",
       consecuencia: "vuelve al solicitante para corregirlo",
       verbo: "Rechazó",
-      // Rechazan los dos niveles; de dónde venía dice cuál fue.
+      // Rechaza cada nivel en el suyo; de dónde venía dice cuál fue.
       actor:
         de === "PENDIENTE_APROBADOR"
           ? "Aprobador de unidad"
-          : "Encargado de almacén",
+          : de === "PENDIENTE_AUTORIZACION"
+            ? "Autorizador"
+            : "Encargado de almacén",
     }
   }
 
@@ -225,6 +253,36 @@ export function describirPaso(paso: {
       consecuencia: "pasa al aprobador de unidad",
       verbo: "Envió",
       actor: "Solicitante",
+    }
+  }
+
+  if (a === "PENDIENTE_REVISION") {
+    return {
+      accion: "Aprobó el pedido",
+      consecuencia: "pasa a revisión del almacén",
+      verbo: "Aprobó",
+      actor: "Aprobador de unidad",
+    }
+  }
+
+  if (a === "PENDIENTE_AUTORIZACION") {
+    return {
+      accion: "Revisó las cantidades",
+      consecuencia: "pasa a autorización",
+      verbo: "Revisó",
+      actor: "Encargado de almacén",
+    }
+  }
+
+  if (
+    a === "PENDIENTE_RESPONSABLE_ALMACEN" &&
+    de === "PENDIENTE_AUTORIZACION"
+  ) {
+    return {
+      accion: "Autorizó el pedido",
+      consecuencia: "pasa al almacén para la entrega",
+      verbo: "Autorizó",
+      actor: "Autorizador",
     }
   }
 
@@ -259,6 +317,8 @@ export type RolEspera =
   | "solicitante"
   | "aprobador"
   | "responsable_almacen"
+  // El autorizador de almacén (2026-12-10).
+  | "autorizador_almacen"
   // Quien tenía que decidir es la MISMA persona que pidió (el jefe que pide
   // para sí, el encargado que pide de su almacén): lo resuelve el
   // administrador (2026-12-07).
@@ -268,6 +328,7 @@ export const ROL_ESPERA_LABEL: Record<RolEspera, string> = {
   solicitante: "solicitante",
   aprobador: "aprobador de unidad",
   responsable_almacen: "encargado de almacén",
+  autorizador_almacen: "autorizador de almacén",
   administrador: "administrador",
 }
 
@@ -348,6 +409,11 @@ export interface EgresoDetalle {
   /** Null hasta la entrega. La ajusta solo el responsable de almacén. */
   cantidadEntregada: string | null
   /**
+   * Lo que el responsable dejó al revisar y se autorizó (almacenes con
+   * autorización). Tope de la entrega; null si no pasó por revisión.
+   */
+  cantidadAutorizada: string | null
+  /**
    * Cuánto puede pedir ESTE pedido del lote: el saldo menos lo reservado por
    * los DEMÁS pedidos (la misma cuenta del backend al guardar). El disponible
    * del stock no sirve acá: ya le resta la reserva de este mismo pedido. `null`
@@ -391,7 +457,11 @@ export interface Egreso {
   fechaEntrega: string | null
   createdAt: string
   updatedAt: string
-  almacen: RefNombre & RefAbreviatura
+  almacen: RefNombre &
+    RefAbreviatura & {
+      /** Sus pedidos pasan por la autorización del autorizador de almacén. */
+      requiereAutorizacion: boolean
+    }
   unidad: { id: number; nombre: string; sigla: string }
   solicitante: RefPersona & { usuario: string }
   entregadoPorId: number | null

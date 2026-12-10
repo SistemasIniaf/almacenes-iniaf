@@ -2,6 +2,7 @@ import {
   descripcionConNota,
   etiquetaNumero,
   ESTADO_DETALLE,
+  esRechazo,
 } from "@/features/egresos/egresos.types"
 import { cantidad } from "@/lib/formato"
 import {
@@ -76,8 +77,16 @@ const fila = (
  * 2026-07-29 y su lugar lo ocupa la justificación.
  */
 function firmas(egreso: Egreso): Content {
-  const aprobacion = egreso.historial.find(
-    (h) => h.estadoNuevo === "PENDIENTE_RESPONSABLE_ALMACEN"
+  // La ÚLTIMA vez que pasó cada paso: un pedido devuelto y reenviado se
+  // aprobó (y quizás autorizó) más de una vez, y vale la que llevó a la entrega.
+  const aprobacion = egreso.historial.findLast(
+    (h) => h.estadoAnterior === "PENDIENTE_APROBADOR" && !esRechazo(h)
+  )
+  // Solo en almacenes con autorización (2026-12-10): agrega su casilla.
+  const autorizacion = egreso.historial.findLast(
+    (h) =>
+      h.estadoAnterior === "PENDIENTE_AUTORIZACION" &&
+      h.estadoNuevo === "PENDIENTE_RESPONSABLE_ALMACEN"
   )
 
   // TRES casillas. El solicitante firma UNA vez, como «Recibí conforme»: quien
@@ -88,6 +97,14 @@ function firmas(egreso: Egreso): Content {
   const casillas: [string, string][] = [
     ["Aprobador de Unidad", aprobacion?.usuario?.nombre ?? ""],
     ["Encargado de Almacenes", egreso.entregadoPor?.nombre ?? ""],
+    ...(autorizacion
+      ? [
+          ["Autorizado por", autorizacion.usuario?.nombre ?? ""] as [
+            string,
+            string,
+          ],
+        ]
+      : []),
     ["Recibí conforme", egreso.solicitante.nombre],
   ]
 

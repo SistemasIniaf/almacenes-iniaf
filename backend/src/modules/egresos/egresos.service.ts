@@ -40,6 +40,7 @@ import {
 import { buscarIdsPorTexto } from '../../common/search/busqueda-texto';
 import {
   ESTADOS_CON_RELOJ,
+  ESTADOS_EN_CIRCUITO,
   limiteReserva,
   MINUTOS_RESERVA_POR_DEFECTO,
   minutosReserva,
@@ -99,7 +100,16 @@ const egresoListSelect = {
   fechaEnvio: true,
   fechaEntrega: true,
   createdAt: true,
-  almacen: { select: { id: true, nombre: true, abreviatura: true } },
+  almacen: {
+    select: {
+      id: true,
+      nombre: true,
+      abreviatura: true,
+      // Los pedidos de este almacen pasan por la autorizacion del
+      // autorizador_almacen despues de la revision del responsable.
+      requiereAutorizacion: true,
+    },
+  },
   // La unidad COMO SE LLAMABA al emitirse el pedido, no la de hoy:
   // `conUnidadesEmitidas` la devuelve como `unidad` (ver common/unidad).
   unidadVersion: UNIDAD_EMITIDA,
@@ -142,6 +152,8 @@ type RolEspera =
   | 'solicitante'
   | 'aprobador'
   | 'responsable_almacen'
+  // El autorizador_almacen del almacen (2026-12-10).
+  | 'autorizador_almacen'
   // El que debia decidir es la MISMA persona que pidio: lo resuelve el
   // administrador (ver common/firma/autoaprobacion).
   | 'administrador';
@@ -152,6 +164,8 @@ const ROL_QUE_ESPERA: Partial<
   [EstadoEgreso.BORRADOR]: 'solicitante',
   [EstadoEgreso.DEVUELTO]: 'solicitante',
   [EstadoEgreso.PENDIENTE_APROBADOR]: 'aprobador',
+  [EstadoEgreso.PENDIENTE_REVISION]: 'responsable_almacen',
+  [EstadoEgreso.PENDIENTE_AUTORIZACION]: 'autorizador_almacen',
   [EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN]: 'responsable_almacen',
 };
 
@@ -233,6 +247,7 @@ const egresoFullSelect = {
       id: true,
       ingresoDetalleId: true,
       cantidadSolicitada: true,
+      cantidadAutorizada: true,
       cantidadEntregada: true,
       ingresoDetalle: { select: loteSelect },
     },
@@ -260,11 +275,7 @@ const egresoFullSelect = {
  * el, un pedido rechazado desaparecia de la vista del almacen y la serie
  * parecia saltar un numero.
  */
-const ESTADOS_EN_CURSO = [
-  EstadoEgreso.DEVUELTO,
-  EstadoEgreso.PENDIENTE_APROBADOR,
-  EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN,
-];
+const ESTADOS_EN_CURSO = [EstadoEgreso.DEVUELTO, ...ESTADOS_EN_CIRCUITO];
 /** Los que MOVIERON stock: uno genero la SALIDA del Kardex, el otro su reversion. */
 const ESTADOS_CERRADOS = [EstadoEgreso.ENTREGADO, EstadoEgreso.ANULADO];
 
@@ -277,6 +288,7 @@ const ROLES_CON_BANDEJA: Rol[] = [
   Rol.solicitador,
   Rol.aprobador,
   Rol.responsable_almacen,
+  Rol.autorizador_almacen,
 ];
 
 @Injectable()
@@ -432,6 +444,7 @@ export class EgresosService implements OnModuleInit {
         detalles: {
           select: {
             cantidadSolicitada: true,
+            cantidadAutorizada: true,
             cantidadEntregada: true,
             // El precio de la salida sale del LOTE: la linea no lo repite.
             ingresoDetalle: { select: { precioUnitario: true } },
@@ -448,7 +461,11 @@ export class EgresosService implements OnModuleInit {
         .reduce(
           (suma, d) =>
             suma +
-            Number(d.cantidadEntregada ?? d.cantidadSolicitada) *
+            Number(
+              d.cantidadEntregada ??
+                d.cantidadAutorizada ??
+                d.cantidadSolicitada,
+            ) *
               Number(d.ingresoDetalle.precioUnitario),
           0,
         )
@@ -524,6 +541,9 @@ export class EgresosService implements OnModuleInit {
     const almacenes = abiertos
       .filter((e) => ROL_QUE_ESPERA[e.estado] === 'responsable_almacen')
       .map((e) => e.almacenId);
+    const autorizan = abiertos
+      .filter((e) => ROL_QUE_ESPERA[e.estado] === 'autorizador_almacen')
+      .map((e) => e.almacenId);
 
     const [designados, pasos] = await Promise.all([
       // Con listas vacias Prisma no trae nada: no hace falta saltear la consulta.
@@ -534,6 +554,7 @@ export class EgresosService implements OnModuleInit {
             { rol: Rol.aprobador, unidadId: { in: unidades } },
             { rol: Rol.aprobador, id: { in: asignados } },
             { rol: Rol.responsable_almacen, almacenId: { in: almacenes } },
+            { rol: Rol.autorizador_almacen, almacenId: { in: autorizan } },
           ],
         },
         select: {
@@ -590,8 +611,7 @@ export class EgresosService implements OnModuleInit {
                   ? u.id === e.solicitante.aprobadorId
                   : u.rol === Rol.aprobador &&
                     u.unidadId === aprobadoraDe.get(e.unidadId)
-                : u.rol === Rol.responsable_almacen &&
-                  u.almacenId === e.almacenId,
+                : u.rol === rol && u.almacenId === e.almacenId,
             );
       // Quien tendria que decidir es la misma persona que pidio (el jefe que
       // pide para si, el encargado que pide de su almacen): lo resuelve el
@@ -910,6 +930,9 @@ export class EgresosService implements OnModuleInit {
   /**
    * Aprobacion del jefe de unidad. NO toca cantidades: eso es del responsable de
    * almacen al entregar (regla del encargado, 2026-07-29).
+   *
+   * A donde pasa lo decide el ALMACEN en este momento: si tiene cuenta que
+   * autoriza, a la revision del responsable; si no, directo a la entrega.
    */
   async aprobar(id: number, user: AuthenticatedUser) {
     const egreso = await this.cargarParaEscritura(id, user);
@@ -920,13 +943,102 @@ export class EgresosService implements OnModuleInit {
     await this.exigirNoEsPropio(egreso.solicitanteId, user, 'aprobar');
 
     await this.prisma.$transaction(async (tx) => {
+      const { requiereAutorizacion } = await tx.almacen.findUniqueOrThrow({
+        where: { id: egreso.almacenId },
+        select: { requiereAutorizacion: true },
+      });
+      const siguiente = requiereAutorizacion
+        ? EstadoEgreso.PENDIENTE_REVISION
+        : EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN;
       await this.transicionar(tx, id, EstadoEgreso.PENDIENTE_APROBADOR, {
-        estado: EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN,
+        estado: siguiente,
       });
       await this.registrarHistorial(
         tx,
         id,
         EstadoEgreso.PENDIENTE_APROBADOR,
+        siguiente,
+        user,
+      );
+    });
+
+    return this.findOne(id, user);
+  }
+
+  /**
+   * Revision del responsable en un almacen CON autorizacion (2026-12-10, opcion
+   * A): ajusta las cantidades —las mismas reglas que la entrega— y el pedido
+   * pasa a la cuenta que autoriza. No mueve stock: el material sigue reservado
+   * hasta la entrega.
+   */
+  async revisar(id: number, dto: EntregarEgresoDto, user: AuthenticatedUser) {
+    const egreso = await this.cargarParaEscritura(id, user);
+    this.exigirEstado(egreso.estado, EstadoEgreso.PENDIENTE_REVISION);
+    this.exigirPedidoDeLaGestion(egreso, 'revisar');
+    this.exigirResponsableDelAlmacen(egreso.almacenId, user, 'revisar');
+    await this.exigirNoEsPropio(egreso.solicitanteId, user, 'revisar');
+
+    const detalles = await this.prisma.egresoDetalle.findMany({
+      where: { egresoId: id },
+      select: {
+        id: true,
+        cantidadSolicitada: true,
+        ingresoDetalle: { select: { item: { select: { descripcion: true } } } },
+      },
+    });
+    this.validarCantidades(
+      dto,
+      detalles.map((d) => ({
+        id: d.id,
+        tope: Number(d.cantidadSolicitada),
+        descripcion: d.ingresoDetalle.item.descripcion,
+      })),
+      'pedido',
+    );
+
+    await this.prisma.$transaction(async (tx) => {
+      await this.transicionar(tx, id, EstadoEgreso.PENDIENTE_REVISION, {
+        estado: EstadoEgreso.PENDIENTE_AUTORIZACION,
+      });
+      for (const linea of dto.lineas) {
+        await tx.egresoDetalle.update({
+          where: { id: linea.detalleId },
+          data: { cantidadAutorizada: linea.cantidadEntregada },
+        });
+      }
+      await this.registrarHistorial(
+        tx,
+        id,
+        EstadoEgreso.PENDIENTE_REVISION,
+        EstadoEgreso.PENDIENTE_AUTORIZACION,
+        user,
+      );
+    });
+
+    return this.findOne(id, user);
+  }
+
+  /**
+   * Autorizacion de la cuenta que autoriza el almacen (ej. el jefe de la Unidad
+   * Administrativa). No toca cantidades: autoriza las que dejo el responsable,
+   * o devuelve el pedido (`rechazar`). Autorizado, vuelve al responsable para
+   * la entrega.
+   */
+  async autorizar(id: number, user: AuthenticatedUser) {
+    const egreso = await this.cargarParaEscritura(id, user);
+    this.exigirEstado(egreso.estado, EstadoEgreso.PENDIENTE_AUTORIZACION);
+    this.exigirPedidoDeLaGestion(egreso, 'autorizar');
+    this.exigirAutorizadorDelAlmacen(egreso.almacenId, user, 'autorizar');
+    await this.exigirNoEsPropio(egreso.solicitanteId, user, 'autorizar');
+
+    await this.prisma.$transaction(async (tx) => {
+      await this.transicionar(tx, id, EstadoEgreso.PENDIENTE_AUTORIZACION, {
+        estado: EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN,
+      });
+      await this.registrarHistorial(
+        tx,
+        id,
+        EstadoEgreso.PENDIENTE_AUTORIZACION,
         EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN,
         user,
       );
@@ -949,11 +1061,7 @@ export class EgresosService implements OnModuleInit {
    */
   async rechazar(id: number, dto: MotivoDto, user: AuthenticatedUser) {
     const egreso = await this.cargarParaEscritura(id, user);
-    const estadosRechazables: EstadoEgreso[] = [
-      EstadoEgreso.PENDIENTE_APROBADOR,
-      EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN,
-    ];
-    if (!estadosRechazables.includes(egreso.estado)) {
+    if (!ESTADOS_EN_CIRCUITO.includes(egreso.estado)) {
       throw new BadRequestException(
         'Solo se puede rechazar un pedido que está esperando una decisión',
       );
@@ -962,23 +1070,40 @@ export class EgresosService implements OnModuleInit {
     // Sin esto el responsable podia rechazar un pedido que el aprobador todavia
     // no habia visto, y el aprobador uno que ya habia aprobado y estaba en el
     // almacen. admin y super_admin pueden en los dos.
-    if (
-      user.rol === Rol.aprobador &&
-      egreso.estado !== EstadoEgreso.PENDIENTE_APROBADOR
-    ) {
-      throw new ForbiddenException(
-        'Este pedido ya pasó tu nivel: lo tiene que resolver el almacén',
+    if (user.rol === Rol.autorizador_almacen) {
+      if (egreso.estado !== EstadoEgreso.PENDIENTE_AUTORIZACION) {
+        throw new ForbiddenException(
+          'Solo podés devolver un pedido que espera tu autorización',
+        );
+      }
+      this.exigirAutorizadorDelAlmacen(egreso.almacenId, user, 'devolver');
+    }
+    if (user.rol === Rol.aprobador) {
+      if (egreso.estado !== EstadoEgreso.PENDIENTE_APROBADOR) {
+        throw new ForbiddenException(
+          'Este pedido ya pasó tu nivel: lo tiene que resolver el almacén',
+        );
+      }
+      await this.exigirAprobadorDelPedido(
+        egreso.solicitanteId,
+        user,
+        'rechazar',
       );
     }
-    if (
-      user.rol === Rol.responsable_almacen &&
-      egreso.estado !== EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN
-    ) {
-      throw new ForbiddenException(
-        'Este pedido todavía espera al aprobador de unidad',
-      );
+    if (user.rol === Rol.responsable_almacen) {
+      const suyos: EstadoEgreso[] = [
+        EstadoEgreso.PENDIENTE_REVISION,
+        EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN,
+      ];
+      if (!suyos.includes(egreso.estado)) {
+        throw new ForbiddenException(
+          egreso.estado === EstadoEgreso.PENDIENTE_AUTORIZACION
+            ? 'Este pedido espera la autorización: lo devuelve quien autoriza'
+            : 'Este pedido todavía espera al aprobador de unidad',
+        );
+      }
+      this.exigirResponsableDelAlmacen(egreso.almacenId, user, 'rechazar');
     }
-    await this.exigirAprobadorDelPedido(egreso.solicitanteId, user, 'rechazar');
     await this.exigirNoEsPropio(egreso.solicitanteId, user, 'rechazar');
 
     await this.prisma.$transaction(async (tx) => {
@@ -987,6 +1112,11 @@ export class EgresosService implements OnModuleInit {
         // Vuelve a manos del solicitante: 48 h NUEVAS para corregirlo, con su
         // material reservado. Si no lo reenvia en ese plazo, se vacia.
         reservaDesde: new Date(),
+      });
+      // Lo revisado ya no vale: al reenviarse se revisa de nuevo.
+      await tx.egresoDetalle.updateMany({
+        where: { egresoId: id, cantidadAutorizada: { not: null } },
+        data: { cantidadAutorizada: null },
       });
       await this.registrarHistorial(
         tx,
@@ -1019,14 +1149,7 @@ export class EgresosService implements OnModuleInit {
     );
     this.exigirPedidoDeLaGestion(egreso, 'entregar');
 
-    if (
-      user.rol === Rol.responsable_almacen &&
-      user.almacenId !== egreso.almacenId
-    ) {
-      throw new ForbiddenException(
-        'Solo podés entregar pedidos de tu propio almacén',
-      );
-    }
+    this.exigirResponsableDelAlmacen(egreso.almacenId, user, 'entregar');
     await this.exigirNoEsPropio(egreso.solicitanteId, user, 'entregar');
 
     const detalles = await this.prisma.egresoDetalle.findMany({
@@ -1035,6 +1158,7 @@ export class EgresosService implements OnModuleInit {
         id: true,
         ingresoDetalleId: true,
         cantidadSolicitada: true,
+        cantidadAutorizada: true,
         ingresoDetalle: {
           select: {
             id: true,
@@ -1047,43 +1171,18 @@ export class EgresosService implements OnModuleInit {
     });
 
     const porId = new Map(detalles.map((d) => [d.id, d]));
-    // Tiene que venir CADA linea del pedido exactamente UNA vez. Comparar solo
-    // la cantidad no alcanza: con [A, A] para un pedido A+B, el lote de A se
-    // descontaba dos veces y B quedaba sin cantidad entregada.
-    const recibidas = new Set(dto.lineas.map((l) => l.detalleId));
-    if (recibidas.size !== dto.lineas.length) {
-      throw new BadRequestException(
-        'Hay una línea del pedido repetida en la entrega',
-      );
-    }
-    if (dto.lineas.length !== detalles.length) {
-      throw new BadRequestException(
-        'Hay que indicar cuánto se entrega de CADA línea del pedido',
-      );
-    }
-
-    for (const linea of dto.lineas) {
-      const detalle = porId.get(linea.detalleId);
-      if (!detalle) {
-        throw new BadRequestException(
-          `La línea ${linea.detalleId} no pertenece a este pedido`,
-        );
-      }
-      if (linea.cantidadEntregada > Number(detalle.cantidadSolicitada)) {
-        throw new BadRequestException(
-          `No se puede entregar más de lo pedido de "${detalle.ingresoDetalle.item.descripcion}" ` +
-            `(pedido: ${Number(detalle.cantidadSolicitada)})`,
-        );
-      }
-    }
-
-    // Entregar TODO en cero dejaba el pedido como «entregado» sin que saliera
-    // nada (2026-11-18). Una linea en cero sigue valiendo: es negar ese item.
-    if (dto.lineas.every((l) => l.cantidadEntregada === 0)) {
-      throw new BadRequestException(
-        'No se puede confirmar una entrega con todo en cero: si no se entrega nada, rechazá el pedido',
-      );
-    }
+    // El tope es lo AUTORIZADO si el pedido paso por autorizacion: el jefe
+    // aprobo esas cantidades. Se puede entregar menos (falta de stock fisico).
+    const autorizado = detalles.some((d) => d.cantidadAutorizada != null);
+    this.validarCantidades(
+      dto,
+      detalles.map((d) => ({
+        id: d.id,
+        tope: Number(d.cantidadAutorizada ?? d.cantidadSolicitada),
+        descripcion: d.ingresoDetalle.item.descripcion,
+      })),
+      autorizado ? 'autorizado' : 'pedido',
+    );
     // Los lotes se tocan SIEMPRE en el mismo orden (por id): dos operaciones
     // simultaneas que comparten lotes en orden inverso terminaban en deadlock.
     const lineasOrdenadas = [...dto.lineas].sort(
@@ -1415,6 +1514,81 @@ export class EgresosService implements OnModuleInit {
   }
 
   /**
+   * Cada linea del pedido exactamente UNA vez, sin pasar su tope y no todo en
+   * cero. Lo comparten la revision y la entrega.
+   *
+   * Comparar solo la cantidad de lineas no alcanza: con [A, A] para un pedido
+   * A+B, el lote de A se descontaba dos veces y B quedaba sin cantidad.
+   * Todo en cero dejaba el pedido «entregado» sin que saliera nada
+   * (2026-11-18); una linea en cero sigue valiendo: es negar ese item.
+   */
+  private validarCantidades(
+    dto: EntregarEgresoDto,
+    detalles: { id: number; tope: number; descripcion: string }[],
+    queEsElTope: 'pedido' | 'autorizado',
+  ) {
+    const porId = new Map(detalles.map((d) => [d.id, d]));
+    const recibidas = new Set(dto.lineas.map((l) => l.detalleId));
+    if (recibidas.size !== dto.lineas.length) {
+      throw new BadRequestException('Hay una línea del pedido repetida');
+    }
+    if (dto.lineas.length !== detalles.length) {
+      throw new BadRequestException(
+        'Hay que indicar la cantidad de CADA línea del pedido',
+      );
+    }
+    for (const linea of dto.lineas) {
+      const detalle = porId.get(linea.detalleId);
+      if (!detalle) {
+        throw new BadRequestException(
+          `La línea ${linea.detalleId} no pertenece a este pedido`,
+        );
+      }
+      if (linea.cantidadEntregada > detalle.tope) {
+        throw new BadRequestException(
+          `No se puede pasar de lo ${queEsElTope} de "${detalle.descripcion}" ` +
+            `(${queEsElTope}: ${detalle.tope})`,
+        );
+      }
+    }
+    if (dto.lineas.every((l) => l.cantidadEntregada === 0)) {
+      throw new BadRequestException(
+        'No se puede confirmar con todo en cero: si no se entrega nada, rechazá el pedido',
+      );
+    }
+  }
+
+  /** El responsable solo actua sobre pedidos de SU almacen. */
+  private exigirResponsableDelAlmacen(
+    almacenId: number,
+    user: AuthenticatedUser,
+    accion: string,
+  ) {
+    if (user.rol === Rol.responsable_almacen && user.almacenId !== almacenId) {
+      throw new ForbiddenException(
+        `Solo podés ${accion} pedidos de tu propio almacén`,
+      );
+    }
+  }
+
+  /**
+   * Autoriza (o devuelve en ese paso) SOLO el autorizador_almacen de ESE
+   * almacen; admin y super_admin tambien, como en los otros niveles.
+   */
+  private exigirAutorizadorDelAlmacen(
+    almacenId: number,
+    user: AuthenticatedUser,
+    accion: string,
+  ) {
+    if (user.rol === Rol.admin || user.rol === Rol.super_admin) return;
+    if (user.rol !== Rol.autorizador_almacen || user.almacenId !== almacenId) {
+      throw new ForbiddenException(
+        `Solo podés ${accion} los pedidos de tu almacén`,
+      );
+    }
+  }
+
+  /**
    * Un aprobador solo decide los pedidos que le tocan (los de las unidades que
    * aprueba, o los de los solicitantes que lo tienen asignado). El alcance ya
    * lo acota al cargar el pedido; esto da el mensaje claro y cubre que la
@@ -1442,7 +1616,7 @@ export class EgresosService implements OnModuleInit {
   private async exigirNoEsPropio(
     solicitanteId: number,
     user: AuthenticatedUser,
-    accion: 'aprobar' | 'rechazar' | 'entregar',
+    accion: 'aprobar' | 'rechazar' | 'revisar' | 'autorizar' | 'entregar',
   ) {
     const solicitante = await this.prisma.usuario.findUnique({
       where: { id: solicitanteId },
@@ -1464,8 +1638,21 @@ export class EgresosService implements OnModuleInit {
     if (user.rol === Rol.aprobador) {
       return { estado: EstadoEgreso.PENDIENTE_APROBADOR, ...ajenos };
     }
+    // El autorizador ve su almacen (alcance): su bandeja, lo que espera SU
+    // autorizacion.
+    if (user.rol === Rol.autorizador_almacen) {
+      return { estado: EstadoEgreso.PENDIENTE_AUTORIZACION, ...ajenos };
+    }
     if (user.rol === Rol.responsable_almacen) {
-      return { estado: EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN, ...ajenos };
+      return {
+        estado: {
+          in: [
+            EstadoEgreso.PENDIENTE_REVISION,
+            EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN,
+          ],
+        },
+        ...ajenos,
+      };
     }
     // Al solicitante le espera lo que le DEVOLVIERON para corregir. Sus pedidos
     // sin enviar tienen su propia pestaña: ahi nadie le pidio nada todavia.

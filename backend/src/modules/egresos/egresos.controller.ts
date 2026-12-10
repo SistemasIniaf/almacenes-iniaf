@@ -33,6 +33,7 @@ import { UpdateEgresoDto } from './dto/update-egreso.dto';
   Rol.solicitador,
   Rol.aprobador,
   Rol.responsable_almacen,
+  Rol.autorizador_almacen,
   Rol.observador_almacen,
 )
 @Controller('egresos')
@@ -155,8 +156,38 @@ export class EgresosController {
     return this.egresosService.aprobar(id, user);
   }
 
-  /** Rechazo desde cualquiera de los dos niveles: vuelve al solicitante. */
-  @Roles(Rol.super_admin, Rol.admin, Rol.aprobador, Rol.responsable_almacen)
+  /**
+   * Solo almacenes con autorizacion: el responsable revisa y ajusta las
+   * cantidades, y el pedido pasa a quien autoriza. No mueve stock.
+   */
+  @Roles(Rol.super_admin, Rol.admin, Rol.responsable_almacen)
+  @Post(':id/revisar')
+  revisar(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: EntregarEgresoDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.egresosService.revisar(id, dto, user);
+  }
+
+  /** El autorizador del almacen: vuelve al responsable para entregar. */
+  @Roles(Rol.super_admin, Rol.admin, Rol.autorizador_almacen)
+  @Post(':id/autorizar')
+  autorizar(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.egresosService.autorizar(id, user);
+  }
+
+  /** Rechazo desde cualquier nivel: vuelve al solicitante. */
+  @Roles(
+    Rol.super_admin,
+    Rol.admin,
+    Rol.aprobador,
+    Rol.responsable_almacen,
+    Rol.autorizador_almacen,
+  )
   @Post(':id/rechazar')
   rechazar(
     @Param('id', ParseIntPipe) id: number,

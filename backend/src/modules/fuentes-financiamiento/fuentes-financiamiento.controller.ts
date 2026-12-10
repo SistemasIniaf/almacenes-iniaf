@@ -34,6 +34,7 @@ import { FuentesFinanciamientoService } from './fuentes-financiamiento.service';
   Rol.observador_almacen,
   Rol.solicitador,
   Rol.aprobador,
+  Rol.autorizador_almacen,
 )
 @Controller('fuentes-financiamiento')
 export class FuentesFinanciamientoController {

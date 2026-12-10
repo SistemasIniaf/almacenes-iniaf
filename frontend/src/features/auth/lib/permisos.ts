@@ -53,6 +53,7 @@ export const PERMISOS = {
     "solicitador",
     "aprobador",
     "responsable_almacen",
+    "autorizador_almacen",
     "observador_almacen",
   ],
   egresosCrear: ["solicitador"],
@@ -76,6 +77,7 @@ export const PERMISOS = {
     "observador_almacen",
     "solicitador",
     "aprobador",
+    "autorizador_almacen",
   ],
   /** Traspasos entre almacenes (2026-10-29, versión mínima): REGISTRAR es solo
    * del super_admin — es un cambio estructural, como cerrar un almacén. Los

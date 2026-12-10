@@ -25,6 +25,7 @@ export async function almacenesPermitidos(
   // impide que abrirles un endpoint les muestre de paso los otros ocho almacenes.
   if (
     user.rol === Rol.responsable_almacen ||
+    user.rol === Rol.autorizador_almacen ||
     user.rol === Rol.solicitador ||
     user.rol === Rol.aprobador
   ) {

@@ -70,6 +70,19 @@ export function limiteReserva(ahora: Date = new Date()): Date {
 }
 
 /**
+ * Los estados del CIRCUITO: enviado y esperando una decision (aprobador,
+ * revision del almacen, autorizacion o entrega). Reservan stock y cuentan como
+ * pedidos abiertos para el cierre de gestion y la baja de unidades y almacenes.
+ * Si se agrega un paso al circuito, va aca y nada mas.
+ */
+export const ESTADOS_EN_CIRCUITO: EstadoEgreso[] = [
+  EstadoEgreso.PENDIENTE_APROBADOR,
+  EstadoEgreso.PENDIENTE_REVISION,
+  EstadoEgreso.PENDIENTE_AUTORIZACION,
+  EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN,
+];
+
+/**
  * Que egresos retienen stock.
  *
  * La reserva NO es una columna: se DERIVA de las lineas cuyo egreso esta en un
@@ -89,12 +102,7 @@ export function egresoReservaWhere(ahora: Date = new Date()) {
   return {
     OR: [
       {
-        estado: {
-          in: [
-            EstadoEgreso.PENDIENTE_APROBADOR,
-            EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN,
-          ],
-        },
+        estado: { in: ESTADOS_EN_CIRCUITO },
       },
       {
         estado: { in: ESTADOS_CON_RELOJ },

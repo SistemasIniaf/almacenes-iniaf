@@ -36,6 +36,12 @@ enum Rol {
   solicitador
   aprobador
   responsable_almacen
+  /// Autoriza los pedidos de SU almacén después de la revisión del responsable
+  /// (2026-12-10; en Oficina Nacional, el jefe de la Unidad Administrativa).
+  /// Unidad y almacén requeridos; único ACTIVO por almacén
+  /// (`uq_autorizador_por_almacen`). Solo actúa si el almacén
+  /// `requiereAutorizacion`.
+  autorizador_almacen
   observador_almacen
 }
 
@@ -74,6 +80,14 @@ enum EstadoEgreso {
   BORRADOR
   DEVUELTO
   PENDIENTE_APROBADOR
+  /// Solo en almacenes con autorización (2026-12-10): el responsable revisa y
+  /// ajusta cantidades, y el pedido pasa a la cuenta que autoriza.
+  PENDIENTE_REVISION
+  /// La cuenta que autoriza del almacén (ej. jefe de la Unidad Administrativa)
+  /// autoriza o devuelve. Autorizado, vuelve a PENDIENTE_RESPONSABLE_ALMACEN.
+  PENDIENTE_AUTORIZACION
+  /// El responsable entrega (descuenta stock). En almacenes sin autorización se
+  /// llega directo desde el aprobador.
   PENDIENTE_RESPONSABLE_ALMACEN
   ENTREGADO
   ANULADO
@@ -185,6 +199,14 @@ model Almacen {
   /// la exige el service al crear y el formulario al editar.
   abreviatura String? @unique
   activo      Boolean @default(true)
+
+  /// Los pedidos pasan por la autorización del `autorizador_almacen` del
+  /// almacén después de la revisión del responsable (2026-12-10: Oficina
+  /// Nacional). false = el circuito de siempre (aprobador → responsable). Es un
+  /// interruptor aparte de la cuenta a propósito: si el autorizador se da de
+  /// baja, el circuito no cambia solo: los pedidos esperan, como sin
+  /// responsable.
+  requiereAutorizacion Boolean @default(false) @map("requiere_autorizacion")
 
   usuarios     Usuario[]
   observadores UsuarioAlmacenObservado[]
@@ -788,7 +810,11 @@ model EgresoDetalle {
   /// La ajusta SOLO el responsable de almacen al entregar (el aprobador no toca
   /// cantidades). Null hasta la entrega. Si falta stock fisico, entrega menos y
   /// el pedido queda entregado con esta cantidad.
-  cantidadEntregada Decimal? @map("cantidad_entregada") @db.Decimal(12, 2)
+  cantidadEntregada  Decimal? @map("cantidad_entregada") @db.Decimal(12, 2)
+  /// Lo que el responsable dejó al REVISAR y la cuenta que autoriza aprobó
+  /// (solo almacenes con autorización). Tope de la entrega; null si no pasó
+  /// por revisión, y se limpia al devolver.
+  cantidadAutorizada Decimal? @map("cantidad_autorizada") @db.Decimal(12, 2)
 
   /// NO lleva observacion por linea, a diferencia de `IngresoDetalle`: lo que hay
   /// para aclarar de un pedido va en la `justificacion` de la cabecera (decision

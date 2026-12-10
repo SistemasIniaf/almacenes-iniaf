@@ -68,6 +68,8 @@ import {
   useDesistirEgreso,
   useEgreso,
   useEntregarEgreso,
+  useAutorizarEgreso,
+  useRevisarEgreso,
   useEnviarEgreso,
   useRechazarEgreso,
 } from "@/features/egresos/hooks/useEgresos"
@@ -98,6 +100,7 @@ import {
   ESTADO_LABEL,
   ESTADO_PUNTO,
   ESTADOS_DEL_SOLICITANTE,
+  ESTADOS_EN_CIRCUITO,
   esDeGestionTerminada,
   etiquetaNumero,
 } from "@/features/egresos/egresos.types"
@@ -185,6 +188,8 @@ export function EgresoFormPage() {
   const anular = useAnularEgreso()
   const desistir = useDesistirEgreso()
   const entregar = useEntregarEgreso()
+  const revisar = useRevisarEgreso()
+  const autorizar = useAutorizarEgreso()
   const { abrirSolicitud, generandoId, puedeImprimir } = useSolicitudPdf()
 
   // Lo que el responsable CAMBIÓ de la cantidad a entregar; lo que no tocó
@@ -251,22 +256,44 @@ export function EgresoFormPage() {
     (user?.rol === "aprobador" ||
       user?.rol === "admin" ||
       user?.rol === "super_admin")
+  const esAlmacen =
+    user?.rol === "responsable_almacen" ||
+    user?.rol === "admin" ||
+    user?.rol === "super_admin"
   const decideEntrega =
     !pedidoDeLaMismaPersona &&
     estado === "PENDIENTE_RESPONSABLE_ALMACEN" &&
-    (user?.rol === "responsable_almacen" ||
+    esAlmacen
+  // Almacenes con autorización (2026-12-10): el responsable REVISA (ajusta
+  // las cantidades) y el autorizador del almacén AUTORIZA antes de la entrega.
+  // Que sea SU almacén lo acota el backend: el alcance solo le muestra esos.
+  const decideRevision =
+    !pedidoDeLaMismaPersona && estado === "PENDIENTE_REVISION" && esAlmacen
+  const decideAutorizacion =
+    !pedidoDeLaMismaPersona &&
+    estado === "PENDIENTE_AUTORIZACION" &&
+    (user?.rol === "autorizador_almacen" ||
       user?.rol === "admin" ||
       user?.rol === "super_admin")
-  // Rechazar (devolver) sigue valiendo en una gestión terminada; aprobar y
-  // entregar no.
+  // Rechazar (devolver) sigue valiendo en una gestión terminada; aprobar,
+  // revisar, autorizar y entregar no.
   const puedeAprobar = decideAprobacion && !deGestionTerminada
   const puedeEntregar = decideEntrega && !deGestionTerminada
-  const puedeRechazar = decideAprobacion || decideEntrega
+  const puedeRevisar = decideRevision && !deGestionTerminada
+  const puedeAutorizar = decideAutorizacion && !deGestionTerminada
+  const puedeRechazar =
+    decideAprobacion || decideEntrega || decideRevision || decideAutorizacion
   // Quien puede entregar ve la tabla YA en modo entrega, con las cantidades
   // editables (2026-10-29, pedido del usuario). Antes había que tocar
   // «Entregar» para que aparecieran, y se leía como que ese botón ya
   // entregaba: nadie se daba cuenta de que primero se ajustaban las cantidades.
-  const entregando = puedeEntregar
+  // La revisión usa la misma columna editable: se fijan las cantidades que
+  // después se autorizan y se entregan.
+  const entregando = puedeEntregar || puedeRevisar
+  // Ya pasó por la revisión: hay cantidades autorizadas que mostrar.
+  const hayAutorizadas = (egreso?.detalles ?? []).some(
+    (d) => d.cantidadAutorizada != null
+  )
   const puedeAnular =
     estado === "ENTREGADO" &&
     (user?.rol === "responsable_almacen" ||
@@ -302,12 +329,20 @@ export function EgresoFormPage() {
     rechazar.isPending ||
     anular.isPending ||
     desistir.isPending ||
-    entregar.isPending
+    entregar.isPending ||
+    revisar.isPending ||
+    autorizar.isPending
 
-  // Arranca en lo pedido, que es el caso normal: bajarla cubre el faltante.
-  const aEntregar = (detalleId: number, cantidadSolicitada: string | number) =>
-    cantidadesEntrega[detalleId] ??
-    conDecimalesMinimos(String(cantidadSolicitada), 2)
+  // El TOPE de una línea: lo autorizado si pasó por autorización, si no lo
+  // pedido. Mismo criterio que el backend.
+  const topeDe = (d: {
+    cantidadSolicitada: string
+    cantidadAutorizada: string | null
+  }) => d.cantidadAutorizada ?? d.cantidadSolicitada
+  // Arranca en el tope, que es el caso normal: bajarla cubre el faltante.
+  const aEntregar = (detalleId: number, tope: string | number) =>
+    cantidadesEntrega[detalleId] ?? conDecimalesMinimos(String(tope), 2)
+  const queEsElTope = hayAutorizadas ? "autorizado" : "pedido"
 
   /**
    * Qué tiene de malo lo escrito en «A entregar», o null. Antes solo se miraba
@@ -320,27 +355,21 @@ export function EgresoFormPage() {
     const valor = Number(texto)
     if (!Number.isFinite(valor)) return "No es un número"
     if (decimalesEscritos(texto) > 2) return "Máximo 2 decimales"
-    if (valor > pedido) return `No puede superar lo pedido (${pedido})`
+    if (valor > pedido) return `No puede superar lo ${queEsElTope} (${pedido})`
     return null
   }
   const excedidasEntrega = (egreso?.detalles ?? []).filter(
-    (d) =>
-      errorEntrega(
-        aEntregar(d.id, d.cantidadSolicitada),
-        Number(d.cantidadSolicitada)
-      ) != null
+    (d) => errorEntrega(aEntregar(d.id, topeDe(d)), Number(topeDe(d))) != null
   )
   // Con todo en cero no hay entrega: eso es rechazar el pedido (el backend
   // también lo exige).
   const nadaParaEntregar = (egreso?.detalles ?? []).every(
-    (d) => Number(aEntregar(d.id, d.cantidadSolicitada)) === 0
+    (d) => Number(aEntregar(d.id, topeDe(d))) === 0
   )
   // Las que salen con menos de lo pedido: el diálogo de confirmación las
   // nombra, para que un número mal tipeado no pase de largo.
   const reducidasEntrega = (egreso?.detalles ?? []).filter(
-    (d) =>
-      Number(aEntregar(d.id, d.cantidadSolicitada)) <
-      Number(d.cantidadSolicitada)
+    (d) => Number(aEntregar(d.id, topeDe(d))) < Number(topeDe(d))
   )
 
   /**
@@ -418,7 +447,7 @@ export function EgresoFormPage() {
         id: egreso.id,
         lineas: egreso.detalles.map((d) => ({
           detalleId: d.id,
-          cantidadEntregada: Number(aEntregar(d.id, d.cantidadSolicitada)),
+          cantidadEntregada: Number(aEntregar(d.id, topeDe(d))),
         })),
       })
       setConfirmandoEntrega(false)
@@ -427,6 +456,23 @@ export function EgresoFormPage() {
       // El toast lo emite la mutación (ej. el lote se quedó sin saldo); se
       // cierra el diálogo para que pueda bajar la cantidad.
       setConfirmandoEntrega(false)
+    }
+  }
+
+  /** Revisión: fija las cantidades y pasa a autorización. No mueve stock. */
+  async function enviarAAutorizacion() {
+    if (!egreso) return
+    try {
+      await revisar.mutateAsync({
+        id: egreso.id,
+        lineas: egreso.detalles.map((d) => ({
+          detalleId: d.id,
+          cantidadEntregada: Number(aEntregar(d.id, topeDe(d))),
+        })),
+      })
+      setCantidadesEntrega({})
+    } catch {
+      /* toast en la mutación */
     }
   }
 
@@ -557,12 +603,12 @@ export function EgresoFormPage() {
         </div>
       )}
       {pedidoDeLaMismaPersona &&
-        (estado === "PENDIENTE_APROBADOR" ||
-          estado === "PENDIENTE_RESPONSABLE_ALMACEN") &&
+        estado !== undefined &&
+        ESTADOS_EN_CIRCUITO.includes(estado) &&
         !esPropio && (
           <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
-            <span className="font-medium">Este pedido es tuyo</span> (lo
-            hiciste con tu cuenta de solicitante): no lo podés aprobar ni
+            <span className="font-medium">Este pedido es tuyo</span> (lo hiciste
+            con tu cuenta de solicitante): no lo podés aprobar, autorizar ni
             entregar. Lo resuelve el administrador.
           </div>
         )}
@@ -752,19 +798,33 @@ export function EgresoFormPage() {
                           1. Revisá la cantidad a entregar de cada ítem.
                         </span>{" "}
                         <span className="text-muted-foreground">
-                          Viene con lo pedido; si de algo hay menos en el
-                          estante, bajala.
+                          {hayAutorizadas
+                            ? "Viene con lo autorizado; si de algo hay menos en el estante, bajala."
+                            : "Viene con lo pedido; si de algo hay menos en el estante, bajala."}
                         </span>
                       </li>
-                      <li>
-                        <span className="font-medium">
-                          2. Tocá «Confirmar entrega», al pie.
-                        </span>{" "}
-                        <span className="text-muted-foreground">
-                          Recién ahí se descuenta el stock y queda la salida en
-                          el Kardex.
-                        </span>
-                      </li>
+                      {puedeRevisar ? (
+                        <li>
+                          <span className="font-medium">
+                            2. Tocá «Enviar a autorización», al pie.
+                          </span>{" "}
+                          <span className="text-muted-foreground">
+                            Este almacén necesita autorización antes de
+                            entregar: después de autorizado vuelve a vos para la
+                            entrega. Todavía no se descuenta nada.
+                          </span>
+                        </li>
+                      ) : (
+                        <li>
+                          <span className="font-medium">
+                            2. Tocá «Confirmar entrega», al pie.
+                          </span>{" "}
+                          <span className="text-muted-foreground">
+                            Recién ahí se descuenta el stock y queda la salida
+                            en el Kardex.
+                          </span>
+                        </li>
+                      )}
                     </ol>
                   </div>
                   <Separator />
@@ -799,6 +859,11 @@ export function EgresoFormPage() {
                         Es la misma disposición que el PDF de la solicitud. */}
                       <TableHead className="text-center">Unidad</TableHead>
                       <TableHead className="text-right">Pedido</TableHead>
+                      {/* Lo que dejó la revisión y se autorizó (o se está
+                          por autorizar): solo si el pedido pasó por ahí. */}
+                      {hayAutorizadas && !puedeRevisar && (
+                        <TableHead className="text-right">Autorizado</TableHead>
+                      )}
                       <TableHead className="text-right">
                         {entregando ? "A entregar" : "Entregado"}
                       </TableHead>
@@ -866,13 +931,20 @@ export function EgresoFormPage() {
                         <TableCell className="text-right tabular-nums">
                           {Number(detalle.cantidadSolicitada)}
                         </TableCell>
+                        {hayAutorizadas && !puedeRevisar && (
+                          <TableCell className="text-right tabular-nums">
+                            {detalle.cantidadAutorizada == null
+                              ? "—"
+                              : Number(detalle.cantidadAutorizada)}
+                          </TableCell>
+                        )}
                         <TableCell className="text-right">
                           {entregando ? (
                             (() => {
-                              const pedido = Number(detalle.cantidadSolicitada)
+                              const pedido = Number(topeDe(detalle))
                               const texto = aEntregar(
                                 detalle.id,
-                                detalle.cantidadSolicitada
+                                topeDe(detalle)
                               )
                               const valor = Number(texto)
                               const error = errorEntrega(texto, pedido)
@@ -921,8 +993,8 @@ export function EgresoFormPage() {
                                   )}
                                   {menos && (
                                     <span className="text-xs text-amber-600 dark:text-amber-400">
-                                      {cantidad(pedido - valor)} menos de lo
-                                      pedido
+                                      {cantidad(pedido - valor)} menos de lo{" "}
+                                      {queEsElTope}
                                     </span>
                                   )}
                                 </div>
@@ -966,6 +1038,41 @@ export function EgresoFormPage() {
                         <Check className="size-4" />
                       )}
                       Aprobar
+                    </Button>
+                  )}
+                  {puedeAutorizar && (
+                    <Button
+                      disabled={ocupado}
+                      onClick={() => void autorizar.mutateAsync(id as number)}
+                    >
+                      {autorizar.isPending ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Check className="size-4" />
+                      )}
+                      Autorizar
+                    </Button>
+                  )}
+                  {puedeRevisar && (
+                    <Button
+                      disabled={
+                        ocupado ||
+                        excedidasEntrega.length > 0 ||
+                        nadaParaEntregar
+                      }
+                      title={
+                        nadaParaEntregar
+                          ? "Con todo en cero no hay entrega: si no se entrega nada, rechazá el pedido"
+                          : undefined
+                      }
+                      onClick={() => void enviarAAutorizacion()}
+                    >
+                      {revisar.isPending ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Send className="size-4" />
+                      )}
+                      Enviar a autorización
                     </Button>
                   )}
                   {puedeEntregar && (
@@ -1044,7 +1151,7 @@ export function EgresoFormPage() {
           </AlertDialogHeader>
           {reducidasEntrega.length > 0 ? (
             <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
-              <p className="font-medium">Con menos de lo pedido:</p>
+              <p className="font-medium">Con menos de lo {queEsElTope}:</p>
               <ul className="mt-1 list-disc pl-5">
                 {reducidasEntrega.map((d) => (
                   <li key={d.id}>
@@ -1052,15 +1159,15 @@ export function EgresoFormPage() {
                       d.ingresoDetalle.item.descripcion,
                       d.ingresoDetalle.observacion
                     )}
-                    : {cantidad(aEntregar(d.id, d.cantidadSolicitada) || 0)} de{" "}
-                    {cantidad(d.cantidadSolicitada)}
+                    : {cantidad(aEntregar(d.id, topeDe(d)) || 0)} de{" "}
+                    {cantidad(topeDe(d))}
                   </li>
                 ))}
               </ul>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Se entrega todo lo pedido.
+              Se entrega todo lo {queEsElTope}.
             </p>
           )}
           <AlertDialogFooter>

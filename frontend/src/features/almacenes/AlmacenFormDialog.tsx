@@ -51,6 +51,7 @@ const VALORES_INICIALES: AlmacenFormValues = {
   abreviatura: "",
   activo: true,
   unidadIds: [],
+  requiereAutorizacion: false,
 }
 
 /** Ids del nodo y todos sus descendientes. */
@@ -99,6 +100,7 @@ export function AlmacenFormDialog({
             abreviatura: almacen.abreviatura ?? "",
             activo: almacen.activo,
             unidadIds: almacen.unidades.map((u) => u.id),
+            requiereAutorizacion: almacen.requiereAutorizacion,
           }
         : VALORES_INICIALES
     )
@@ -126,12 +128,12 @@ export function AlmacenFormDialog({
 
   const hayCoincidencias = porGrupo.length > 0
 
-  async function onSubmit(values: AlmacenFormValues) {
+  async function onSubmit(payload: AlmacenFormValues) {
     try {
       if (esEdicion) {
-        await actualizar.mutateAsync({ id: almacen.id, ...values })
+        await actualizar.mutateAsync({ id: almacen.id, ...payload })
       } else {
-        await crear.mutateAsync(values)
+        await crear.mutateAsync(payload)
       }
       cambiarApertura(false)
     } catch {
@@ -177,6 +179,15 @@ export function AlmacenFormDialog({
               disabled={guardando}
             />
           </div>
+
+          <CheckboxField
+            name="requiereAutorizacion"
+            label="Requiere autorización"
+            control={control}
+            required={false}
+            disabled={guardando}
+            description="Cada pedido pasa por: aprobador de unidad → revisión del encargado → autorización del autorizador de almacén → entrega. El autorizador es un usuario con ese rol en este almacén (ej.: el jefe de la Unidad Administrativa en Oficina Nacional)."
+          />
 
           <Controller
             name="unidadIds"

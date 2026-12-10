@@ -1,3 +1,4 @@
+import { ESTADOS_EN_CIRCUITO } from '../../common/stock/reserva';
 import {
   BadRequestException,
   ConflictException,
@@ -69,6 +70,7 @@ export class AlmacenesService {
         nombre: dto.nombre,
         abreviatura,
         activo: dto.activo ?? true,
+        requiereAutorizacion: dto.requiereAutorizacion ?? false,
         unidades: { create: unidadIds.map((unidadId) => ({ unidadId })) },
       },
       select: { id: true },
@@ -147,6 +149,9 @@ export class AlmacenesService {
     if (dto.unidadIds !== undefined) {
       await this.validarUnidades(dto.unidadIds);
     }
+    if (dto.requiereAutorizacion === false && existente.requiereAutorizacion) {
+      await this.validarSinAutorizacionesEnCurso(id);
+    }
 
     await this.prisma.$transaction(async (tx) => {
       await tx.almacen.update({
@@ -155,6 +160,9 @@ export class AlmacenesService {
           ...(dto.nombre !== undefined ? { nombre: dto.nombre } : {}),
           ...(abreviatura !== undefined ? { abreviatura } : {}),
           ...(dto.activo !== undefined ? { activo: dto.activo } : {}),
+          ...(dto.requiereAutorizacion !== undefined
+            ? { requiereAutorizacion: dto.requiereAutorizacion }
+            : {}),
         },
       });
       // Reemplaza el conjunto de unidades (si vino en el payload).
@@ -221,8 +229,7 @@ export class AlmacenesService {
             in: [
               EstadoEgreso.BORRADOR,
               EstadoEgreso.DEVUELTO,
-              EstadoEgreso.PENDIENTE_APROBADOR,
-              EstadoEgreso.PENDIENTE_RESPONSABLE_ALMACEN,
+              ...ESTADOS_EN_CIRCUITO,
             ],
           },
         },
@@ -255,6 +262,30 @@ export class AlmacenesService {
     if (pendientes.length > 0) {
       throw new ConflictException(
         `No se puede desactivar «${nombre}» todavía. Falta resolver: ${pendientes.join('; ')}.`,
+      );
+    }
+  }
+
+  /**
+   * Quitar la autorizacion con pedidos a mitad de ese camino los dejaria
+   * esperando a nadie: primero hay que resolverlos.
+   */
+  private async validarSinAutorizacionesEnCurso(almacenId: number) {
+    const enCurso = await this.prisma.egreso.count({
+      where: {
+        almacenId,
+        estado: {
+          in: [
+            EstadoEgreso.PENDIENTE_REVISION,
+            EstadoEgreso.PENDIENTE_AUTORIZACION,
+          ],
+        },
+      },
+    });
+    if (enCurso > 0) {
+      throw new ConflictException(
+        `No se puede quitar la autorización: hay ${enCurso === 1 ? '1 pedido' : `${enCurso} pedidos`} ` +
+          'en revisión o esperando autorización. Resolvelos primero.',
       );
     }
   }

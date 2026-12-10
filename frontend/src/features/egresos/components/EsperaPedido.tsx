@@ -23,6 +23,8 @@ const SIN_DESIGNAR = {
     "La unidad no tiene un aprobador de unidad activo: el pedido no va a avanzar hasta que se designe uno.",
   responsable_almacen:
     "El almacén no tiene un encargado activo: el pedido no va a avanzar hasta que se designe uno.",
+  autorizador_almacen:
+    "El almacén no tiene un autorizador activo: el pedido no va a avanzar hasta que se designe uno.",
   administrador:
     "Quien tenía que decidir es la misma persona que pidió, y no hay un administrador activo que lo resuelva.",
 } as const

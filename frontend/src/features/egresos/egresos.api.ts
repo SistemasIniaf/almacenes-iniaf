@@ -109,7 +109,25 @@ export async function aprobarEgreso(id: number): Promise<Egreso> {
   return data
 }
 
-/** Desde cualquiera de los dos niveles: vuelve al solicitante. */
+/**
+ * Almacenes con autorización: el responsable fija las cantidades (mismo
+ * payload que la entrega) y pasa a autorización. No mueve stock.
+ */
+export async function revisarEgreso(
+  id: number,
+  payload: EntregaPayload
+): Promise<Egreso> {
+  const { data } = await api.post<Egreso>(`/egresos/${id}/revisar`, payload)
+  return data
+}
+
+/** La cuenta que autoriza el almacén: vuelve al responsable para entregar. */
+export async function autorizarEgreso(id: number): Promise<Egreso> {
+  const { data } = await api.post<Egreso>(`/egresos/${id}/autorizar`)
+  return data
+}
+
+/** Desde cualquier nivel: vuelve al solicitante. */
 export async function rechazarEgreso(
   id: number,
   motivo: string
