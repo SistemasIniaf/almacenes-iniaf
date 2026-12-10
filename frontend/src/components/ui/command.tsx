@@ -58,7 +58,7 @@ function CommandList({
       ref={ref}
       data-slot="command-list"
       className={cn(
-        "max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto",
+        "scrollbar-fino max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto",
         className
       )}
       {...props}

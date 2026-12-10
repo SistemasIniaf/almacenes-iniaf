@@ -6,7 +6,6 @@ export interface UnidadDeAlmacen {
   nombre: string
   sigla: string
   activo: boolean
-  grupo: string | null
   padreId: number | null
 }
 

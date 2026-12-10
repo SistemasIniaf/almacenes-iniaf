@@ -107,11 +107,6 @@ model Unidad {
   sigla  String  @unique
   activo Boolean @default(true)
 
-  /// Grupo de la unidad (MOF, OTROS...) en MAYUSCULAS. Lo elige la unidad RAIZ;
-  /// los hijos heredan el del padre (todo el subarbol comparte grupo). Sirve para
-  /// mostrar el catalogo en tablas por grupo y para agrupar el selector del almacen.
-  grupo String? @map("grupo")
-
   // Jerarquia auto-referenciada (similar a Partida pero sin limite de niveles).
   padreId Int?     @map("padre_id")
   padre   Unidad?  @relation("UnidadJerarquia", fields: [padreId], references: [id])
@@ -138,7 +133,6 @@ model Unidad {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([padreId])
-  @@index([grupo])
   @@index([unidadAprobadoraId])
   @@map("unidades")
 }
@@ -147,7 +141,7 @@ model Unidad {
 /// cada año —renombres, re-anidamientos, altas y bajas— y lo emitido no puede
 /// cambiar con él). Cada fila es COMO ERA la unidad desde `desde` hasta `hasta`
 /// (null = la vigente; una sola por unidad, indice parcial
-/// `uq_unidad_version_vigente`). Todo cambio de nombre, sigla, padre, grupo,
+/// `uq_unidad_version_vigente`). Todo cambio de nombre, sigla, padre,
 /// estado o delegacion cierra la vigente y abre otra, con su motivo y quien lo
 /// hizo.
 ///
@@ -163,7 +157,6 @@ model UnidadVersion {
 
   nombre             String
   sigla              String
-  grupo              String?
   activo             Boolean
   /// Ids sueltos (sin FK): describen la foto, no se navegan.
   padreId            Int?    @map("padre_id")

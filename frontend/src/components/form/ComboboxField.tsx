@@ -45,6 +45,12 @@ export interface ComboboxOption {
    * con la vista y en texto corrido se perdía.
    */
   prefijo?: string
+  /**
+   * Marca resaltada al FINAL de la opción (ej. «el de su unidad» en el
+   * selector de aprobador): distingue una opción sin correr el `label`, que
+   * así queda alineado con el de las demás.
+   */
+  sufijo?: string
   /** Texto extra por el que también se puede buscar (ej. el código). */
   busqueda?: string
   /**
@@ -136,7 +142,7 @@ function EtiquetaOpcion({ opcion }: { opcion: ComboboxOption }) {
   return (
     <>
       {opcion.prefijo && (
-        <span className="mr-1.5 rounded bg-primary/15 px-1.5 py-0.5 font-mono text-xs font-semibold text-primary group-data-[selected=true]/opcion:bg-accent-foreground/20 group-data-[selected=true]/opcion:text-accent-foreground dark:text-primary-foreground dark:bg-primary/60">
+        <span className="mr-1.5 rounded bg-primary/15 px-1.5 py-0.5 font-mono text-xs font-semibold text-primary group-data-[selected=true]/opcion:bg-accent-foreground/20 group-data-[selected=true]/opcion:text-accent-foreground dark:bg-primary/60 dark:text-primary-foreground">
           {opcion.prefijo}
         </span>
       )}
@@ -154,6 +160,11 @@ function EtiquetaOpcion({ opcion }: { opcion: ComboboxOption }) {
       {opcion.descripcion && (
         <span className="text-muted-foreground group-data-[selected=true]/opcion:text-accent-foreground">
           {opcion.nota ? "" : " "}— {opcion.descripcion}
+        </span>
+      )}
+      {opcion.sufijo && (
+        <span className="ml-1.5 rounded bg-primary/15 px-1.5 py-0.5 text-xs font-semibold text-primary group-data-[selected=true]/opcion:bg-accent-foreground/20 group-data-[selected=true]/opcion:text-accent-foreground dark:bg-primary/60 dark:text-primary-foreground">
+          {opcion.sufijo}
         </span>
       )}
     </>
@@ -222,7 +233,7 @@ export function ComboboxField<T extends FieldValues>({
   // Incluye la nota: es parte de lo que se ve, así que tiene que ser parte de lo
   // que el filtro local encuentra.
   const textoCmdk = (o: ComboboxOption) =>
-    `${o.busqueda ?? ""} ${o.label} ${o.nota ?? ""} ${o.descripcion ?? ""} ${o.detalle ?? ""} ${o.prefijo ?? ""}`
+    `${o.busqueda ?? ""} ${o.label} ${o.nota ?? ""} ${o.descripcion ?? ""} ${o.detalle ?? ""} ${o.prefijo ?? ""} ${o.sufijo ?? ""}`
 
   // Dentro de un Dialog, el popover se portaliza a `body`, fuera del bloqueo de
   // scroll (`react-remove-scroll`) del diálogo: la barra funciona pero la rueda
@@ -241,12 +252,15 @@ export function ComboboxField<T extends FieldValues>({
       // `deltaMode`: 0 = píxeles, 1 = líneas (Firefox suele reportar ~3 por
       // muesca), 2 = páginas. Sin escalar, en líneas el scroll es imperceptible.
       const factor =
-        evento.deltaMode === 1 ? 16 : evento.deltaMode === 2 ? lista.clientHeight : 1
+        evento.deltaMode === 1
+          ? 16
+          : evento.deltaMode === 2
+            ? lista.clientHeight
+            : 1
       lista.scrollTop += evento.deltaY * factor
     }
     lista.addEventListener("wheel", onWheel, { passive: false })
-    limpiarWheel.current = () =>
-      lista.removeEventListener("wheel", onWheel)
+    limpiarWheel.current = () => lista.removeEventListener("wheel", onWheel)
   }, [])
 
   return (
@@ -271,7 +285,8 @@ export function ComboboxField<T extends FieldValues>({
               open={abierto}
               onOpenChange={(nuevo) => {
                 // Al abrir, el resaltado arranca sobre la opción ya elegida.
-                if (nuevo) setResaltado(seleccionada ? textoCmdk(seleccionada) : "")
+                if (nuevo)
+                  setResaltado(seleccionada ? textoCmdk(seleccionada) : "")
                 // Al cerrar se limpia el término, para que la próxima apertura
                 // no arranque con la búsqueda de la vez anterior.
                 else onSearchChange?.("")
@@ -350,7 +365,9 @@ export function ComboboxField<T extends FieldValues>({
                       if (!onEndReached) return
                       const lista = evento.currentTarget
                       const faltante =
-                        lista.scrollHeight - lista.scrollTop - lista.clientHeight
+                        lista.scrollHeight -
+                        lista.scrollTop -
+                        lista.clientHeight
                       // Un par de filas antes del fondo, para que la tanda llegue
                       // sin que el scroll se frene.
                       if (faltante < 64) onEndReached()

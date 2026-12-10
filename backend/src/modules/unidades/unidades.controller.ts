@@ -63,12 +63,6 @@ export class UnidadesController {
     return this.unidadesService.organigrama(query.fecha);
   }
 
-  /** Grupos existentes (distinct), para el selector al crear una unidad raiz. */
-  @Get('grupos')
-  grupos() {
-    return this.unidadesService.grupos();
-  }
-
   /** Historia de la unidad: como fue cambiando, por que y quien lo hizo. */
   @Get(':id/versiones')
   versiones(@Param('id', ParseIntPipe) id: number) {

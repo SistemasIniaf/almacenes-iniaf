@@ -42,7 +42,6 @@ export interface NodoOrganigrama {
   id: number;
   nombre: string;
   sigla: string;
-  grupo: string | null;
   /** En quien delegaba la aprobacion ese dia (con su nombre de entonces). */
   unidadAprobadora: { id: number; nombre: string; sigla: string } | null;
   hijos: NodoOrganigrama[];
@@ -85,21 +84,16 @@ export class UnidadesService {
       await this.validarDelegacion(null, dto.unidadAprobadoraId);
     }
 
-    // El grupo lo elige la RAIZ; el hijo lo hereda del padre.
-    let grupo: string;
     if (dto.padreId !== undefined && dto.padreId !== null) {
       const padre = await this.prisma.unidad.findUnique({
         where: { id: dto.padreId },
-        select: { id: true, grupo: true },
+        select: { id: true },
       });
       if (!padre) {
         throw new BadRequestException(
           `No existe la unidad padre con id ${dto.padreId}`,
         );
       }
-      grupo = padre.grupo ?? this.normalizarGrupo(dto.grupo);
-    } else {
-      grupo = this.normalizarGrupo(dto.grupo);
     }
 
     // La unidad nace con su primera version: sin ella, ningun pedido ni
@@ -109,7 +103,6 @@ export class UnidadesService {
         data: {
           nombre: dto.nombre,
           sigla: dto.sigla,
-          grupo,
           activo: dto.activo ?? true,
           padreId: dto.padreId ?? null,
           unidadAprobadoraId: dto.unidadAprobadoraId ?? null,
@@ -188,7 +181,6 @@ export class UnidadesService {
         unidadId: true,
         nombre: true,
         sigla: true,
-        grupo: true,
         activo: true,
         padreId: true,
         unidadAprobadoraId: true,
@@ -207,7 +199,6 @@ export class UnidadesService {
         id: v.unidadId,
         nombre: v.nombre,
         sigla: v.sigla,
-        grupo: v.grupo,
         unidadAprobadora: aprobadora
           ? {
               id: aprobadora.unidadId,
@@ -248,7 +239,6 @@ export class UnidadesService {
         id: true,
         nombre: true,
         sigla: true,
-        grupo: true,
         activo: true,
         padreId: true,
         unidadAprobadoraId: true,
@@ -302,19 +292,6 @@ export class UnidadesService {
         unidadAprobadora: comoEra(unidadAprobadoraId, v.desde),
       })),
     );
-  }
-
-  /** Grupos existentes (distinct), para el selector al crear una unidad raiz. */
-  async grupos(): Promise<string[]> {
-    const filas = await this.prisma.unidad.findMany({
-      where: { grupo: { not: null } },
-      distinct: ['grupo'],
-      select: { grupo: true },
-      orderBy: { grupo: 'asc' },
-    });
-    return filas
-      .map((f) => f.grupo)
-      .filter((g): g is string => g != null && g !== '');
   }
 
   async findAll(query: QueryUnidadesDto) {
@@ -424,11 +401,6 @@ export class UnidadesService {
         : undefined;
     await this.validarUnicidad(nombre, sigla, id);
 
-    // Si cambia de padre, hereda el grupo del nuevo (con todo su subarbol): la
-    // regla es que el subarbol entero comparte grupo, y antes una unidad
-    // movida de MOF a OTROS seguia figurando en MOF (2026-11-18).
-    let grupoHeredado: string | null = null;
-
     // Reactivar bajo un padre inactivo dejaria una unidad activa colgando de
     // una rama dada de baja.
     if (dto.activo === true && !existente.activo) {
@@ -482,14 +454,13 @@ export class UnidadesService {
         // Verificar que el padre existe.
         const padre = await this.prisma.unidad.findUnique({
           where: { id: dto.padreId },
-          select: { id: true, grupo: true },
+          select: { id: true },
         });
         if (!padre) {
           throw new BadRequestException(
             `No existe la unidad padre con id ${dto.padreId}`,
           );
         }
-        grupoHeredado = padre.grupo;
 
         // Prevenir ciclos: no puedo ser mi propio ancestro.
         if (dto.padreId === id) {
@@ -512,10 +483,7 @@ export class UnidadesService {
     // en cascada. Antes desactivaba solo el nodo y dejaba hijas activas bajo
     // un padre inactivo.
     const darDeBaja = dto.activo === false && existente.activo;
-    const cambiaGrupo =
-      grupoHeredado != null && grupoHeredado !== existente.grupo;
-    const descendientes =
-      darDeBaja || cambiaGrupo ? await this.obtenerDescendientes(id) : [];
+    const descendientes = darDeBaja ? await this.obtenerDescendientes(id) : [];
     if (darDeBaja) await this.validarBajaVacia([id, ...descendientes]);
 
     return this.prisma.$transaction(async (tx) => {
@@ -523,10 +491,7 @@ export class UnidadesService {
       if (descendientes.length > 0) {
         await tx.unidad.updateMany({
           where: { id: { in: descendientes } },
-          data: {
-            ...(darDeBaja ? { activo: false } : {}),
-            ...(cambiaGrupo ? { grupo: grupoHeredado } : {}),
-          },
+          data: { activo: false },
         });
       }
       const actualizada = await tx.unidad.update({
@@ -539,19 +504,16 @@ export class UnidadesService {
           ...(dto.unidadAprobadoraId !== undefined
             ? { unidadAprobadoraId: dto.unidadAprobadoraId }
             : {}),
-          ...(cambiaGrupo ? { grupo: grupoHeredado } : {}),
         },
         include: INCLUDE_UNIDAD,
       });
 
       // La historia: una version nueva de la unidad (si algo cambio de verdad)
-      // y de cada descendiente que arrastro la baja o el grupo.
+      // y de cada descendiente que arrastro la baja.
       const motivo = dto.motivo || null;
       await abrirVersiones(tx, [id], motivo, autor);
       if (descendientes.length > 0) {
-        const porQue = darDeBaja
-          ? `BAJA DE LA UNIDAD SUPERIOR «${existente.nombre}»`
-          : `CAMBIO DE GRUPO AL MOVER «${existente.nombre}»`;
+        const porQue = `BAJA DE LA UNIDAD SUPERIOR «${existente.nombre}»`;
         await abrirVersiones(
           tx,
           descendientes,
@@ -731,17 +693,6 @@ export class UnidadesService {
         `No se puede dar de baja la unidad todavía${alcance}. Falta resolver: ${pendientes.join('; ')}.`,
       );
     }
-  }
-
-  /** Normaliza el grupo a MAYUSCULAS y exige que venga (para unidades raiz). */
-  private normalizarGrupo(grupo?: string): string {
-    const limpio = grupo?.trim().toUpperCase();
-    if (!limpio) {
-      throw new BadRequestException(
-        'El grupo es requerido para una unidad de primer nivel',
-      );
-    }
-    return limpio;
   }
 
   /** Valida unicidad de nombre y sigla (excluyendo el propio id en updates). */

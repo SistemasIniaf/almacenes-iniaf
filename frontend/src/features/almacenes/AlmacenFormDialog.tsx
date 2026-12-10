@@ -112,21 +112,18 @@ export function AlmacenFormDialog({
     onOpenChange(abierto)
   }
 
-  // Árbol filtrado por búsqueda (conserva ancestros de las coincidencias),
-  // agrupado por grupo (MOF, OTROS...) y aplanado con indentación.
-  const porGrupo = useMemo(() => {
-    const filtrado = filtrarArbol(raices, busquedaUnidad, false)
-    const mapa = new Map<string, FilaUnidad[]>()
-    for (const raiz of filtrado) {
-      const grupo = raiz.grupo ?? "SIN GRUPO"
-      const filas = mapa.get(grupo) ?? []
-      aplanar(raiz, 0, filas)
-      mapa.set(grupo, filas)
+  // Árbol filtrado por búsqueda (conserva ancestros de las coincidencias) y
+  // aplanado con indentación. (Hasta el 2026-12-10 iba en un bloque por grupo
+  // —MOF, OTROS…—; el grupo de las unidades se eliminó.)
+  const filas = useMemo(() => {
+    const lista: FilaUnidad[] = []
+    for (const raiz of filtrarArbol(raices, busquedaUnidad, false)) {
+      aplanar(raiz, 0, lista)
     }
-    return [...mapa.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+    return lista
   }, [raices, busquedaUnidad])
 
-  const hayCoincidencias = porGrupo.length > 0
+  const hayCoincidencias = filas.length > 0
 
   async function onSubmit(payload: AlmacenFormValues) {
     try {
@@ -144,9 +141,9 @@ export function AlmacenFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={cambiarApertura}>
-      {/* Columna flex acotada a la altura de pantalla: solo la lista de unidades
-          scrollea; el resto (nombre, activo, footer) queda fijo. */}
-      <DialogContent className="flex max-h-[88svh] flex-col gap-4 sm:max-w-2xl">
+      {/* La lista de unidades scrollea sola con tope de alto; el modal entero
+          scrollea si aun así no entra (pantallas bajas). */}
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
             {esEdicion ? "Editar almacén" : "Nuevo almacén"}
@@ -157,10 +154,7 @@ export function AlmacenFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="flex min-h-0 flex-1 flex-col gap-4"
-        >
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
             <InputField
               name="nombre"
@@ -194,18 +188,18 @@ export function AlmacenFormDialog({
             control={control}
             render={({ field }) => {
               const seleccionadas = field.value
-              // Marca/desmarca un conjunto de ids (un nodo con su subárbol, o un grupo).
+              // Marca/desmarca un conjunto de ids (un nodo con su subárbol, o todas).
               const alternar = (ids: number[], marcar: boolean) => {
                 const set = new Set(seleccionadas)
                 ids.forEach((id) => (marcar ? set.add(id) : set.delete(id)))
                 field.onChange([...set])
               }
               return (
-                <Field className="flex min-h-0 flex-1 flex-col gap-2">
+                <Field className="flex flex-col gap-2">
                   <FieldLabel>Unidades solicitantes que muestra</FieldLabel>
                   <p className="text-sm text-muted-foreground">
-                    Estructura completa por grupo. Tildá un padre y se marcan
-                    también sus hijos.{" "}
+                    Estructura completa. Tildá un padre y se marcan también sus
+                    hijos.{" "}
                     <span className="font-medium text-foreground">
                       {seleccionadas.length} seleccionada(s).
                     </span>
@@ -222,8 +216,9 @@ export function AlmacenFormDialog({
                     />
                   </div>
 
-                  {/* Ocupa el alto restante del modal y scrollea internamente. */}
-                  <div className="flex min-h-32 flex-1 flex-col gap-4 overflow-y-auto rounded-md border p-3">
+                  {/* Scrollea internamente con un tope de alto; si la pantalla es muy baja,
+                      scrollea además el modal entero (base de DialogContent). */}
+                  <div className="relative scrollbar-fino flex max-h-[40svh] min-h-32 flex-col gap-4 overflow-y-auto rounded-md border p-3">
                     {!hayCoincidencias && (
                       <p className="text-sm text-muted-foreground">
                         {raices.length === 0
@@ -231,58 +226,59 @@ export function AlmacenFormDialog({
                           : "Ninguna unidad coincide con la búsqueda."}
                       </p>
                     )}
-                    {porGrupo.map(([grupo, filas]) => {
-                      const ids = filas.map((f) => f.id)
-                      const todas = ids.every((id) =>
-                        seleccionadas.includes(id)
-                      )
-                      return (
-                        <div key={grupo} className="flex flex-col gap-1.5">
-                          <div className="flex items-center justify-between border-b pb-1">
-                            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                              {grupo}
-                            </span>
-                            <button
-                              type="button"
-                              disabled={guardando}
-                              onClick={() => alternar(ids, !todas)}
-                              className="text-xs text-primary hover:underline"
-                            >
-                              {todas ? "Quitar todas" : "Seleccionar todas"}
-                            </button>
-                          </div>
-                          {filas.map((f) => (
-                            <label
-                              key={f.id}
-                              className="flex items-center gap-2 text-sm"
-                              style={{
-                                paddingLeft: `${f.profundidad * 1.25}rem`,
-                              }}
-                            >
-                              <Checkbox
-                                checked={seleccionadas.includes(f.id)}
-                                disabled={guardando}
-                                onCheckedChange={(c) =>
-                                  alternar(f.subarbol, c === true)
-                                }
-                              />
-                              <span
-                                className={
-                                  f.profundidad === 0
-                                    ? "font-medium"
-                                    : "text-muted-foreground"
-                                }
-                              >
-                                {f.nombre}{" "}
-                                <span className="text-xs text-muted-foreground">
-                                  ({f.sigla})
-                                </span>
+                    {hayCoincidencias &&
+                      (() => {
+                        const ids = filas.map((f) => f.id)
+                        const todas = ids.every((id) =>
+                          seleccionadas.includes(id)
+                        )
+                        return (
+                          <div className="flex flex-col gap-1.5">
+                            <div className="flex items-center justify-between border-b pb-1">
+                              <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                                Unidades
                               </span>
-                            </label>
-                          ))}
-                        </div>
-                      )
-                    })}
+                              <button
+                                type="button"
+                                disabled={guardando}
+                                onClick={() => alternar(ids, !todas)}
+                                className="text-xs text-primary hover:underline"
+                              >
+                                {todas ? "Quitar todas" : "Seleccionar todas"}
+                              </button>
+                            </div>
+                            {filas.map((f) => (
+                              <label
+                                key={f.id}
+                                className="flex items-center gap-2 text-sm"
+                                style={{
+                                  paddingLeft: `${f.profundidad * 1.25}rem`,
+                                }}
+                              >
+                                <Checkbox
+                                  checked={seleccionadas.includes(f.id)}
+                                  disabled={guardando}
+                                  onCheckedChange={(c) =>
+                                    alternar(f.subarbol, c === true)
+                                  }
+                                />
+                                <span
+                                  className={
+                                    f.profundidad === 0
+                                      ? "font-medium"
+                                      : "text-muted-foreground"
+                                  }
+                                >
+                                  {f.nombre}{" "}
+                                  <span className="text-xs text-muted-foreground">
+                                    ({f.sigla})
+                                  </span>
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+                        )
+                      })()}
                   </div>
                 </Field>
               )

@@ -60,12 +60,6 @@ function cambiosEntre(
       antes: nombreDe(anterior.padre, "Oficina inicial (raíz)"),
       ahora: nombreDe(actual.padre, "Oficina inicial (raíz)"),
     })
-  if (anterior.grupo !== actual.grupo)
-    cambios.push({
-      campo: "Grupo",
-      antes: anterior.grupo ?? "—",
-      ahora: actual.grupo ?? "—",
-    })
   if (anterior.activo !== actual.activo)
     cambios.push({
       campo: "Estado",
@@ -127,7 +121,7 @@ export function HistorialUnidadSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto px-4 py-2">
+        <div className="scrollbar-fino flex-1 overflow-y-auto px-4 py-2">
           {isPending && (
             <div className="flex flex-col gap-3">
               {Array.from({ length: 3 }).map((_, i) => (

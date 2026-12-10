@@ -17,19 +17,15 @@ import { CheckboxField } from "@/components/form/CheckboxField"
 import { ComboboxField } from "@/components/form/ComboboxField"
 import type { ComboboxOption } from "@/components/form/ComboboxField"
 import { InputField } from "@/components/form/InputField"
-import { SelectField } from "@/components/form/SelectField"
 import {
   cambiosDeOrganigrama,
-  NUEVO_GRUPO,
   padreIdToForm,
   padreIdToPayload,
-  resolverGrupo,
   unidadSchema,
 } from "@/features/unidades/unidades.schema"
 import {
   useActualizarUnidad,
   useCrearUnidad,
-  useGruposUnidades,
   useUnidadesParaSelector,
 } from "@/features/unidades/useUnidades"
 import { useUsuarios } from "@/features/usuarios/useUsuarios"
@@ -53,8 +49,6 @@ const VALORES_INICIALES: UnidadFormValues = {
   activo: true,
   padreId: "",
   unidadAprobadoraId: "",
-  grupo: "",
-  grupoNuevo: "",
   motivo: "",
 }
 
@@ -70,7 +64,6 @@ export function UnidadFormDialog({
 
   const { data: unidadesParaSelector = [], isLoading: cargandoUnidades } =
     useUnidadesParaSelector()
-  const { data: grupos = [] } = useGruposUnidades()
   // Los aprobadores ACTIVOS: son lo que se elige en «Pedidos aprobados por».
   const { data: aprobadoresPagina, isLoading: cargandoAprobadores } =
     useUsuarios({ rol: "aprobador", activo: true, page: 1, pageSize: 100 })
@@ -95,13 +88,11 @@ export function UnidadFormDialog({
   )
 
   const { control, handleSubmit, reset, setValue } = useForm<UnidadFormValues>({
-    resolver: zodResolver(unidadSchema(esEdicion, original)),
+    resolver: zodResolver(unidadSchema(original)),
     defaultValues: VALORES_INICIALES,
   })
 
   const padreIdSeleccionado = useWatch({ control, name: "padreId" })
-  const grupoSeleccionado = useWatch({ control, name: "grupo" })
-  const esRaiz = padreIdSeleccionado === ""
   const [nombreActual, siglaActual, activoActual] = useWatch({
     control,
     name: ["nombre", "sigla", "activo"],
@@ -117,12 +108,6 @@ export function UnidadFormDialog({
   )
   const pideMotivo = cambios.length > 0
 
-  // Opciones del select de grupo: los existentes + "crear uno nuevo".
-  const opcionesGrupo = [
-    ...grupos.map((g) => ({ value: g, label: g })),
-    { value: NUEVO_GRUPO, label: "➕ Nuevo grupo…" },
-  ]
-
   // El dialogo se monta una sola vez: hay que recargar el formulario cada vez
   // que se abre, si no queda con los datos de la unidad editada anteriormente.
   useEffect(() => {
@@ -135,8 +120,6 @@ export function UnidadFormDialog({
             activo: unidad.activo,
             padreId: padreIdToForm(unidad.padreId),
             unidadAprobadoraId: padreIdToForm(unidad.unidadAprobadoraId),
-            grupo: unidad.grupo ?? "",
-            grupoNuevo: "",
             motivo: "",
           }
         : VALORES_INICIALES
@@ -273,13 +256,9 @@ export function UnidadFormDialog({
       }
 
       if (esEdicion) {
-        // El grupo no se cambia en edición.
         await actualizar.mutateAsync({ id: unidad.id, ...base })
       } else {
-        // Solo la raíz manda grupo; el hijo lo hereda del padre en el backend.
-        await crear.mutateAsync(
-          esRaiz ? { ...base, grupo: resolverGrupo(values) } : base
-        )
+        await crear.mutateAsync(base)
       }
       onOpenChange(false)
     } catch {
@@ -290,7 +269,7 @@ export function UnidadFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>
             {esEdicion ? "Editar unidad" : "Nueva unidad"}
@@ -314,69 +293,35 @@ export function UnidadFormDialog({
               required={false}
             />
 
-            {/* Grupo: solo la raíz lo elige; el hijo lo hereda; en edición no cambia. */}
-            {!esEdicion && esRaiz && (
-              <>
-                <SelectField
-                  name="grupo"
-                  label="Grupo"
-                  control={control}
-                  options={opcionesGrupo}
-                  placeholder="Elegí un grupo"
-                  disabled={guardando}
-                  description="Categoría de la unidad. Las unidades hijas heredan este grupo."
-                />
-                {grupoSeleccionado === NUEVO_GRUPO && (
-                  <InputField
-                    name="grupoNuevo"
-                    label="Nombre del grupo nuevo"
-                    control={control}
-                    placeholder="MOF"
-                    disabled={guardando}
-                    mayusculas
-                  />
-                )}
-              </>
-            )}
+            {/* Dos columnas, 3/4 y 1/4: Nombre | Sigla. */}
+            <div className="grid items-start gap-4 sm:grid-cols-4">
+              <InputField
+                className="sm:col-span-3"
+                name="nombre"
+                label="Nombre"
+                control={control}
+                placeholder="Unidad de Planificacion"
+                disabled={guardando}
+              />
 
-            {!esEdicion && !esRaiz && (
-              <p className="text-sm text-muted-foreground">
-                Hereda el grupo de su unidad padre.
+              <InputField
+                name="sigla"
+                label="Sigla"
+                control={control}
+                placeholder="DAF/UP/"
+                disabled={guardando}
+              />
+            </div>
+            {/* La ayuda de la sigla va a todo el ancho, debajo de la fila: en la
+                columna de 1/4 ocupaba tres renglones y separaba todos los
+                campos. El -mt la acerca como la descripción de un campo. */}
+            {(esEdicion || padreIdSeleccionado) && (
+              <p className="-mt-3 text-sm text-muted-foreground">
+                {esEdicion
+                  ? "La sigla es jerárquica: incluye las de sus ancestros."
+                  : "Completá la sigla después de la barra de la unidad padre."}
               </p>
             )}
-
-            {esEdicion && unidad?.grupo && (
-              <p className="text-sm text-muted-foreground">
-                Grupo:{" "}
-                <span className="font-medium text-foreground">
-                  {unidad.grupo}
-                </span>{" "}
-                (no se cambia al editar)
-              </p>
-            )}
-
-            <InputField
-              name="nombre"
-              label="Nombre"
-              control={control}
-              placeholder="Unidad de Planificacion"
-              disabled={guardando}
-            />
-
-            <InputField
-              name="sigla"
-              label="Sigla"
-              control={control}
-              placeholder="DAF/UP/"
-              disabled={guardando}
-              description={
-                esEdicion
-                  ? "La sigla es jerarquica: incluye las de sus ancestros."
-                  : padreIdSeleccionado
-                    ? "Completa la sigla despues de la barra del padre."
-                    : "Sigla corta para identificar esta unidad."
-              }
-            />
 
             <ComboboxField
               name="unidadAprobadoraId"

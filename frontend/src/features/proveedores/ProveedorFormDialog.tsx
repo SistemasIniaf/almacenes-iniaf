@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -115,19 +114,17 @@ export function ProveedorFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-2xl" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>
             {esEdicion ? "Editar proveedor" : "Nuevo proveedor"}
           </DialogTitle>
-          <DialogDescription>
-            Solo el nombre es obligatorio. El resto de los datos se pueden
-            completar después.
-          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <FieldGroup>
+            {/* El nombre va a todo el ancho; NIT y teléfono, cortos, en dos
+                columnas. Contacto, dirección y estado, a todo el ancho. */}
             <InputField
               name="nombre"
               label="Nombre o razón social"
@@ -136,15 +133,26 @@ export function ProveedorFormDialog({
               disabled={guardando}
             />
 
-            <InputField
-              name="nit"
-              label="NIT"
-              control={control}
-              required={false}
-              placeholder="1023456789"
-              description="Opcional, pero no puede repetirse entre proveedores."
-              disabled={guardando}
-            />
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <InputField
+                name="nit"
+                label="NIT"
+                control={control}
+                required={false}
+                placeholder="1023456789"
+                description="Opcional, pero no puede repetirse entre proveedores."
+                disabled={guardando}
+              />
+
+              <InputField
+                name="telefono"
+                label="Teléfono"
+                control={control}
+                required={false}
+                placeholder="22334455"
+                disabled={guardando}
+              />
+            </div>
 
             <InputField
               name="contacto"
@@ -152,15 +160,6 @@ export function ProveedorFormDialog({
               control={control}
               required={false}
               placeholder="Juan Pérez"
-              disabled={guardando}
-            />
-
-            <InputField
-              name="telefono"
-              label="Teléfono"
-              control={control}
-              required={false}
-              placeholder="22334455"
               disabled={guardando}
             />
 

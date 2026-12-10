@@ -52,7 +52,7 @@ export type Unidad = Prisma.UnidadModel
  * cada año —renombres, re-anidamientos, altas y bajas— y lo emitido no puede
  * cambiar con él). Cada fila es COMO ERA la unidad desde `desde` hasta `hasta`
  * (null = la vigente; una sola por unidad, indice parcial
- * `uq_unidad_version_vigente`). Todo cambio de nombre, sigla, padre, grupo,
+ * `uq_unidad_version_vigente`). Todo cambio de nombre, sigla, padre,
  * estado o delegacion cierra la vigente y abre otra, con su motivo y quien lo
  * hizo.
  * 

@@ -57,7 +57,6 @@ export async function abrirVersiones(
       id: true,
       nombre: true,
       sigla: true,
-      grupo: true,
       activo: true,
       padreId: true,
       unidadAprobadoraId: true,
@@ -74,7 +73,6 @@ export async function abrirVersiones(
       vigente &&
       vigente.nombre === u.nombre &&
       vigente.sigla === u.sigla &&
-      vigente.grupo === u.grupo &&
       vigente.activo === u.activo &&
       vigente.padreId === u.padreId &&
       vigente.unidadAprobadoraId === u.unidadAprobadoraId
@@ -92,7 +90,6 @@ export async function abrirVersiones(
         unidadId: u.id,
         nombre: u.nombre,
         sigla: u.sigla,
-        grupo: u.grupo,
         activo: u.activo,
         padreId: u.padreId,
         unidadAprobadoraId: u.unidadAprobadoraId,

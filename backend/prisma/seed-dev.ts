@@ -21,16 +21,16 @@ import { Rol } from '../src/generated/prisma/enums';
 
 const PASSWORD = process.env.SEED_DEV_PASSWORD ?? 'password123';
 
-// Catalogo compartido de unidades (globales). Cada una lleva su grupo (MOF, OTROS).
+// Catalogo compartido de unidades (globales).
 const unidades = [
-  { nombre: 'Unidad de Planificación', sigla: 'UP', grupo: 'MOF' },
-  { nombre: 'Unidad Administrativa Financiera', sigla: 'UAF', grupo: 'MOF' },
-  { nombre: 'Unidad de Recursos Humanos', sigla: 'URH', grupo: 'MOF' },
-  { nombre: 'Unidad Jurídica', sigla: 'UJ', grupo: 'MOF' },
-  // Rubros departamentales (grupo OTROS; se reusan en cada almacen via M2M).
-  { nombre: 'Adm. y Finanzas', sigla: 'DEP-AF', grupo: 'OTROS' },
-  { nombre: 'Departamental', sigla: 'DEP', grupo: 'OTROS' },
-  { nombre: 'Semillas', sigla: 'DEP-SEM', grupo: 'OTROS' },
+  { nombre: 'Unidad de Planificación', sigla: 'UP' },
+  { nombre: 'Unidad Administrativa Financiera', sigla: 'UAF' },
+  { nombre: 'Unidad de Recursos Humanos', sigla: 'URH' },
+  { nombre: 'Unidad Jurídica', sigla: 'UJ' },
+  // Rubros departamentales (se reusan en cada almacen via M2M).
+  { nombre: 'Adm. y Finanzas', sigla: 'DEP-AF' },
+  { nombre: 'Departamental', sigla: 'DEP' },
+  { nombre: 'Semillas', sigla: 'DEP-SEM' },
 ];
 
 const almacenes = [
@@ -205,8 +205,8 @@ async function main() {
   for (const u of unidades) {
     const row = await prisma.unidad.upsert({
       where: { nombre: u.nombre },
-      create: { nombre: u.nombre, sigla: u.sigla, grupo: u.grupo },
-      update: { sigla: u.sigla, grupo: u.grupo, activo: true },
+      create: { nombre: u.nombre, sigla: u.sigla },
+      update: { sigla: u.sigla, activo: true },
       select: { id: true },
     });
     unidadPorSigla.set(u.sigla, row.id);

@@ -197,8 +197,11 @@ export function UsuarioFormDialog({
       ? [
           {
             value: APROBADOR_DE_UNIDAD,
-            label: `El de su unidad: ${aprobadorUnidad.usuario}`,
-            descripcion: aprobadorUnidad.nombre,
+            // El usuario va primero, alineado con los demás; que es el de su
+            // unidad lo dice la etiqueta resaltada del final.
+            label: aprobadorUnidad.usuario,
+            descripcion: `${aprobadorUnidad.nombre}${aprobadorUnidad.unidad ? ` · ${aprobadorUnidad.unidad.sigla}` : ""}`,
+            sufijo: "El de su unidad",
           },
         ]
       : []),
@@ -596,7 +599,7 @@ export function UsuarioFormDialog({
                       Este rol solo consulta (auditoría): elegí qué almacenes
                       puede ver.
                     </p>
-                    <div className="flex max-h-48 flex-col gap-3 overflow-y-auto rounded-md border p-3">
+                    <div className="relative scrollbar-fino flex max-h-48 flex-col gap-3 overflow-y-auto rounded-md border p-3">
                       {almacenes.map((almacen) => {
                         const marcado = field.value.includes(almacen.id)
                         return (

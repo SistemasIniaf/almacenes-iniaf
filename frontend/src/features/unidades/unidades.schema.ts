@@ -7,9 +7,6 @@ import { z } from "zod"
  * Nota: `padreId` se maneja como string en el formulario (para el SelectField)
  * y se convierte a number | null al armar el payload.
  */
-/** Valor centinela del select "Grupo" para crear uno nuevo. */
-export const NUEVO_GRUPO = "__nuevo__"
-
 const base = z.object({
   nombre: z
     .string()
@@ -26,13 +23,6 @@ const base = z.object({
   padreId: z.string(),
   /** "" = su propio aprobador; string numerico = id de la unidad que aprueba. */
   unidadAprobadoraId: z.string(),
-  /** Grupo elegido en el select (un grupo existente o `NUEVO_GRUPO`). */
-  grupo: z.string(),
-  /** Nombre del grupo nuevo (solo si grupo === NUEVO_GRUPO). */
-  grupoNuevo: z
-    .string()
-    .trim()
-    .max(50, "El grupo no puede superar los 50 caracteres"),
   /** Por qué cambia (queda en la historia). Ver `cambiosDeOrganigrama`. */
   motivo: z
     .string()
@@ -42,17 +32,6 @@ const base = z.object({
 
 export type UnidadFormValues = z.infer<typeof base>
 
-/** Grupo final: el del select, o el escrito si se eligió "nuevo". */
-export function resolverGrupo(valores: UnidadFormValues): string {
-  return valores.grupo === NUEVO_GRUPO
-    ? valores.grupoNuevo.trim()
-    : valores.grupo
-}
-
-/**
- * El grupo es obligatorio solo al CREAR una unidad raíz (sin padre). En un hijo
- * lo hereda del padre, y en edición no se cambia, por eso es una función.
- */
 /** Lo que la unidad tenía al abrir el formulario de edición. */
 export interface UnidadOriginal {
   nombre: string
@@ -79,10 +58,7 @@ export function cambiosDeOrganigrama(
   return cambios
 }
 
-export function unidadSchema(
-  esEdicion: boolean,
-  original: UnidadOriginal | null = null
-) {
+export function unidadSchema(original: UnidadOriginal | null = null) {
   return base.superRefine((valores, ctx) => {
     if (
       cambiosDeOrganigrama(valores, original).length > 0 &&
@@ -92,23 +68,6 @@ export function unidadSchema(
         code: "custom",
         path: ["motivo"],
         message: "Indicá el motivo del cambio (ej. «MOF 2027, RA Nº …»)",
-      })
-    }
-
-    // El grupo solo importa al crear una unidad raíz.
-    if (esEdicion || valores.padreId !== "") return
-
-    if (!valores.grupo) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["grupo"],
-        message: "Elegí un grupo",
-      })
-    } else if (valores.grupo === NUEVO_GRUPO && !valores.grupoNuevo.trim()) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["grupoNuevo"],
-        message: "Escribí el nombre del grupo nuevo",
       })
     }
   })

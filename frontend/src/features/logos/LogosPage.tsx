@@ -365,7 +365,7 @@ function TarjetaLogo({
         ) : (
           // Tope de alto con scroll: el historial crece con cada cambio y no
           // debería empujar las otras dos tarjetas a una fila desparejada.
-          <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto">
+          <ul className="scrollbar-fino flex max-h-72 flex-col gap-2 overflow-y-auto">
             {versiones.map((version) => (
               <li
                 key={version.id}

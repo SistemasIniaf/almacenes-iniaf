@@ -2,7 +2,6 @@ import {
   aplanar,
   contarUnidades,
   fechaDia,
-  porGrupo,
 } from "@/features/unidades/organigrama"
 import { cargarPdfMake, logosMembrete, MARGEN_PDF } from "@/lib/pdf"
 import {
@@ -17,7 +16,7 @@ import type { TableCell, TDocumentDefinitions } from "pdfmake/interfaces"
 /**
  * «ORGANIGRAMA DE UNIDADES AL dd/mm/aaaa»: la estructura COMO ERA al cierre de
  * ese día, reconstruida de la historia de las unidades (`UnidadVersion`). Una
- * tabla por grupo, con la jerarquía como sangría —un árbol dibujado en cajas
+ * sola tabla, con la jerarquía como sangría —un árbol dibujado en cajas
  * no entra en una hoja con 50 unidades—, la sigla y en quién delegaba la
  * aprobación. Sirve de anexo al cambio anual del MOF: «así estaba antes».
  */
@@ -62,8 +61,9 @@ async function definicionOrganigrama(
   const { fecha, unidades, emitidoEn, usuario } = datos
   const total = contarUnidades(unidades)
 
-  const tablas = porGrupo(unidades).flatMap(([grupo, raices]) => {
-    const filas = aplanar(raices)
+  const tablas = (() => {
+    if (total === 0) return []
+    const filas = aplanar(unidades)
     const cuerpo: TableCell[][] = [
       [
         encabezado("Nº", "center"),
@@ -87,12 +87,7 @@ async function definicionOrganigrama(
     ]
     return [
       {
-        text: `${grupo} — ${filas.length} ${filas.length === 1 ? "unidad" : "unidades"}`,
-        bold: true,
-        fontSize: 9,
-        margin: [0, 10, 0, 4] as [number, number, number, number],
-      },
-      {
+        margin: [0, 10, 0, 0] as [number, number, number, number],
         table: { headerRows: 1, widths: ANCHOS, body: cuerpo },
         layout: {
           hLineWidth: () => 0.5,
@@ -105,7 +100,7 @@ async function definicionOrganigrama(
         fontSize: 7,
       },
     ]
-  })
+  })()
 
   return {
     pageSize: "LETTER",

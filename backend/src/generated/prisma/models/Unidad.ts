@@ -45,7 +45,6 @@ export type UnidadMinAggregateOutputType = {
   nombre: string | null
   sigla: string | null
   activo: boolean | null
-  grupo: string | null
   padreId: number | null
   unidadAprobadoraId: number | null
   createdAt: Date | null
@@ -57,7 +56,6 @@ export type UnidadMaxAggregateOutputType = {
   nombre: string | null
   sigla: string | null
   activo: boolean | null
-  grupo: string | null
   padreId: number | null
   unidadAprobadoraId: number | null
   createdAt: Date | null
@@ -69,7 +67,6 @@ export type UnidadCountAggregateOutputType = {
   nombre: number
   sigla: number
   activo: number
-  grupo: number
   padreId: number
   unidadAprobadoraId: number
   createdAt: number
@@ -95,7 +92,6 @@ export type UnidadMinAggregateInputType = {
   nombre?: true
   sigla?: true
   activo?: true
-  grupo?: true
   padreId?: true
   unidadAprobadoraId?: true
   createdAt?: true
@@ -107,7 +103,6 @@ export type UnidadMaxAggregateInputType = {
   nombre?: true
   sigla?: true
   activo?: true
-  grupo?: true
   padreId?: true
   unidadAprobadoraId?: true
   createdAt?: true
@@ -119,7 +114,6 @@ export type UnidadCountAggregateInputType = {
   nombre?: true
   sigla?: true
   activo?: true
-  grupo?: true
   padreId?: true
   unidadAprobadoraId?: true
   createdAt?: true
@@ -218,7 +212,6 @@ export type UnidadGroupByOutputType = {
   nombre: string
   sigla: string
   activo: boolean
-  grupo: string | null
   padreId: number | null
   unidadAprobadoraId: number | null
   createdAt: Date
@@ -253,7 +246,6 @@ export type UnidadWhereInput = {
   nombre?: Prisma.StringFilter<"Unidad"> | string
   sigla?: Prisma.StringFilter<"Unidad"> | string
   activo?: Prisma.BoolFilter<"Unidad"> | boolean
-  grupo?: Prisma.StringNullableFilter<"Unidad"> | string | null
   padreId?: Prisma.IntNullableFilter<"Unidad"> | number | null
   unidadAprobadoraId?: Prisma.IntNullableFilter<"Unidad"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Unidad"> | Date | string
@@ -274,7 +266,6 @@ export type UnidadOrderByWithRelationInput = {
   nombre?: Prisma.SortOrder
   sigla?: Prisma.SortOrder
   activo?: Prisma.SortOrder
-  grupo?: Prisma.SortOrderInput | Prisma.SortOrder
   padreId?: Prisma.SortOrderInput | Prisma.SortOrder
   unidadAprobadoraId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -298,7 +289,6 @@ export type UnidadWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.UnidadWhereInput[]
   NOT?: Prisma.UnidadWhereInput | Prisma.UnidadWhereInput[]
   activo?: Prisma.BoolFilter<"Unidad"> | boolean
-  grupo?: Prisma.StringNullableFilter<"Unidad"> | string | null
   padreId?: Prisma.IntNullableFilter<"Unidad"> | number | null
   unidadAprobadoraId?: Prisma.IntNullableFilter<"Unidad"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Unidad"> | Date | string
@@ -319,7 +309,6 @@ export type UnidadOrderByWithAggregationInput = {
   nombre?: Prisma.SortOrder
   sigla?: Prisma.SortOrder
   activo?: Prisma.SortOrder
-  grupo?: Prisma.SortOrderInput | Prisma.SortOrder
   padreId?: Prisma.SortOrderInput | Prisma.SortOrder
   unidadAprobadoraId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -339,7 +328,6 @@ export type UnidadScalarWhereWithAggregatesInput = {
   nombre?: Prisma.StringWithAggregatesFilter<"Unidad"> | string
   sigla?: Prisma.StringWithAggregatesFilter<"Unidad"> | string
   activo?: Prisma.BoolWithAggregatesFilter<"Unidad"> | boolean
-  grupo?: Prisma.StringNullableWithAggregatesFilter<"Unidad"> | string | null
   padreId?: Prisma.IntNullableWithAggregatesFilter<"Unidad"> | number | null
   unidadAprobadoraId?: Prisma.IntNullableWithAggregatesFilter<"Unidad"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Unidad"> | Date | string
@@ -350,7 +338,6 @@ export type UnidadCreateInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   padre?: Prisma.UnidadCreateNestedOneWithoutHijosInput
@@ -369,7 +356,6 @@ export type UnidadUncheckedCreateInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   padreId?: number | null
   unidadAprobadoraId?: number | null
   createdAt?: Date | string
@@ -387,7 +373,6 @@ export type UnidadUpdateInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   padre?: Prisma.UnidadUpdateOneWithoutHijosNestedInput
@@ -406,7 +391,6 @@ export type UnidadUncheckedUpdateInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   padreId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unidadAprobadoraId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -425,7 +409,6 @@ export type UnidadCreateManyInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   padreId?: number | null
   unidadAprobadoraId?: number | null
   createdAt?: Date | string
@@ -436,7 +419,6 @@ export type UnidadUpdateManyMutationInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -446,7 +428,6 @@ export type UnidadUncheckedUpdateManyInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   padreId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unidadAprobadoraId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -473,7 +454,6 @@ export type UnidadCountOrderByAggregateInput = {
   nombre?: Prisma.SortOrder
   sigla?: Prisma.SortOrder
   activo?: Prisma.SortOrder
-  grupo?: Prisma.SortOrder
   padreId?: Prisma.SortOrder
   unidadAprobadoraId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -491,7 +471,6 @@ export type UnidadMaxOrderByAggregateInput = {
   nombre?: Prisma.SortOrder
   sigla?: Prisma.SortOrder
   activo?: Prisma.SortOrder
-  grupo?: Prisma.SortOrder
   padreId?: Prisma.SortOrder
   unidadAprobadoraId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -503,7 +482,6 @@ export type UnidadMinOrderByAggregateInput = {
   nombre?: Prisma.SortOrder
   sigla?: Prisma.SortOrder
   activo?: Prisma.SortOrder
-  grupo?: Prisma.SortOrder
   padreId?: Prisma.SortOrder
   unidadAprobadoraId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -567,10 +545,6 @@ export type StringFieldUpdateOperationsInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
-}
-
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -747,7 +721,6 @@ export type UnidadCreateWithoutHijosInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   padre?: Prisma.UnidadCreateNestedOneWithoutHijosInput
@@ -765,7 +738,6 @@ export type UnidadUncheckedCreateWithoutHijosInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   padreId?: number | null
   unidadAprobadoraId?: number | null
   createdAt?: Date | string
@@ -787,7 +759,6 @@ export type UnidadCreateWithoutPadreInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hijos?: Prisma.UnidadCreateNestedManyWithoutPadreInput
@@ -805,7 +776,6 @@ export type UnidadUncheckedCreateWithoutPadreInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   unidadAprobadoraId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -832,7 +802,6 @@ export type UnidadCreateWithoutUnidadesDelegadasInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   padre?: Prisma.UnidadCreateNestedOneWithoutHijosInput
@@ -850,7 +819,6 @@ export type UnidadUncheckedCreateWithoutUnidadesDelegadasInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   padreId?: number | null
   unidadAprobadoraId?: number | null
   createdAt?: Date | string
@@ -872,7 +840,6 @@ export type UnidadCreateWithoutUnidadAprobadoraInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   padre?: Prisma.UnidadCreateNestedOneWithoutHijosInput
@@ -890,7 +857,6 @@ export type UnidadUncheckedCreateWithoutUnidadAprobadoraInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   padreId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -928,7 +894,6 @@ export type UnidadUpdateWithoutHijosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   padre?: Prisma.UnidadUpdateOneWithoutHijosNestedInput
@@ -946,7 +911,6 @@ export type UnidadUncheckedUpdateWithoutHijosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   padreId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unidadAprobadoraId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -983,7 +947,6 @@ export type UnidadScalarWhereInput = {
   nombre?: Prisma.StringFilter<"Unidad"> | string
   sigla?: Prisma.StringFilter<"Unidad"> | string
   activo?: Prisma.BoolFilter<"Unidad"> | boolean
-  grupo?: Prisma.StringNullableFilter<"Unidad"> | string | null
   padreId?: Prisma.IntNullableFilter<"Unidad"> | number | null
   unidadAprobadoraId?: Prisma.IntNullableFilter<"Unidad"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Unidad"> | Date | string
@@ -1005,7 +968,6 @@ export type UnidadUpdateWithoutUnidadesDelegadasInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   padre?: Prisma.UnidadUpdateOneWithoutHijosNestedInput
@@ -1023,7 +985,6 @@ export type UnidadUncheckedUpdateWithoutUnidadesDelegadasInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   padreId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unidadAprobadoraId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1056,7 +1017,6 @@ export type UnidadCreateWithoutVersionesInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   padre?: Prisma.UnidadCreateNestedOneWithoutHijosInput
@@ -1074,7 +1034,6 @@ export type UnidadUncheckedCreateWithoutVersionesInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   padreId?: number | null
   unidadAprobadoraId?: number | null
   createdAt?: Date | string
@@ -1107,7 +1066,6 @@ export type UnidadUpdateWithoutVersionesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   padre?: Prisma.UnidadUpdateOneWithoutHijosNestedInput
@@ -1125,7 +1083,6 @@ export type UnidadUncheckedUpdateWithoutVersionesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   padreId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unidadAprobadoraId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1142,7 +1099,6 @@ export type UnidadCreateWithoutAlmacenesInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   padre?: Prisma.UnidadCreateNestedOneWithoutHijosInput
@@ -1160,7 +1116,6 @@ export type UnidadUncheckedCreateWithoutAlmacenesInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   padreId?: number | null
   unidadAprobadoraId?: number | null
   createdAt?: Date | string
@@ -1193,7 +1148,6 @@ export type UnidadUpdateWithoutAlmacenesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   padre?: Prisma.UnidadUpdateOneWithoutHijosNestedInput
@@ -1211,7 +1165,6 @@ export type UnidadUncheckedUpdateWithoutAlmacenesInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   padreId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unidadAprobadoraId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1228,7 +1181,6 @@ export type UnidadCreateWithoutUsuariosInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   padre?: Prisma.UnidadCreateNestedOneWithoutHijosInput
@@ -1246,7 +1198,6 @@ export type UnidadUncheckedCreateWithoutUsuariosInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   padreId?: number | null
   unidadAprobadoraId?: number | null
   createdAt?: Date | string
@@ -1279,7 +1230,6 @@ export type UnidadUpdateWithoutUsuariosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   padre?: Prisma.UnidadUpdateOneWithoutHijosNestedInput
@@ -1297,7 +1247,6 @@ export type UnidadUncheckedUpdateWithoutUsuariosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   padreId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unidadAprobadoraId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1314,7 +1263,6 @@ export type UnidadCreateWithoutIngresosSolicitadosInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   padre?: Prisma.UnidadCreateNestedOneWithoutHijosInput
@@ -1332,7 +1280,6 @@ export type UnidadUncheckedCreateWithoutIngresosSolicitadosInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   padreId?: number | null
   unidadAprobadoraId?: number | null
   createdAt?: Date | string
@@ -1365,7 +1312,6 @@ export type UnidadUpdateWithoutIngresosSolicitadosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   padre?: Prisma.UnidadUpdateOneWithoutHijosNestedInput
@@ -1383,7 +1329,6 @@ export type UnidadUncheckedUpdateWithoutIngresosSolicitadosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   padreId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unidadAprobadoraId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1400,7 +1345,6 @@ export type UnidadCreateWithoutEgresosInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   padre?: Prisma.UnidadCreateNestedOneWithoutHijosInput
@@ -1418,7 +1362,6 @@ export type UnidadUncheckedCreateWithoutEgresosInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   padreId?: number | null
   unidadAprobadoraId?: number | null
   createdAt?: Date | string
@@ -1451,7 +1394,6 @@ export type UnidadUpdateWithoutEgresosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   padre?: Prisma.UnidadUpdateOneWithoutHijosNestedInput
@@ -1469,7 +1411,6 @@ export type UnidadUncheckedUpdateWithoutEgresosInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   padreId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unidadAprobadoraId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1487,7 +1428,6 @@ export type UnidadCreateManyPadreInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   unidadAprobadoraId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1498,7 +1438,6 @@ export type UnidadCreateManyUnidadAprobadoraInput = {
   nombre: string
   sigla: string
   activo?: boolean
-  grupo?: string | null
   padreId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1508,7 +1447,6 @@ export type UnidadUpdateWithoutPadreInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hijos?: Prisma.UnidadUpdateManyWithoutPadreNestedInput
@@ -1526,7 +1464,6 @@ export type UnidadUncheckedUpdateWithoutPadreInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unidadAprobadoraId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1544,7 +1481,6 @@ export type UnidadUncheckedUpdateManyWithoutPadreInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unidadAprobadoraId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1554,7 +1490,6 @@ export type UnidadUpdateWithoutUnidadAprobadoraInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   padre?: Prisma.UnidadUpdateOneWithoutHijosNestedInput
@@ -1572,7 +1507,6 @@ export type UnidadUncheckedUpdateWithoutUnidadAprobadoraInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   padreId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1590,7 +1524,6 @@ export type UnidadUncheckedUpdateManyWithoutUnidadAprobadoraInput = {
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   sigla?: Prisma.StringFieldUpdateOperationsInput | string
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  grupo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   padreId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1686,7 +1619,6 @@ export type UnidadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   nombre?: boolean
   sigla?: boolean
   activo?: boolean
-  grupo?: boolean
   padreId?: boolean
   unidadAprobadoraId?: boolean
   createdAt?: boolean
@@ -1708,7 +1640,6 @@ export type UnidadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   nombre?: boolean
   sigla?: boolean
   activo?: boolean
-  grupo?: boolean
   padreId?: boolean
   unidadAprobadoraId?: boolean
   createdAt?: boolean
@@ -1722,7 +1653,6 @@ export type UnidadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   nombre?: boolean
   sigla?: boolean
   activo?: boolean
-  grupo?: boolean
   padreId?: boolean
   unidadAprobadoraId?: boolean
   createdAt?: boolean
@@ -1736,14 +1666,13 @@ export type UnidadSelectScalar = {
   nombre?: boolean
   sigla?: boolean
   activo?: boolean
-  grupo?: boolean
   padreId?: boolean
   unidadAprobadoraId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UnidadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "sigla" | "activo" | "grupo" | "padreId" | "unidadAprobadoraId" | "createdAt" | "updatedAt", ExtArgs["result"]["unidad"]>
+export type UnidadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nombre" | "sigla" | "activo" | "padreId" | "unidadAprobadoraId" | "createdAt" | "updatedAt", ExtArgs["result"]["unidad"]>
 export type UnidadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   padre?: boolean | Prisma.Unidad$padreArgs<ExtArgs>
   hijos?: boolean | Prisma.Unidad$hijosArgs<ExtArgs>
@@ -1786,12 +1715,6 @@ export type $UnidadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     nombre: string
     sigla: string
     activo: boolean
-    /**
-     * Grupo de la unidad (MOF, OTROS...) en MAYUSCULAS. Lo elige la unidad RAIZ;
-     * los hijos heredan el del padre (todo el subarbol comparte grupo). Sirve para
-     * mostrar el catalogo en tablas por grupo y para agrupar el selector del almacen.
-     */
-    grupo: string | null
     padreId: number | null
     /**
      * Quien aprueba los pedidos de esta unidad (2026-12-04). null = su propio
@@ -2240,7 +2163,6 @@ export interface UnidadFieldRefs {
   readonly nombre: Prisma.FieldRef<"Unidad", 'String'>
   readonly sigla: Prisma.FieldRef<"Unidad", 'String'>
   readonly activo: Prisma.FieldRef<"Unidad", 'Boolean'>
-  readonly grupo: Prisma.FieldRef<"Unidad", 'String'>
   readonly padreId: Prisma.FieldRef<"Unidad", 'Int'>
   readonly unidadAprobadoraId: Prisma.FieldRef<"Unidad", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Unidad", 'DateTime'>

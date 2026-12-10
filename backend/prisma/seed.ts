@@ -229,12 +229,12 @@ async function sembrarAdmin() {
 }
 
 /**
- * Organigrama real del INIAF (grupo MOF). Idempotente (upsert por sigla). Dos
+ * Organigrama real del INIAF. Idempotente (upsert por sigla). Dos
  * pasadas: primero crea/actualiza todas, despues resuelve el padre por sigla,
  * asi el orden del array no importa.
  */
 async function sembrarUnidades() {
-  // Paso 1: crear las que FALTAN (grupo MOF), sin padre todavia. Las que ya
+  // Paso 1: crear las que FALTAN, sin padre todavia. Las que ya
   // existen no se tocan (2026-11-18): antes volver a correr el seed reactivaba
   // las dadas de baja y les reponia el nombre y el padre originales, pisando
   // lo que el super_admin habia cambiado desde la pantalla.
@@ -246,7 +246,7 @@ async function sembrarUnidades() {
   const nuevas = UNIDADES_INIAF.filter((u) => !existentes.has(u.sigla));
   for (const u of nuevas) {
     await prisma.unidad.create({
-      data: { nombre: u.nombre, sigla: u.sigla, grupo: 'MOF' },
+      data: { nombre: u.nombre, sigla: u.sigla },
     });
   }
 
@@ -274,7 +274,7 @@ async function sembrarUnidades() {
   );
 
   console.log(
-    `✅ Unidades del organigrama (grupo MOF): ${nuevas.length} creadas, ${UNIDADES_INIAF.length - nuevas.length} ya existían (no se tocan).`,
+    `✅ Unidades del organigrama: ${nuevas.length} creadas, ${UNIDADES_INIAF.length - nuevas.length} ya existían (no se tocan).`,
   );
 }
 

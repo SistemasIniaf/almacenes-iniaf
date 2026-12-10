@@ -25,7 +25,6 @@ import {
   contarUnidades,
   diaAnterior,
   fechaDia,
-  porGrupo,
 } from "@/features/unidades/organigrama"
 import {
   useCambiosOrganigrama,
@@ -94,7 +93,7 @@ export function OrganigramaDialog({ onClose }: OrganigramaDialogProps) {
     }
   }
 
-  const grupos = data ? porGrupo(data.unidades) : []
+  const filas = data ? aplanar(data.unidades) : []
   const total = data ? contarUnidades(data.unidades) : 0
 
   return (
@@ -159,7 +158,7 @@ export function OrganigramaDialog({ onClose }: OrganigramaDialogProps) {
               carga inicial.
             </p>
           ) : (
-            <ul className="max-h-28 overflow-y-auto rounded-md border bg-card text-sm">
+            <ul className="scrollbar-fino max-h-28 overflow-y-auto rounded-md border bg-card text-sm">
               {cambios.map((c) => (
                 <li
                   key={c.dia}
@@ -197,7 +196,7 @@ export function OrganigramaDialog({ onClose }: OrganigramaDialogProps) {
           )}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto rounded-md border bg-card shadow-sm">
+        <div className="scrollbar-fino min-h-0 flex-1 overflow-y-auto rounded-md border bg-card shadow-sm">
           {isPending && (
             <div className="flex flex-col gap-2 p-3">
               {Array.from({ length: 8 }).map((_, i) => (
@@ -215,12 +214,9 @@ export function OrganigramaDialog({ onClose }: OrganigramaDialogProps) {
               No había unidades registradas al {fechaDia(dia)}.
             </p>
           )}
-          {grupos.map(([grupo, raices]) => (
-            <div key={grupo}>
-              <h3 className="border-b bg-muted px-3 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                {grupo}
-              </h3>
-              {aplanar(raices).map(({ nodo, nivel }) => (
+          {filas.length > 0 && (
+            <div>
+              {filas.map(({ nodo, nivel }) => (
                 <div
                   key={nodo.id}
                   className="flex items-center gap-2 border-b px-3 py-1 text-sm last:border-b-0"
@@ -248,7 +244,7 @@ export function OrganigramaDialog({ onClose }: OrganigramaDialogProps) {
                 </div>
               ))}
             </div>
-          ))}
+          )}
         </div>
 
         <DialogFooter className="items-center sm:justify-between">

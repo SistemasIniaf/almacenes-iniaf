@@ -5,8 +5,6 @@ export interface Unidad {
   nombre: string
   sigla: string
   activo: boolean
-  /** Grupo (MOF, OTROS...). Lo elige la raíz; los hijos lo heredan. */
-  grupo: string | null
   padreId: number | null
   padre?: Unidad
   /**
@@ -37,8 +35,6 @@ export interface CreateUnidadPayload {
    * dar de baja.
    */
   motivo?: string
-  /** Requerido al crear una raíz; en un hijo se omite (hereda el del padre). */
-  grupo?: string
   activo?: boolean
   padreId?: number | null
   unidadAprobadoraId?: number | null
@@ -51,7 +47,6 @@ export interface NodoOrganigrama {
   id: number
   nombre: string
   sigla: string
-  grupo: string | null
   /** En quién delegaba la aprobación ese día. */
   unidadAprobadora: UnidadReferida | null
   hijos: NodoOrganigrama[]
@@ -88,7 +83,6 @@ export interface UnidadVersion {
   id: number
   nombre: string
   sigla: string
-  grupo: string | null
   activo: boolean
   padre: UnidadReferida | null
   unidadAprobadora: UnidadReferida | null

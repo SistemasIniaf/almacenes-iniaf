@@ -1,5 +1,5 @@
 /**
- * Organigrama real del INIAF (grupo MOF). Cada unidad referencia a su padre por
+ * Organigrama real del INIAF. Cada unidad referencia a su padre por
  * SIGLA (null = raiz). Lo consume `prisma/seed.ts` (dos pasadas: crea todas y
  * despues resuelve el padre), asi el orden del array no importa.
  */

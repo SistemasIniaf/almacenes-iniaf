@@ -109,18 +109,6 @@ export function UnidadesPage() {
     [arbol, busquedaDiferida, soloActivas]
   )
 
-  // Se muestra una tabla por grupo (MOF, OTROS...). Cada raíz lleva su grupo.
-  const porGrupo = useMemo(() => {
-    const mapa = new Map<string, UnidadArbol[]>()
-    for (const raiz of arbolFiltrado) {
-      const grupo = raiz.grupo ?? "SIN GRUPO"
-      const lista = mapa.get(grupo) ?? []
-      lista.push(raiz)
-      mapa.set(grupo, lista)
-    }
-    return [...mapa.entries()].sort((a, b) => a[0].localeCompare(b[0]))
-  }, [arbolFiltrado])
-
   // Con filtro activo se expande todo: si no, las coincidencias quedarian
   // escondidas dentro de nodos colapsados y pareceria que no hay resultados.
   const idsVisibles = useMemo(() => idsDelArbol(arbolFiltrado), [arbolFiltrado])
@@ -289,32 +277,28 @@ export function UnidadesPage() {
         </p>
       )}
 
-      {/* Una tabla por grupo (MOF, OTROS...). */}
-      {porGrupo.map(([grupo, raices]) => (
-        <div key={grupo} className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
-            {grupo}
-          </h2>
-          <div className="rounded-md border bg-card shadow-sm">
-            {raices.map((unidad) => (
-              <UnidadNodo
-                key={unidad.id}
-                unidad={unidad}
-                profundidad={0}
-                expandidos={expandidosEfectivos}
-                onToggle={alternarNodo}
-                puedeEscribir={puedeEscribir}
-                onEditar={abrirEdicion}
-                onActivar={handleActivar}
-                onDesactivar={setADesactivar}
-                onHistorial={setEnHistorial}
-                porId={porId}
-                aprobadorDe={aprobadorDe}
-              />
-            ))}
-          </div>
+      {/* Una sola tabla: el árbol desde las raíces. (Hasta el 2026-12-10 era
+          una tabla por grupo —MOF, OTROS…—; el grupo se eliminó.) */}
+      {arbolFiltrado.length > 0 && (
+        <div className="rounded-md border bg-card shadow-sm">
+          {arbolFiltrado.map((unidad) => (
+            <UnidadNodo
+              key={unidad.id}
+              unidad={unidad}
+              profundidad={0}
+              expandidos={expandidosEfectivos}
+              onToggle={alternarNodo}
+              puedeEscribir={puedeEscribir}
+              onEditar={abrirEdicion}
+              onActivar={handleActivar}
+              onDesactivar={setADesactivar}
+              onHistorial={setEnHistorial}
+              porId={porId}
+              aprobadorDe={aprobadorDe}
+            />
+          ))}
         </div>
-      ))}
+      )}
 
       {arbol && (
         <p className="text-sm text-muted-foreground">

@@ -103,7 +103,7 @@ export function HistorialSheet({ egresoId, onClose }: HistorialSheetProps) {
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto px-4 py-2">
+        <div className="scrollbar-fino flex-1 overflow-y-auto px-4 py-2">
           {isPending && (
             <div className="flex flex-col gap-3">
               {Array.from({ length: 3 }).map((_, i) => (

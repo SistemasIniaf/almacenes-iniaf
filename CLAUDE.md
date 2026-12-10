@@ -96,7 +96,7 @@ almacenes-institucion/
 
 ## Entidades principales
 
-- **Unidad**: nombre, sigla, activo, `grupo`, jerárquica (`padre_id`). Área administrativa. Es un **CATÁLOGO COMPARTIDO**: NO pertenece a un almacén. Cada Almacén **selecciona** qué unidades muestra vía la tabla puente **`AlmacenUnidad`** (muchos-a-muchos) — así los rubros departamentales se crean una sola vez y se reusan. El **`grupo`** (MOF, OTROS…, en MAYÚSCULAS) lo elige la unidad RAÍZ y **los hijos lo heredan** (todo el subárbol comparte grupo); sirve para mostrar el catálogo en tablas por grupo y para agrupar el selector del almacén. El organigrama real del INIAF (54 unidades, grupo MOF) se siembra desde `prisma/data/unidades-iniaf.ts` (idempotente por sigla). **La Dirección General Ejecutiva es la raíz única** (2026-12-10, según el organigrama institucional): de ella cuelgan las unidades de apoyo y las tres direcciones; las ODS quedan bajo DNS. La jerarquía no decide aprobaciones (eso es el aprobador o la delegación de cada unidad). En Unidades las raíces arrancan abiertas (`raicesCerradas`).
+- **Unidad**: nombre, sigla, activo, jerárquica (`padre_id`). Área administrativa. Es un **CATÁLOGO COMPARTIDO**: NO pertenece a un almacén. Cada Almacén **selecciona** qué unidades muestra vía la tabla puente **`AlmacenUnidad`** (muchos-a-muchos) — así los rubros departamentales se crean una sola vez y se reusan. **Ya no hay `grupo`** (MOF, OTROS…): se eliminó el 2026-12-10 por pedido del usuario (migración `20261210210000_unidad_sin_grupo`, borra la columna de `unidades` y de `unidad_versiones`). Solo ordenaba pantallas —una tabla por grupo en Unidades, el selector del almacén y el organigrama— y las 54 unidades eran todas MOF; no intervenía en aprobaciones, pedidos, stock ni reportes. Hoy Unidades, el organigrama y el selector del almacén son una sola lista. No confundir con el grupo del Clasificador de **partidas** (10000…90000), que sigue. El organigrama real del INIAF (54 unidades) se siembra desde `prisma/data/unidades-iniaf.ts` (idempotente por sigla). **La Dirección General Ejecutiva es la raíz única** (2026-12-10, según el organigrama institucional): de ella cuelgan las unidades de apoyo y las tres direcciones; las ODS quedan bajo DNS. La jerarquía no decide aprobaciones (eso es el aprobador o la delegación de cada unidad). En Unidades las raíces arrancan abiertas (`raicesCerradas`).
 - **AlmacenUnidad**: puente Almacén ↔ Unidad. Define qué unidades ofrece el selector de "unidad solicitante" del Ingreso de ese almacén.
 - **FuenteFinanciamiento**: nombre (único), activo. Tiene además una columna `codigo` (opcional) que **ya no se muestra ni se carga** desde el 2026-11-04 (pedido del usuario: la fuente es solo su nombre); sigue en la BD y en la API para no perder los códigos ya cargados. **El seed siembra las 40 fuentes reales del INIAF** (`prisma/data/fuentes-iniaf.ts`, 2026-11-04), en MAYÚSCULAS y por nombre exacto: crea las que faltan y **no toca las que ya existen** (`update: {}`), así no reactiva una dada de baja a propósito. Como compara el nombre exacto, una fuente cargada a mano con otra escritura («RECURSOS PROPIOS» vs «REC.PROPIOS») queda duplicada y hay que dar de baja una desde la UI. Recursos Específicos, Banco Mundial, COSUDE, programas TGN… Una sola fuente por Ingreso (va en la cabecera). Baja lógica: queda referenciada por lotes históricos. Escritura para `super_admin` (2026-09-29: cuarto catálogo estructural, ver la entidad `Usuario`/rol `admin` más arriba); lectura además para `admin` y `responsable_almacen` (necesita el selector de fuente al registrar un Ingreso).
 - **Almacen**: nombre, `abreviatura`, activo. Cada institución tiene 9+. La **abreviatura** (2026-11-24, pedido de la institución) es **obligatoria, única y en MAYÚSCULAS** (máx. 20; el service la normaliza, así «lpz» choca con «LPZ»). La columna es **nullable en la BD solo por los almacenes que ya existían**: la exige el DTO al crear y el formulario también al editar, así los viejos la completan la próxima vez que alguien los abre (mismo criterio que la observación obligatoria de ingresos). El buscador del listado también la mira (índice GIN en la migración `20261124120000_almacen_abreviatura`).
@@ -190,9 +190,9 @@ y almacenes).
 
 - **`UnidadVersion`** (`unidad_versiones`): cómo era la unidad entre `desde` y `hasta` (null = la
   vigente; una sola por unidad, índice parcial `uq_unidad_version_vigente`), con motivo y quién lo
-  hizo (cuenta + asignación). Todo cambio de nombre, sigla, padre, grupo, estado o delegación abre
+  hizo (cuenta + asignación). Todo cambio de nombre, sigla, padre, estado o delegación abre
   una versión nueva (`abrirVersiones`, `common/unidad/version-unidad.ts`; no abre si la foto no
-  cambió). Las cascadas (baja, grupo heredado) abren versión en cada descendiente con el motivo
+  cambió). Las cascadas (la baja) abren versión en cada descendiente con el motivo
   prefijado. **Toda escritura nueva sobre `unidades` tiene que llamarla**, también en los seeds.
 - **Los documentos apuntan a la VERSIÓN**: `Egreso.unidadVersionId` (al crear y de nuevo al PRIMER
   envío, cuando nace el documento) e `Ingreso.unidadSolicitanteVersionId` (al crear y si se cambia la
@@ -216,8 +216,8 @@ y almacenes).
 - **Organigrama a una fecha** (botón «Organigrama» de Unidades, `OrganigramaDialog`, lo ven también
   quienes solo leen): `GET /unidades/organigrama?fecha=AAAA-MM-DD` arma el árbol con las versiones
   ACTIVAS vigentes al cierre de ese día (hora de Bolivia; una fecha futura vale hoy). No guarda nada.
-  PDF «ORGANIGRAMA DE UNIDADES AL …» (`organigrama-pdf.ts`, Carta vertical, una tabla por grupo con
-  la jerarquía como sangría y en quién delegaba la aprobación). Agrupar y aplanar viven en
+  PDF «ORGANIGRAMA DE UNIDADES AL …» (`organigrama-pdf.ts`, Carta vertical, una sola tabla con
+  la jerarquía como sangría y en quién delegaba la aprobación). Aplanar y contar viven en
   `organigrama.ts`, compartido por la pantalla y el PDF. **El organigrama cambia en cualquier
   momento, no solo al cierre** (aclarado por el usuario el 2026-12-10): por eso los atajos del
   diálogo no son fechas fijas sino los días en que DE VERDAD cambió (`GET
@@ -596,6 +596,8 @@ era casi del mismo gris que la página y no resaltaba. Ahora los tokens `--sideb
 en el verde INIAF. Por eso `AppSidebar` muestra **siempre** el logo `INIAF_OSCURO` (letras
 blancas). Se probaron y descartaron: tinte menta + más contraste general, verde institucional con
 el seleccionado en blanco, y verde bosque oscuro.
+
+**Barra de scroll fina en todo el sistema** (`scrollbar-fino` de `index.css`, 2026-12-10, pedido del usuario): la del menú lateral se extendió a los diálogos (va en la base de `ui/dialog.tsx`), las listas de combos y selectores, los paneles de historial y las listas internas de formularios. El color sale de `--scrollbar-color` (por defecto el texto del tema); el sidebar lo pisa con `--sidebar-foreground`. **Toda zona nueva con `overflow-y-auto` lleva `scrollbar-fino`.** **Todo modal tiene tope de alto y scroll propio** desde la base (`ui/dialog.tsx` y `ui/alert-dialog.tsx`: `max-h-[calc(100svh-2rem)] overflow-y-auto`): en pantallas bajas el de Unidades quedaba cortado sin llegar a «Guardar». Una lista con scroll DENTRO de un modal lleva **`relative`**: los checkbox de Radix tienen un input oculto con posición absoluta que, si no, se escapa de la lista y estira el modal (pasó en Almacenes).
 
 **Sidebar: sombras de scroll** (`components/ui/sidebar.tsx`, `SidebarContent`, 2026-09-29). En
 pantallas chicas el menú (`AppSidebar` → `NavMain`) no entra entero y hay que scrollearlo, pero la
@@ -1876,8 +1878,7 @@ base). Lo que sigue son las reglas que salieron de ahí; cada una tiene su comen
   orden de id (entrega y anulación) para evitar deadlocks; descartar un borrador revalida el estado
   dentro de la transacción.
 - **Al editar un ingreso no se puede VACIAR un respaldo obligatorio** (`validarNoVaciarObligatorios`).
-- **Unidades**: mover una unidad le hace heredar el grupo del nuevo padre (con su subárbol); la
-  baja por `PATCH activo:false` cascadea igual que el botón; no se reactiva bajo un padre inactivo.
+- **Unidades**: la baja por `PATCH activo:false` cascadea igual que el botón; no se reactiva bajo un padre inactivo.
 - **Usuarios**: `activar` valida que su unidad y almacén sigan activos; al editar, las referencias
   se validan solo si cambian (una unidad dada de baja ya no bloquea corregir el nombre).
 - **Login**: 10 contraseñas equivocadas seguidas bloquean ese usuario 15 minutos (429, en memoria:

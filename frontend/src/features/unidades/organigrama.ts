@@ -2,7 +2,7 @@ import type { NodoOrganigrama } from "@/features/unidades/unidades.types"
 
 /**
  * Piezas del organigrama a una fecha que comparten la pantalla y el PDF: así
- * los dos agrupan y ordenan igual. Viven sueltas (no en el componente) por el
+ * los dos aplanan y cuentan igual. Viven sueltas (no en el componente) por el
  * fast-refresh de Vite.
  */
 
@@ -10,18 +10,6 @@ import type { NodoOrganigrama } from "@/features/unidades/unidades.types"
 export interface FilaOrganigrama {
   nodo: NodoOrganigrama
   nivel: number
-}
-
-/** Las raíces por grupo (MOF, OTROS…), igual que la pantalla de Unidades. */
-export function porGrupo(
-  raices: NodoOrganigrama[]
-): [string, NodoOrganigrama[]][] {
-  const mapa = new Map<string, NodoOrganigrama[]>()
-  for (const raiz of raices) {
-    const grupo = raiz.grupo ?? "SIN GRUPO"
-    mapa.set(grupo, [...(mapa.get(grupo) ?? []), raiz])
-  }
-  return [...mapa.entries()].sort((a, b) => a[0].localeCompare(b[0]))
 }
 
 /** El árbol en orden de lectura (padre, después sus hijos), con su nivel. */

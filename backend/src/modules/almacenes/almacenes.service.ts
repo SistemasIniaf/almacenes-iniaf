@@ -15,7 +15,7 @@ import { QueryAlmacenesDto } from './dto/query-almacenes.dto';
 import { UpdateAlmacenDto } from './dto/update-almacen.dto';
 
 // Trae las unidades enlazadas (catalogo compartido) junto al almacen. Incluye
-// padreId y grupo para que el frontend muestre solo las raices agrupadas.
+// padreId para que el frontend arme el arbol desde las raices.
 const includeUnidades = {
   unidades: {
     include: {
@@ -25,7 +25,6 @@ const includeUnidades = {
           nombre: true,
           sigla: true,
           activo: true,
-          grupo: true,
           padreId: true,
         },
       },
@@ -41,7 +40,6 @@ type AlmacenCrudo = {
       nombre: string;
       sigla: string;
       activo: boolean;
-      grupo: string | null;
       padreId: number | null;
     };
   }[];
