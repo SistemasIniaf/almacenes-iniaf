@@ -4,7 +4,7 @@ import {
   ESTADO_DETALLE,
   esRechazo,
 } from "@/features/egresos/egresos.types"
-import { cantidad } from "@/lib/formato"
+import { cantidadDocumento as cantidad } from "@/lib/formato"
 import {
   cargarPdfMake,
   columnaLogo,

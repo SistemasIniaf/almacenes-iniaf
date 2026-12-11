@@ -1,4 +1,4 @@
-import { cantidad, moneda, precio } from "@/lib/formato"
+import { cantidadDocumento as cantidad, moneda, precio } from "@/lib/formato"
 import {
   cargarPdfMake,
   columnaLogo,

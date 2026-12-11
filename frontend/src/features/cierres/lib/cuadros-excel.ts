@@ -190,9 +190,9 @@ async function cuadro5(datos: DatosCuadros) {
     hoja.getCell(fila, 1).alignment = { horizontal: "center" }
     hoja.getCell(fila, 2).value =
       `${f.partidaCodigo} - ${f.partidaDenominacion}`
-    numero(hoja, fila, 3, f.cantInicial, FORMATO_CANTIDAD(f.cantInicial))
+    numero(hoja, fila, 3, f.cantInicial, FORMATO_CANTIDAD)
     numero(hoja, fila, 4, f.valInicial, FORMATO_MONEDA)
-    numero(hoja, fila, 5, f.cantFinal, FORMATO_CANTIDAD(f.cantFinal))
+    numero(hoja, fila, 5, f.cantFinal, FORMATO_CANTIDAD)
     numero(hoja, fila, 6, f.valFinal, FORMATO_MONEDA)
   })
 
@@ -293,7 +293,7 @@ async function cuadro6(datos: DatosCuadros) {
       f.cantFinal,
     ]
     cantidades.forEach((v, j) =>
-      numero(hoja, fila, 5 + j, Number(v), FORMATO_CANTIDAD(Number(v)))
+      numero(hoja, fila, 5 + j, Number(v), FORMATO_CANTIDAD)
     )
     const valores = [f.valInicial, f.valEntradas, f.valSalidas, f.valFinal]
     valores.forEach((v, j) =>

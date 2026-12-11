@@ -24,7 +24,19 @@ export const moneda = (valor: string | number): string =>
     maximumFractionDigits: 2,
   })
 
-/** Cantidad: entera sin decimales, fraccionaria con 2. */
+/**
+ * Cantidad en DOCUMENTOS y reportes (PDF y Excel): siempre con 2 decimales,
+ * como se carga en el formulario (`50,00`). Pedido del usuario, 2026-12-11:
+ * el formulario toma la cantidad con decimales y el papel la mostraba `50`.
+ * Las PANTALLAS siguen con `cantidad()`.
+ */
+export const cantidadDocumento = (valor: string | number): string =>
+  Number(valor).toLocaleString(LOCALE, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+
+/** Cantidad en pantalla: entera sin decimales, fraccionaria con 2. */
 export const cantidad = (valor: string | number): string => {
   const n = Number(valor)
   return n.toLocaleString(LOCALE, {

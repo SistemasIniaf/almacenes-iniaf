@@ -1008,6 +1008,10 @@ decimales cuando es entera —se cuentan paquetes y piezas, así que «195,00 PA
 y con 2 solo si hay fracción · **`precio`** con 2 decimales de piso y hasta 5 si los tiene, sin ceros
 de relleno: la columna es `Decimal(12,5)` porque un unitario puede ser fino (`0,00125` el gramo), no
 porque todo precio tenga cinco decimales, y `25,00000` era ruido que además desalineaba la columna.
+**Excepción desde el 2026-12-11 (pedido del usuario): en los DOCUMENTOS (todos los PDF y Excel)
+la cantidad va SIEMPRE con 2 decimales** (`50,00`), como se carga en el formulario: lo hace
+`cantidadDocumento()` (los PDF la importan como `cantidad`, y `reporte-comun` la re-exporta con ese
+nombre) y `FORMATO_CANTIDAD = "#,##0.00"` en Excel. Las pantallas siguen con `cantidad()`.
 `lib/reporte-comun.ts` las **re-exporta** para los PDF: un reporte que redondea distinto de la tabla
 de la que salió es un reporte que no cuadra. Antes cada pantalla y cada PDF tenían su propio helper.
 

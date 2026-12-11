@@ -213,17 +213,11 @@ export const FORMATO_PRECIO = "#,##0.00###"
 export const FORMATO_FECHA = "dd/mm/yyyy"
 
 /**
- * Cantidad: entera sin decimales, fraccionaria con hasta 2 — el mismo criterio
- * que `cantidad()` en pantalla (se cuentan paquetes y piezas, así que «50,00
- * PAQUETE» sobra).
- *
- * Es una FUNCIÓN y no una cadena fija porque Excel no sabe expresarlo: con
- * `#,##0.##` un entero sale como **`50,`** — el separador decimal queda dibujado
- * aunque no haya decimales que mostrar, y no hay condición de formato que
- * distinga «es entero». Así que el formato se elige por celda, mirando el valor.
+ * Cantidad: SIEMPRE 2 decimales, como el PDF y el formulario
+ * (`cantidadDocumento`, 2026-12-11). Hasta esa fecha un entero salía sin
+ * decimales y el formato se elegía por celda.
  */
-export const FORMATO_CANTIDAD = (valor: number) =>
-  Number.isInteger(valor) ? "#,##0" : "#,##0.##"
+export const FORMATO_CANTIDAD = "#,##0.00"
 
 export interface ColumnaExcel {
   header: string
@@ -232,7 +226,7 @@ export interface ColumnaExcel {
   align?: "left" | "center" | "right"
   /**
    * `numFmt` de las celdas de datos. Con una función, se resuelve por celda
-   * mirando el valor — lo necesita la cantidad (ver `FORMATO_CANTIDAD`).
+   * mirando el valor.
    */
   formato?: string | ((valor: number) => string)
 }

@@ -1,5 +1,5 @@
 import { etiquetaNumero } from "@/features/ingresos/ingresos.types"
-import { cantidad, moneda, precio } from "@/lib/formato"
+import { cantidadDocumento as cantidad, moneda, precio } from "@/lib/formato"
 import { montoALiteral } from "@/lib/numero-literal"
 import {
   cargarPdfMake,
