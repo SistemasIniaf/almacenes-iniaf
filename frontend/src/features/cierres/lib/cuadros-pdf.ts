@@ -10,7 +10,7 @@ import {
   totalesCuadro6,
   VERSION,
 } from "@/features/cierres/lib/cuadros"
-import { cantidadDocumento as cantidad, moneda, precio } from "@/lib/formato"
+import { cantidad, moneda, precio } from "@/lib/formato"
 import {
   cargarPdfMake,
   columnaLogo,

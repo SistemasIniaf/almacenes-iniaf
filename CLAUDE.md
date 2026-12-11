@@ -1008,10 +1008,9 @@ decimales cuando es entera —se cuentan paquetes y piezas, así que «195,00 PA
 y con 2 solo si hay fracción · **`precio`** con 2 decimales de piso y hasta 5 si los tiene, sin ceros
 de relleno: la columna es `Decimal(12,5)` porque un unitario puede ser fino (`0,00125` el gramo), no
 porque todo precio tenga cinco decimales, y `25,00000` era ruido que además desalineaba la columna.
-**Excepción desde el 2026-12-11 (pedido del usuario): en los DOCUMENTOS (todos los PDF y Excel)
-la cantidad va SIEMPRE con 2 decimales** (`50,00`), como se carga en el formulario: lo hace
-`cantidadDocumento()` (los PDF la importan como `cantidad`, y `reporte-comun` la re-exporta con ese
-nombre) y `FORMATO_CANTIDAD = "#,##0.00"` en Excel. Las pantallas siguen con `cantidad()`.
+**Desde el 2026-12-11 (pedido del usuario) la cantidad va SIEMPRE con 2 decimales** (`50,00`), en
+pantallas, PDF y Excel, como se carga en el formulario: `cantidad()` y `FORMATO_CANTIDAD = "#,##0.00"`.
+Lo de «sin decimales cuando es entera» quedó sin efecto.
 `lib/reporte-comun.ts` las **re-exporta** para los PDF: un reporte que redondea distinto de la tabla
 de la que salió es un reporte que no cuadra. Antes cada pantalla y cada PDF tenían su propio helper.
 
@@ -1746,10 +1745,9 @@ Decisiones que cuestan descubrir, todas en **`lib/excel.ts`** (la hermana de `li
   encabezados de grupo, subtotales, total y notas al pie); cada reporte se queda solo con sus
   columnas y su recorrido. Las filas van **PLANAS**, como en el papel: los grupos abren una fila
   sombreada y cierran con su subtotal, en vez del agrupador plegable de Excel.
-- **La CANTIDAD elige su formato por celda** (`#,##0` si es entera, `#,##0.##` si no). Excel no sabe
-  expresar «esto es entero»: con un formato fijo un 50 sale como **`50,`** —el separador decimal
-  queda dibujado aunque no haya decimales— y no hay condición de formato que lo distinga. Por eso
-  `FORMATO_CANTIDAD` es una función y no una cadena.
+- **La CANTIDAD va con `FORMATO_CANTIDAD = "#,##0.00"`** (2026-12-11): siempre 2 decimales, como
+  en pantalla. Hasta esa fecha era una función que elegía `#,##0` o `#,##0.##` por celda. Ojo: un
+  formato `#,##0.##` fijo dibuja un 50 como **`50,`**, por eso no se usa.
 - **Un valor numérico se escribe como número**, incluida la gestión: como texto, Excel le pone el
   triangulito verde de «número guardado como texto», que se lee como que el reporte tiene un error.
 

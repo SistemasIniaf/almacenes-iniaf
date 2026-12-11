@@ -15,6 +15,7 @@ import { FieldLabel } from "@/components/ui/field"
 import { ComboboxField } from "@/components/form/ComboboxField"
 import { NumberField } from "@/components/form/NumberField"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { cantidad } from "@/lib/formato"
 import { BOTON_AGREGAR_LINEA, BOTON_AGREGAR_LINEA_ERROR, cn } from "@/lib/utils"
 import {
   ITEMS_POR_BUSQUEDA,
@@ -65,7 +66,7 @@ const aOpcion = (l: LoteElegible): ComboboxOption => ({
   value: String(l.id),
   label: l.itemDescripcion,
   nota: l.observacion ?? undefined,
-  descripcion: `disp. ${l.disponible} ${l.unidadMedida} · ${l.fuente}`,
+  descripcion: `disp. ${cantidad(l.disponible)} ${l.unidadMedida} · ${l.fuente}`,
   busqueda: l.itemCodigo,
   imagen: l.imagen,
 })
@@ -328,8 +329,8 @@ export function EgresoLineas({
                   >
                     {lote
                       ? excedido
-                        ? `Solo hay ${lote.disponible} ${lote.unidadMedida} disponibles`
-                        : `Disponible: ${lote.disponible} ${lote.unidadMedida}`
+                        ? `Solo hay ${cantidad(lote.disponible)} ${lote.unidadMedida} disponibles`
+                        : `Disponible: ${cantidad(lote.disponible)} ${lote.unidadMedida}`
                       : "Elegí un lote para ver el disponible"}
                   </p>
                 </div>

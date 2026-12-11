@@ -23,14 +23,7 @@ export const ANCHO_UTIL = 612 - MARGEN_PDF * 2
 //
 // `numeroDocumento` entró en la lista el 2026-08-07: cada reporte se lo armaba
 // a mano, así que cambiarle el separador obligaba a encontrarlos uno por uno.
-// La cantidad es la excepción: en el papel va SIEMPRE con 2 decimales, como
-// en el formulario (`cantidadDocumento`, 2026-12-11).
-export {
-  cantidadDocumento as cantidad,
-  moneda,
-  numeroDocumento,
-  precio,
-} from "@/lib/formato"
+export { cantidad, moneda, numeroDocumento, precio } from "@/lib/formato"
 
 export const fechaCorta = (fecha: Date) =>
   fecha.toLocaleDateString("es-BO", {

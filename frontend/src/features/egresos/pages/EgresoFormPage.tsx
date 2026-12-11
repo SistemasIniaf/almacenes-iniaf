@@ -373,7 +373,8 @@ export function EgresoFormPage() {
     const valor = Number(texto)
     if (!Number.isFinite(valor)) return "No es un número"
     if (decimalesEscritos(texto) > 2) return "Máximo 2 decimales"
-    if (valor > pedido) return `No puede superar lo ${queEsElTope} (${pedido})`
+    if (valor > pedido)
+      return `No puede superar lo ${queEsElTope} (${cantidad(pedido)})`
     return null
   }
   const excedidasEntrega = (egreso?.detalles ?? []).filter(
@@ -947,7 +948,7 @@ export function EgresoFormPage() {
                             {entregando && (
                               <span className="text-xs text-muted-foreground">
                                 Saldo del lote:{" "}
-                                {Number(detalle.ingresoDetalle.saldoCantidad)}
+                                {cantidad(detalle.ingresoDetalle.saldoCantidad)}
                               </span>
                             )}
                           </div>
@@ -987,13 +988,13 @@ export function EgresoFormPage() {
                           {detalle.ingresoDetalle.item.unidadMedida}
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
-                          {Number(detalle.cantidadSolicitada)}
+                          {cantidad(detalle.cantidadSolicitada)}
                         </TableCell>
                         {hayAutorizadas && !puedeRevisar && (
                           <TableCell className="text-right tabular-nums">
                             {detalle.cantidadAutorizada == null
                               ? "—"
-                              : Number(detalle.cantidadAutorizada)}
+                              : cantidad(detalle.cantidadAutorizada)}
                           </TableCell>
                         )}
                         <TableCell className="text-right">
@@ -1062,7 +1063,7 @@ export function EgresoFormPage() {
                             <span className="tabular-nums">
                               {detalle.cantidadEntregada == null
                                 ? "—"
-                                : Number(detalle.cantidadEntregada)}
+                                : cantidad(detalle.cantidadEntregada)}
                             </span>
                           )}
                         </TableCell>

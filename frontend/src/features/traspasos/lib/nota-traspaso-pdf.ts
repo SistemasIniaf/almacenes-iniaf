@@ -3,7 +3,7 @@ import {
   documentoLote,
   etiquetaNumero,
 } from "@/features/traspasos/traspasos.types"
-import { cantidadDocumento as cantidad, moneda, precio } from "@/lib/formato"
+import { cantidad, moneda, precio } from "@/lib/formato"
 import { montoALiteral } from "@/lib/numero-literal"
 import {
   cargarPdfMake,

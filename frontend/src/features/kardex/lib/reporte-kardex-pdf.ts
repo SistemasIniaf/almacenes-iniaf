@@ -7,7 +7,7 @@ import {
   moneda,
   pieReporte,
 } from "@/lib/reporte-comun"
-import { cantidadDocumento as cantidad, precio } from "@/lib/formato"
+import { cantidad, precio } from "@/lib/formato"
 import { cargarPdfMake, logosMembrete, MARGEN_PDF } from "@/lib/pdf"
 
 import type { DatosReporte } from "@/lib/reporte-comun"

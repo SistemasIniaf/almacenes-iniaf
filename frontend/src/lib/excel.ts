@@ -214,7 +214,7 @@ export const FORMATO_FECHA = "dd/mm/yyyy"
 
 /**
  * Cantidad: SIEMPRE 2 decimales, como el PDF y el formulario
- * (`cantidadDocumento`, 2026-12-11). Hasta esa fecha un entero salía sin
+ * (`cantidad()` de `lib/formato.ts`, 2026-12-11). Hasta esa fecha un entero salía sin
  * decimales y el formato se elegía por celda.
  */
 export const FORMATO_CANTIDAD = "#,##0.00"
