@@ -143,7 +143,7 @@ export function AlmacenFormDialog({
     <Dialog open={open} onOpenChange={cambiarApertura}>
       {/* La lista de unidades scrollea sola con tope de alto; el modal entero
           scrollea si aun así no entra (pantallas bajas). */}
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl" cerrableConClickAfuera={false}>
         <DialogHeader>
           <DialogTitle>
             {esEdicion ? "Editar almacén" : "Nuevo almacén"}

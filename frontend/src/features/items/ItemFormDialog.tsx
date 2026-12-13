@@ -184,7 +184,10 @@ export function ItemFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl md:max-w-4xl">
+      <DialogContent
+        className="max-h-[90svh] overflow-y-auto sm:max-w-2xl md:max-w-4xl"
+        cerrableConClickAfuera={false}
+      >
         <DialogHeader>
           <DialogTitle>{esEdicion ? "Editar ítem" : "Nuevo ítem"}</DialogTitle>
           <DialogDescription>

@@ -52,7 +52,7 @@ export function ClaveInicialDialog({ onClose }: ClaveInicialDialogProps) {
 
   return (
     <Dialog open onOpenChange={(abierto) => !abierto && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" cerrableConClickAfuera={false}>
         <DialogHeader>
           <DialogTitle>Contraseña inicial</DialogTitle>
           <DialogDescription>

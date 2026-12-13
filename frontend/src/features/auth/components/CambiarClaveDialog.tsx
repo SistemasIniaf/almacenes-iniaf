@@ -49,7 +49,7 @@ export function CambiarClaveDialog({ onClose }: CambiarClaveDialogProps) {
 
   return (
     <Dialog open onOpenChange={(abierto) => !abierto && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" cerrableConClickAfuera={false}>
         <DialogHeader>
           <DialogTitle>Cambiar contraseña</DialogTitle>
           <DialogDescription>

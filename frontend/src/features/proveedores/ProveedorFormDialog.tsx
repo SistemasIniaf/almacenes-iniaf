@@ -114,7 +114,11 @@ export function ProveedorFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl" aria-describedby={undefined}>
+      <DialogContent
+        className="sm:max-w-2xl"
+        aria-describedby={undefined}
+        cerrableConClickAfuera={false}
+      >
         <DialogHeader>
           <DialogTitle>
             {esEdicion ? "Editar proveedor" : "Nuevo proveedor"}

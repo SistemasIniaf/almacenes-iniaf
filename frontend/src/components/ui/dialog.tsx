@@ -55,9 +55,20 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  cerrableConClickAfuera = true,
+  onPointerDownOutside,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  /**
+   * Un diálogo de FORMULARIO no cierra con un click afuera (2026-12-12,
+   * pedido del usuario): es fácil tocar fuera por accidente y perder lo que
+   * se tipeó, así que ahí solo cierran la X o un botón explícito (Cancelar).
+   * Las confirmaciones (`AlertDialog`, que ya no cierra por fuera por
+   * defecto en Radix) y los diálogos de solo lectura o de zoom de foto no
+   * tienen nada que perder: para esos se deja el default de Radix.
+   */
+  cerrableConClickAfuera?: boolean
 }) {
   return (
     <DialogPortal>
@@ -68,6 +79,12 @@ function DialogContent({
           "fixed top-1/2 left-1/2 z-50 scrollbar-fino grid max-h-[calc(100svh-2rem)] w-full overflow-y-auto max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
+        onPointerDownOutside={(event) => {
+          if (!cerrableConClickAfuera) {
+            event.preventDefault()
+          }
+          onPointerDownOutside?.(event)
+        }}
         {...props}
       >
         {children}

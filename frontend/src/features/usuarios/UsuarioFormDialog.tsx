@@ -309,7 +309,10 @@ export function UsuarioFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={cerrar}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-4xl">
+      <DialogContent
+        className="max-h-[90svh] overflow-y-auto sm:max-w-4xl"
+        cerrableConClickAfuera={false}
+      >
         <DialogHeader>
           <DialogTitle>
             {esEdicion ? "Editar usuario" : "Nuevo usuario"}
