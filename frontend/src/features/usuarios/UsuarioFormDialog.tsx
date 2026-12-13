@@ -179,6 +179,7 @@ export function UsuarioFormDialog({
   const ci = useWatch({ control, name: "ci" })
   const nombre = useWatch({ control, name: "nombre" })
   const unidadId = useWatch({ control, name: "unidadId" })
+  const aprobadorIdElegido = useWatch({ control, name: "aprobadorId" })
 
   // «Sus pedidos los aprueba» (2026-12-08, solo solicitador). Por defecto el
   // aprobador de su unidad (o el de la unidad en la que delega). Hay que elegir
@@ -201,6 +202,13 @@ export function UsuarioFormDialog({
   const llevaAprobador = rol === "solicitador" && unidadElegida !== undefined
   const debeElegirAprobador =
     llevaAprobador && (!aprobadorUnidad || conflictoUnidad)
+  // El aviso rojo es solo mientras el campo sigue sin resolver: si ya hay un
+  // aprobador distinto elegido en el combo, dejó de aplicar. Antes se mostraba
+  // SIEMPRE que `debeElegirAprobador` era true, sin mirar la selección actual,
+  // así que seguía en pantalla aunque ya se hubiera elegido a otro aprobador.
+  const aprobadorSinResolver =
+    debeElegirAprobador &&
+    (!aprobadorIdElegido || aprobadorIdElegido === APROBADOR_DE_UNIDAD)
   const opcionesAprobador = [
     ...(aprobadorUnidad && !conflictoUnidad
       ? [
@@ -404,7 +412,7 @@ export function UsuarioFormDialog({
                       : "Normalmente el aprobador de su unidad. Elegí otro solo si corresponde."
                   }
                 />
-                {debeElegirAprobador && (
+                {aprobadorSinResolver && (
                   <p className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
                     <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
                     <span>
