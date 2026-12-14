@@ -81,7 +81,11 @@ export class StockService {
     });
 
     const total = porItem.length;
-    if (total === 0) return paginated([], 0, page, pageSize);
+    // El valor de TODO lo filtrado, no de la pagina: es el mismo «TOTAL
+    // GENERAL» de los reportes, y verlo en pantalla es lo que deja claro que
+    // pantalla y reporte son el mismo dato agrupado distinto (2026-12-14).
+    const resumen = { valor: await this.valorTotal(whereLote) };
+    if (total === 0) return { ...paginated([], 0, page, pageSize), resumen };
 
     const saldoPorItem = new Map(
       porItem.map((fila) => [fila.itemId, fila._sum.saldoCantidad]),
@@ -190,7 +194,26 @@ export class StockService {
       ),
     }));
 
-    return paginated(data, total, page, pageSize);
+    return { ...paginated(data, total, page, pageSize), resumen };
+  }
+
+  /**
+   * Suma de saldo x precio de todos los lotes del filtro, redondeada a
+   * centavos. Prisma no agrega un PRODUCTO, asi que se traen las dos columnas
+   * (livianas) y se suma aca.
+   */
+  private async valorTotal(
+    whereLote: Awaited<ReturnType<StockService['where']>>,
+  ) {
+    const lotes = await this.prisma.ingresoDetalle.findMany({
+      where: whereLote,
+      select: { saldoCantidad: true, precioUnitario: true },
+    });
+    const valor = lotes.reduce(
+      (suma, l) => suma + Number(l.saldoCantidad) * Number(l.precioUnitario),
+      0,
+    );
+    return Math.round(valor * 100) / 100;
   }
 
   /**
@@ -211,6 +234,7 @@ export class StockService {
     const lotes = await this.prisma.ingresoDetalle.findMany({
       where: whereLote,
       select: {
+        id: true,
         precioUnitario: true,
         saldoCantidad: true,
         // Nota libre de la linea del ingreso ("COLOR NEGRO"). Se imprime entre
@@ -233,6 +257,14 @@ export class StockService {
       },
     });
 
+    // Lo comprometido por pedidos vivos, por lote. Los «Estado de almacenes»
+    // no lo usan (lo oficial es el SALDO); lo usa «Existencias disponibles»,
+    // que replica la pantalla (2026-12-14).
+    const reservado = await reservadoPorLote(
+      this.prisma,
+      lotes.map((l) => l.id),
+    );
+
     const filas = new Map<
       string,
       {
@@ -241,6 +273,7 @@ export class StockService {
         observacion: string | null;
         precioUnitario: number;
         cantidad: number;
+        reservado: number;
       }
     >();
 
@@ -253,8 +286,10 @@ export class StockService {
       const precio = Number(lote.precioUnitario);
       const clave = `${lote.item.id}|${fuente?.id ?? 0}|${precio}|${lote.observacion ?? ''}`;
       const acumulada = filas.get(clave);
+      const enReserva = reservado.get(lote.id) ?? 0;
       if (acumulada) {
         acumulada.cantidad += Number(lote.saldoCantidad);
+        acumulada.reservado += enReserva;
       } else {
         filas.set(clave, {
           item: lote.item,
@@ -262,6 +297,7 @@ export class StockService {
           observacion: lote.observacion,
           precioUnitario: precio,
           cantidad: Number(lote.saldoCantidad),
+          reservado: enReserva,
         });
       }
     }

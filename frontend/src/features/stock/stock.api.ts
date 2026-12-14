@@ -1,17 +1,14 @@
 import { api } from "@/lib/api"
 
-import type { PaginatedResult } from "@/lib/types"
 import type {
   FilaReporteStock,
-  ItemStock,
   PartidaStock,
   QueryStock,
+  ResultadoStock,
 } from "@/features/stock/stock.types"
 
-export async function listarStock(
-  query: QueryStock
-): Promise<PaginatedResult<ItemStock>> {
-  const { data } = await api.get<PaginatedResult<ItemStock>>("/stock", {
+export async function listarStock(query: QueryStock): Promise<ResultadoStock> {
+  const { data } = await api.get<ResultadoStock>("/stock", {
     params: query,
   })
   return data

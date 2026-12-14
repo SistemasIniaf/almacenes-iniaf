@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   ListTree,
   Package,
+  Printer,
   Sprout,
   Truck,
   Undo2,
@@ -114,21 +115,6 @@ const GRUPOS: GrupoMenu[] = [
         permiso: "almacenesLeer",
       },
       {
-        titulo: "Partidas",
-        url: "/partidas",
-        icono: ListTree,
-        permiso: "partidasLeer",
-      },
-      {
-        // Abreviado (elección del usuario): el nombre completo partía en dos
-        // renglones y era el único ítem del menú que lo hacía. El nombre entero
-        // sigue en el breadcrumb y en el título de la página.
-        titulo: "Fuentes de financ.",
-        url: "/fuentes-financiamiento",
-        icono: Landmark,
-        permiso: "fuentesLeer",
-      },
-      {
         titulo: "Logos",
         url: "/logos",
         icono: Image,
@@ -145,6 +131,40 @@ const GRUPOS: GrupoMenu[] = [
         url: "/cierres",
         icono: CalendarCheck,
         permiso: "cierresLeer",
+      },
+    ],
+  },
+  {
+    // Catálogos = las listas de las que se ELIGE al cargar un documento
+    // (2026-12-14, pedido del usuario: Partidas y Fuentes estaban en
+    // Administración, y al encargado le quedaba ese grupo con un solo ítem que
+    // no administra). Almacenes sigue en Administración: es la estructura de la
+    // institución, junto a Usuarios y Unidades.
+    // Orden de los grupos elegido por el usuario (2026-12-14): Administración,
+    // Catálogos, Movimientos, Consultas — de la configuración a la operación.
+    titulo: "Catálogos",
+    items: [
+      { titulo: "Ítems", url: "/items", icono: Package, permiso: "itemsLeer" },
+      {
+        titulo: "Partidas",
+        url: "/partidas",
+        icono: ListTree,
+        permiso: "partidasLeer",
+      },
+      {
+        titulo: "Proveedores",
+        url: "/proveedores",
+        icono: Truck,
+        permiso: "proveedoresLeer",
+      },
+      {
+        // Abreviado (elección del usuario): el nombre completo partía en dos
+        // renglones y era el único ítem del menú que lo hacía. El nombre entero
+        // sigue en el breadcrumb y en el título de la página.
+        titulo: "Fuentes de financ.",
+        url: "/fuentes-financiamiento",
+        icono: Landmark,
+        permiso: "fuentesLeer",
       },
     ],
   },
@@ -183,23 +203,19 @@ const GRUPOS: GrupoMenu[] = [
         permiso: "kardexLeer",
       },
       {
+        // Los documentos OFICIALES de existencias, con filtros propios
+        // (2026-12-14). Los reportes de cada movimiento siguen en su pantalla.
+        titulo: "Reportes",
+        url: "/reportes",
+        icono: Printer,
+        permiso: "reportes",
+      },
+      {
         // Datos de OTRO sistema (producción de semillas), de solo lectura.
         titulo: "Existencias SCIPA",
         url: "/scipa",
         icono: Sprout,
         permiso: "scipaLeer",
-      },
-    ],
-  },
-  {
-    titulo: "Catálogos",
-    items: [
-      { titulo: "Ítems", url: "/items", icono: Package, permiso: "itemsLeer" },
-      {
-        titulo: "Proveedores",
-        url: "/proveedores",
-        icono: Truck,
-        permiso: "proveedoresLeer",
       },
     ],
   },

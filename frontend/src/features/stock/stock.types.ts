@@ -1,5 +1,5 @@
 import type { RefAbreviatura } from "@/lib/formato"
-import type { PaginationQuery } from "@/lib/types"
+import type { PaginatedResult, PaginationQuery } from "@/lib/types"
 
 interface RefNombre {
   id: number
@@ -99,5 +99,16 @@ export interface FilaReporteStock {
   observacion: string | null
   precioUnitario: number
   cantidad: number
+  /**
+   * Lo comprometido por pedidos vivos en esos lotes. Los «Estado de almacenes»
+   * no lo imprimen (lo oficial es el saldo); lo usa «Existencias disponibles».
+   */
+  reservado: number
   valor: number
+}
+
+/** `GET /stock`: la página más el valor de TODO lo filtrado. */
+export interface ResultadoStock extends PaginatedResult<ItemStock> {
+  /** Mismo número que el «TOTAL GENERAL» de los reportes. */
+  resumen: { valor: number }
 }

@@ -20,6 +20,7 @@ import { SaldosInicialesPage } from "@/features/saldos-iniciales/SaldosIniciales
 import { PartidasPage } from "@/features/partidas/PartidasPage"
 import { ProveedoresPage } from "@/features/proveedores/ProveedoresPage"
 import { StockPage } from "@/features/stock/StockPage"
+import { ReportesPage } from "@/features/reportes/ReportesPage"
 import { UnidadesPage } from "@/features/unidades/UnidadesPage"
 import { UsuariosPage } from "@/features/usuarios/UsuariosPage"
 import { ProtectedRoute, PublicOnlyRoute } from "@/routes/ProtectedRoute"
@@ -151,6 +152,14 @@ export const router = createBrowserRouter([
                 element: (
                   <RutaConPermiso permiso="stockLeer">
                     <StockPage />
+                  </RutaConPermiso>
+                ),
+              },
+              {
+                path: "reportes",
+                element: (
+                  <RutaConPermiso permiso="reportes">
+                    <ReportesPage />
                   </RutaConPermiso>
                 ),
               },

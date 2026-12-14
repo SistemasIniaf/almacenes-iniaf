@@ -41,7 +41,7 @@ export function usePartidasConStock(query: QueryStock) {
  * propósito: renombrarlos tocaría los dos módulos de PDF sin cambiar nada de lo
  * que ve el usuario, y son nombres internos.
  */
-export type TipoReporteStock = "detalle" | "consolidado"
+export type TipoReporteStock = "detalle" | "consolidado" | "disponibles"
 
 /** En qué formato se emite. El contenido es el mismo en los dos. */
 export type FormatoReporte = "pdf" | "excel"
@@ -70,6 +70,18 @@ export function useReporteStock() {
         almacen,
         emitidoEn: new Date(),
         usuario: user?.nombre ?? "—",
+      }
+
+      if (tipo === "disponibles") {
+        const m = await import("@/features/stock/lib/existencias-disponibles")
+        if (formato === "excel") {
+          await m.descargarExistenciasExcel(datos)
+          return
+        }
+        const pdf = await m.crearExistenciasPdf(datos)
+        if (ventana) await pdf.open(ventana)
+        else await pdf.download(m.nombreArchivoExistencias(datos, "pdf"))
+        return
       }
 
       if (formato === "excel") {

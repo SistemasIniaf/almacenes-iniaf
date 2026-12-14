@@ -4,6 +4,7 @@ import {
   BookOpen,
   ChevronDown,
   ChevronRight,
+  ExternalLink,
   FileText,
   Loader2,
   Printer,
@@ -53,6 +54,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { usePagination } from "@/hooks/use-pagination"
 import { getApiErrorMessage } from "@/lib/api"
 import { cantidad, moneda, numeroDocumento, precio } from "@/lib/formato"
+import { cn } from "@/lib/utils"
 
 import type {
   FormatoReporte,
@@ -61,21 +63,6 @@ import type {
 import type { ItemStock, LoteStock } from "@/features/stock/stock.types"
 
 const TODOS = "todos"
-
-/** Los dos reportes del sistema anterior; cada uno sale en PDF y en Excel. */
-const REPORTES: { tipo: TipoReporteStock; titulo: string; detalle: string }[] =
-  [
-    {
-      tipo: "detalle",
-      titulo: "Estado de almacenes consolidado por ítem",
-      detalle: "Detalle de cada ítem, con su fuente, agrupado por partida.",
-    },
-    {
-      tipo: "consolidado",
-      titulo: "Estado de almacenes consolidado por partida",
-      detalle: "Resumen valorizado por partida y fuente, sin ítems.",
-    },
-  ]
 
 const fecha = (iso: string | null) =>
   iso
@@ -102,6 +89,43 @@ const valorLote = (lote: LoteStock) =>
 
 const valorItem = (item: ItemStock) =>
   item.lotes.reduce((total, lote) => total + valorLote(lote), 0)
+
+/**
+ * Reservado y disponible del ítem: la suma de sus lotes. El backend los calcula
+ * por lote (`disponibleDe`, ya redondeado); acá solo se suman y se vuelven a
+ * redondear a 2 decimales, así 0,1 + 0,2 no arrastra basura de float.
+ */
+const redondear2 = (n: number) => Math.round(n * 100) / 100
+const reservadoItem = (item: ItemStock) =>
+  redondear2(item.lotes.reduce((total, lote) => total + lote.reservado, 0))
+const disponibleItem = (item: ItemStock) =>
+  redondear2(item.lotes.reduce((total, lote) => total + lote.disponible, 0))
+
+/**
+ * Reservado = lo comprometido por pedidos en curso (o sin enviar, dentro de sus
+ * 48 h). En cero va un «—»: la mayoría de las filas no tiene reservas y una
+ * columna llena de «0,00» tapa las pocas que sí.
+ */
+function Reservado({ valor }: { valor: number }) {
+  if (valor <= 0) return <span className="text-muted-foreground">—</span>
+  return (
+    <span className="text-amber-700 dark:text-amber-400">
+      {cantidad(valor)}
+    </span>
+  )
+}
+
+/**
+ * Disponible = saldo − reservado: lo que un pedido nuevo todavía puede llevar.
+ * En rojo si no queda nada aunque haya saldo (todo está comprometido).
+ */
+function Disponible({ valor }: { valor: number }) {
+  return (
+    <span className={cn("font-semibold", valor <= 0 && "text-destructive")}>
+      {cantidad(valor)}
+    </span>
+  )
+}
 
 export function StockPage() {
   const navigate = useNavigate()
@@ -180,7 +204,7 @@ export function StockPage() {
 
   const items = data?.data ?? []
   // desplegar · código · ítem · unidad · saldo · valorizado · kardex
-  const columnas = 7
+  const columnas = 9
 
   return (
     <div className="flex flex-col gap-4">
@@ -193,14 +217,15 @@ export function StockPage() {
             financiamiento. Desplegá un ítem para verlos.
           </p>
         </div>
-        {/* Los dos reportes del sistema anterior. Ambos respetan los filtros
-            que estén puestos en la pantalla.
+        {/* «Existencias disponibles»: la tabla de esta pantalla en papel, con
+            los filtros puestos. Los «Estado de almacenes» (documentos
+            OFICIALES) se mudaron a la página Reportes el 2026-12-14: abren cada
+            ítem por fuente y precio y, pedidos desde acá, se leían como una
+            copia de la pantalla que no cuadraba.
 
-            Se ocultan a quien no los emite: el solicitador y el aprobador ven
-            esta pantalla porque necesitan el stock para armar y firmar un
-            pedido, pero el «Estado de almacenes» es un documento de almacén.
-            `GET /stock/reporte` lo rechaza igual — esto solo evita ofrecer un
-            botón que va a fallar. */}
+            Se oculta a quien no emite reportes: el solicitador y el aprobador
+            ven esta pantalla para armar y firmar pedidos. `GET /stock/reporte`
+            lo rechaza igual — esto solo evita ofrecer un botón que va a fallar. */}
         {puedeReportar && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -215,39 +240,44 @@ export function StockPage() {
                 ) : (
                   <Printer className="size-4" />
                 )}
-                Reportes
+                Reporte
                 <ChevronDown className="size-4 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
-            {/* Dos reportes por dos formatos serían cuatro entradas sueltas y
-                sin jerarquía. Van agrupadas: el rótulo dice QUÉ reporte —los
-                nombres los fijó la institución, y dicen por qué eje agrupa cada
-                uno— y debajo en qué formato sale. */}
-            <DropdownMenuContent align="end" className="w-72">
-              {REPORTES.map((reporte, indice) => (
-                <div key={reporte.tipo}>
-                  {indice > 0 && <DropdownMenuSeparator />}
-                  <DropdownMenuLabel className="pb-0">
-                    <div className="font-medium">{reporte.titulo}</div>
-                    <div className="text-xs font-normal text-muted-foreground">
-                      {reporte.detalle}
-                    </div>
-                  </DropdownMenuLabel>
-                  {(["pdf", "excel"] as const).map((formato) => (
-                    <DropdownMenuItem
-                      key={formato}
-                      onClick={() => imprimir(reporte.tipo, formato)}
-                    >
-                      {formato === "pdf" ? (
-                        <FileText className="size-4" />
-                      ) : (
-                        <Sheet className="size-4" />
-                      )}
-                      {formato === "pdf" ? "PDF" : "Excel"}
-                    </DropdownMenuItem>
-                  ))}
+            <DropdownMenuContent align="end" className="w-80">
+              <DropdownMenuLabel className="pb-0">
+                <div className="font-medium">Existencias disponibles</div>
+                <div className="text-xs font-normal text-muted-foreground">
+                  Esta misma tabla en papel, con los filtros que tengas puestos:
+                  saldo, reservado y disponible por ítem.
                 </div>
-              ))}
+              </DropdownMenuLabel>
+              <div className="flex gap-1">
+                {(["pdf", "excel"] as const).map((formato) => (
+                  <DropdownMenuItem
+                    key={formato}
+                    className="flex-1"
+                    onClick={() => imprimir("disponibles", formato)}
+                  >
+                    {formato === "pdf" ? (
+                      <FileText className="size-4" />
+                    ) : (
+                      <Sheet className="size-4" />
+                    )}
+                    {formato === "pdf" ? "PDF" : "Excel"}
+                  </DropdownMenuItem>
+                ))}
+              </div>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => navigate("/reportes")}>
+                <ExternalLink className="size-4" />
+                <span>
+                  Estado de almacenes (oficiales)
+                  <span className="block text-xs text-muted-foreground">
+                    Ir a Reportes
+                  </span>
+                </span>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -319,6 +349,21 @@ export function StockPage() {
         </Select>
       </div>
 
+      {/* El total de TODO lo filtrado (no de la página), calculado por el
+          backend: es el mismo «TOTAL GENERAL» de los reportes, y verlo acá
+          es lo que muestra que pantalla y reporte son el mismo dato. */}
+      {data && (
+        <div className="-mb-2 flex justify-end text-sm text-muted-foreground">
+          <span>
+            {data.meta.total} ítem{data.meta.total === 1 ? "" : "s"} · Total
+            valorizado{" "}
+            <span className="font-semibold text-foreground tabular-nums">
+              Bs {moneda(data.resumen.valor)}
+            </span>
+          </span>
+        </div>
+      )}
+
       <div className="rounded-md border bg-card shadow-sm">
         <Table>
           <TableHeader>
@@ -328,6 +373,18 @@ export function StockPage() {
               <TableHead>Ítem</TableHead>
               <TableHead>Unidad</TableHead>
               <TableHead className="text-right">Saldo</TableHead>
+              <TableHead
+                className="text-right"
+                title="Comprometido por pedidos en curso o sin enviar"
+              >
+                Reservado
+              </TableHead>
+              <TableHead
+                className="text-right"
+                title="Saldo menos lo reservado: lo que un pedido nuevo puede llevar"
+              >
+                Disponible
+              </TableHead>
               <TableHead className="text-right">Valorizado (Bs)</TableHead>
               <TableHead className="w-12" />
             </TableRow>
@@ -427,8 +484,14 @@ export function StockPage() {
                       <TableCell className="whitespace-nowrap text-muted-foreground">
                         {item.unidadMedida}
                       </TableCell>
-                      <TableCell className="text-right font-medium tabular-nums">
+                      <TableCell className="text-right tabular-nums">
                         {cantidad(item.saldoTotal)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        <Reservado valor={reservadoItem(item)} />
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        <Disponible valor={disponibleItem(item)} />
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {moneda(valorItem(item))}
@@ -513,6 +576,12 @@ export function StockPage() {
                                     Saldo
                                   </TableHead>
                                   <TableHead className="h-8 text-right text-xs">
+                                    Reservado
+                                  </TableHead>
+                                  <TableHead className="h-8 text-right text-xs">
+                                    Disponible
+                                  </TableHead>
+                                  <TableHead className="h-8 text-right text-xs">
                                     Valor (Bs)
                                   </TableHead>
                                 </TableRow>
@@ -525,6 +594,16 @@ export function StockPage() {
                                   >
                                     <TableCell className="py-1.5 text-xs font-medium whitespace-nowrap">
                                       {etiquetaIngreso(lote)}
+                                      {/* La observación del lote («MARCA
+                                          PAPELBOL») es lo único que distingue
+                                          dos lotes del mismo ítem: se muestra
+                                          en todos lados, y el reporte la
+                                          imprime. */}
+                                      {lote.observacion && (
+                                        <span className="mt-0.5 block w-fit max-w-48 rounded bg-muted px-1.5 py-px text-[11px] font-normal whitespace-normal">
+                                          {lote.observacion}
+                                        </span>
+                                      )}
                                     </TableCell>
                                     <TableCell className="py-1.5 text-xs whitespace-nowrap text-muted-foreground">
                                       {fecha(lote.ingreso.fechaIngreso)}
@@ -539,11 +618,11 @@ export function StockPage() {
                                       </Badge>
                                     </TableCell>
                                     {veVariosAlmacenes && (
-                                      <TableCell className="py-1.5 text-xs text-muted-foreground">
+                                      <TableCell className="py-1.5 text-xs whitespace-normal text-muted-foreground">
                                         {lote.ingreso.almacen.nombre}
                                       </TableCell>
                                     )}
-                                    <TableCell className="py-1.5 text-xs text-muted-foreground">
+                                    <TableCell className="py-1.5 text-xs whitespace-normal text-muted-foreground">
                                       {lote.ingreso.proveedor?.nombre ?? "—"}
                                     </TableCell>
                                     <TableCell className="py-1.5 text-right text-xs tabular-nums">
@@ -552,6 +631,12 @@ export function StockPage() {
                                     <TableCell className="py-1.5 text-right text-xs tabular-nums">
                                       {cantidad(lote.saldoCantidad)} de{" "}
                                       {cantidad(lote.cantidad)}
+                                    </TableCell>
+                                    <TableCell className="py-1.5 text-right text-xs tabular-nums">
+                                      <Reservado valor={lote.reservado} />
+                                    </TableCell>
+                                    <TableCell className="py-1.5 text-right text-xs tabular-nums">
+                                      <Disponible valor={lote.disponible} />
                                     </TableCell>
                                     <TableCell className="py-1.5 text-right text-xs tabular-nums">
                                       {moneda(valorLote(lote))}

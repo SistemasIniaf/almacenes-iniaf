@@ -33,6 +33,7 @@ const SECCIONES: Record<string, string> = {
   cierres: "Cierre de gestión",
   stock: "Stock",
   kardex: "Kardex",
+  reportes: "Reportes",
   ingresos: "Ingresos",
   egresos: "Egresos",
   traspasos: "Traspasos",
