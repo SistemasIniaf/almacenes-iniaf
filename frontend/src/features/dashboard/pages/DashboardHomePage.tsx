@@ -50,6 +50,29 @@ import type { Rol } from "@/features/auth/lib/auth.types"
 import type { EstadoEgreso } from "@/features/egresos/egresos.types"
 import type { Permiso } from "@/features/auth/lib/permisos"
 
+/**
+ * Color de la etiqueta del rol (2026-12-14, pedido del usuario): uno por rol,
+ * para reconocer de un vistazo con qué cuenta se entró. Mismo estilo en todos
+ * (tinte + borde + letra del color). Se evitan el ÁMBAR, que en el sistema
+ * significa «te toca», y el ROJO, que es error o pedido frenado. El verde
+ * institucional queda para el responsable de almacén, el rol del almacén.
+ */
+const TONO_ROL: Record<Rol, string> = {
+  super_admin:
+    "border-violet-500/40 bg-violet-500/15 text-violet-700 dark:text-violet-300",
+  admin:
+    "border-indigo-500/40 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
+  solicitador: "border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300",
+  aprobador:
+    "border-orange-500/40 bg-orange-500/15 text-orange-700 dark:text-orange-300",
+  responsable_almacen:
+    "border-primary/40 bg-primary/15 text-primary dark:text-emerald-400",
+  autorizador_almacen:
+    "border-fuchsia-500/40 bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300",
+  observador_almacen:
+    "border-slate-500/40 bg-slate-500/15 text-slate-700 dark:text-slate-300",
+}
+
 /** Qué le toca hacer a cada rol, en una línea. */
 const BAJADA: Record<Rol, string> = {
   super_admin:
@@ -300,16 +323,30 @@ export function DashboardHomePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
+      {/* El rol va en una etiqueta grande con el color de su rol (`TONO_ROL`),
+          pegada DESPUÉS del nombre (2026-12-14, pedido del usuario; se probó
+          arriba, en su propia línea, y antes del «Hola»). Suelto a la derecha
+          y en `outline` no se veía. En las cuentas de puesto —donde la misma
+          persona puede tener dos— es lo que dice con qué cuenta entraste. */}
+      <div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">
             Hola, {user?.nombre ?? user?.usuario}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {rol ? BAJADA[rol] : ""}
-          </p>
+          {rol && (
+            <Badge
+              className={cn(
+                "h-8 rounded-md px-3 text-sm font-bold tracking-wide uppercase",
+                TONO_ROL[rol]
+              )}
+            >
+              {ROL_LABEL[rol]}
+            </Badge>
+          )}
         </div>
-        {rol && <Badge variant="outline">{ROL_LABEL[rol]}</Badge>}
+        <p className="mt-2 text-sm text-muted-foreground">
+          {rol ? BAJADA[rol] : ""}
+        </p>
       </div>
 
       {accesos.length > 0 && (
