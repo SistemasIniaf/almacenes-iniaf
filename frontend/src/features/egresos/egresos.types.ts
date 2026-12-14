@@ -529,6 +529,8 @@ export interface EgresoListItem {
   unidad: { id: number; nombre: string; sigla: string }
   solicitante: RefPersona & { usuario: string }
   _count: { detalles: number }
+  /** Espera una decisión MÍA: el listado lo resalta con «Te toca». */
+  enMiBandeja?: boolean
 }
 
 /**
@@ -572,10 +574,9 @@ export const ESTADOS_CON_MOVIMIENTO: EstadoEgreso[] = ["ENTREGADO", "ANULADO"]
  * Cuántos egresos hay en cada etapa, dentro del alcance del usuario
  * (`GET /egresos/resumen`).
  *
- * Hoy lo consume solo el **badge del menú lateral**, que usa `bandeja`. El resto
+ * Lo consume el **badge del menú lateral**, que usa `bandeja`. El resto
  * de los conteos viaja igual porque son una sola consulta y sirven para el
- * próximo que los necesite — el listado NO los usa: se filtra con sus controles
- * de siempre (botón de bandeja + selector de estado).
+ * próximo que los necesite.
  */
 export interface ResumenEgresos {
   /**

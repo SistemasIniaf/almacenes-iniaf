@@ -1274,6 +1274,16 @@ Notas del frontend (`features/egresos/`, con subcarpetas `components/`, `hooks/`
   BORRADOR **propio**, y ficha de solo lectura con botonera si no. Qué botones aparecen sale del
   **estado + rol** (`puedeAprobar`, `puedeEntregar`, `puedeAnular`), no de un permiso global: el mismo
   usuario ve «Aprobar» en un pedido y nada en otro.
+- **HOY el listado abre en «Todos», sin pestañas, ORDENADO POR PRIORIDAD** (2026-12-14, pedido del
+  usuario: abriendo en la bandeja, los usuarios no encontraban sus demás pedidos). Tres niveles:
+  1) **lo que espera MI decisión** primero, con la fila en ámbar y la etiqueta **«Te toca»**
+  (`enMiBandeja` de cada fila de `GET /egresos`, del mismo `filtroBandeja` que el badge);
+  2) lo que sigue **en curso** con otro, normal; 3) los **cerrados** (entregado, anulado, desistido)
+  al final y atenuados. Cada grupo por fecha desc. El orden lo hace `findAll` paginando a través de
+  grupos disjuntos (Prisma no ordena por una condición). La bandeja sola es la opción **«Esperando
+  mi decisión»** del selector de estado (`MI_BANDEJA` → `pendientesMios`), solo para los roles con
+  bandeja. Se probaron y descartaron dos pestañas «Mi bandeja | Todos». Las pestañas por etapa
+  descritas abajo NO están en el código; lo que sigue es el diseño anterior, como referencia.
 - **El listado se organiza en PESTAÑAS por etapa del ciclo** (2026-08-07). Reemplazaron al par «botón
   Solo mi bandeja + selector de estados»: eran dos controles con formas distintas contestando la misma
   pregunta —«¿qué quiero ver?»— que además se pisaban, y por eso el botón de Reporte tenía que cambiar
@@ -1449,6 +1459,10 @@ Notas del frontend (`features/egresos/`, con subcarpetas `components/`, `hooks/`
   viaja en el listado (`GET /egresos` devuelve la forma liviana), así que pide el detalle — montarlo
   siempre dispararía una consulta por fila. La línea de tiempo vive en `HistorialEgreso` y la comparten
   el panel y la ficha: el dato es uno solo y tiene que contarse igual en los dos lados.
+- **Arriba del historial va la tarjeta «AHORA»** (2026-12-14, pedido del usuario): punteada y en ámbar
+  (roja si no hay nadie designado), dice con quién está el pedido, qué falta y desde hace cuánto (`espera`).
+  Sin ella, la última tarjeta («SOLICITANTE · Envió…») se leía como que el pedido seguía con el solicitante.
+  No sale en los cerrados. `TarjetaAhora` en `HistorialEgreso`; la recibe del detalle vía `HistorialSheet`.
 - **El historial narra ACCIONES, no estados** (`describirPaso` en `egresos.types.ts`): cada renglón
   dice qué hizo la persona («Aprobó el pedido») y a quién le queda la pelota («pasa al almacén»), y se
   deriva de la transición `estadoAnterior → estadoNuevo`. Antes mostraba solo el estado nuevo, así que

@@ -1,19 +1,25 @@
+import { formatDistanceStrict } from "date-fns"
+import { es } from "date-fns/locale"
 import {
   Ban,
   Check,
   ChevronUp,
   CircleOff,
   FilePlus,
+  Hourglass,
   ListChecks,
   PackageCheck,
   Send,
   ShieldCheck,
   TimerOff,
   Undo2,
+  UserX,
   X,
 } from "lucide-react"
 
+import { useAuth } from "@/features/auth/hooks/useAuth"
 import {
+  ROL_ESPERA_LABEL,
   describirPaso,
   esDevolucionARevision,
   esRechazo,
@@ -24,6 +30,7 @@ import { cn } from "@/lib/utils"
 import type { LucideIcon } from "lucide-react"
 import type {
   EgresoHistorial,
+  EsperaEgreso,
   EstadoEgreso,
 } from "@/features/egresos/egresos.types"
 
@@ -65,6 +72,105 @@ function iconoDe(paso: {
 
 interface HistorialEgresoProps {
   historial: EgresoHistorial[]
+  /**
+   * Con quién está el pedido AHORA (2026-12-14). Si viene, arriba de todo va
+   * una tarjeta punteada «Ahora»: sin ella, la última tarjeta («SOLICITANTE ·
+   * Envió…») se leía como que el pedido seguía con el solicitante.
+   */
+  espera?: EsperaEgreso | null
+  estado?: EstadoEgreso
+}
+
+/** Qué falta, dicho del paso que espera. */
+function queEspera(espera: EsperaEgreso, estado?: EstadoEgreso): string {
+  switch (espera.rol) {
+    case "aprobador":
+      return "Esperando su aprobación"
+    case "autorizador_almacen":
+      return "Esperando su autorización"
+    case "responsable_almacen":
+      if (estado === "PENDIENTE_REVISION")
+        return espera.devolucion
+          ? "Esperando que corrija la revisión"
+          : "Esperando su revisión"
+      return "Esperando la entrega"
+    case "solicitante":
+      return estado === "DEVUELTO"
+        ? "Esperando que lo corrija y lo reenvíe"
+        : "Pendiente de envío"
+    case "administrador":
+      return "Esperando su decisión"
+  }
+}
+
+/** Tarjeta «Ahora»: punteada y sin relleno, para que no se lea como un paso hecho. */
+function TarjetaAhora({
+  espera,
+  estado,
+}: {
+  espera: EsperaEgreso
+  estado?: EstadoEgreso
+}) {
+  const { user } = useAuth()
+  const sinDesignar = espera.persona == null && espera.rol !== "solicitante"
+  const esMio = espera.persona != null && espera.persona.id === user?.id
+  const hace = formatDistanceStrict(new Date(espera.desde), new Date(), {
+    locale: es,
+  })
+  const Icono = sinDesignar ? UserX : Hourglass
+  return (
+    <li className="relative sm:grid sm:grid-cols-2">
+      <span
+        className={cn(
+          "absolute top-0 left-4 z-10 flex size-8 -translate-x-1/2 items-center justify-center rounded-full border border-dashed bg-background sm:left-1/2",
+          sinDesignar
+            ? "border-destructive/60 text-destructive"
+            : "border-amber-500/70 text-amber-600 dark:text-amber-400"
+        )}
+      >
+        <Icono className="size-4" />
+      </span>
+      <div className="pl-10 sm:col-start-1 sm:pr-6 sm:pl-0">
+        <div
+          className={cn(
+            "rounded-lg border-2 border-dashed p-3",
+            sinDesignar ? "border-destructive/50" : "border-amber-500/50"
+          )}
+        >
+          <p
+            className={cn(
+              "text-xs font-semibold uppercase",
+              sinDesignar
+                ? "text-destructive"
+                : "text-amber-600 dark:text-amber-400"
+            )}
+          >
+            Ahora · {ROL_ESPERA_LABEL[espera.rol]}
+          </p>
+          {espera.persona ? (
+            <p className="mt-0.5 text-sm font-medium">
+              {esMio ? "Vos" : espera.persona.nombre}
+              {!esMio && (
+                <span className="font-normal text-muted-foreground">
+                  {" "}
+                  ({espera.persona.usuario})
+                </span>
+              )}
+            </p>
+          ) : (
+            sinDesignar && (
+              <p className="mt-0.5 text-sm font-medium text-destructive">
+                Sin nadie designado: el pedido no avanza
+              </p>
+            )
+          )}
+          <p className="mt-2 border-t pt-2 text-xs text-muted-foreground">
+            {queEspera(espera, estado)} · hace {hace}
+          </p>
+        </div>
+      </div>
+    </li>
+  )
 }
 
 /**
@@ -80,7 +186,11 @@ interface HistorialEgresoProps {
  * Necesita ancho para las dos columnas: abajo de `sm` colapsa a una sola, con
  * todo del mismo lado del hilo.
  */
-export function HistorialEgreso({ historial }: HistorialEgresoProps) {
+export function HistorialEgreso({
+  historial,
+  espera,
+  estado,
+}: HistorialEgresoProps) {
   if (historial.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -102,12 +212,14 @@ export function HistorialEgreso({ historial }: HistorialEgresoProps) {
       <div className="absolute top-4 bottom-4 left-4 w-0.5 bg-primary/30 sm:left-1/2 sm:-translate-x-1/2" />
 
       <ol className="flex flex-col gap-4">
+        {espera && <TarjetaAhora espera={espera} estado={estado} />}
         {recientesPrimero.map((paso, indice) => {
           const { verbo, actor, consecuencia } = describirPaso(paso)
           const Icono = iconoDe(paso)
           // Alternan de lado. En pantallas chicas no hay lugar para dos
           // columnas: todo cae a la derecha del hilo.
-          const aLaDerecha = indice % 2 === 1
+          // Con la tarjeta «Ahora» a la izquierda, la alternancia se corre uno.
+          const aLaDerecha = (indice + (espera ? 1 : 0)) % 2 === 1
           // Los pasos que FRENAN el circuito se marcan en rojo: así se ubica de
           // un vistazo dónde se trabó un pedido que dio vueltas: el rechazo, el
           // vencimiento de la reserva, la anulación y el desistimiento.

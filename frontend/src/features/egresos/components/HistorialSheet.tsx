@@ -118,7 +118,13 @@ export function HistorialSheet({ egresoId, onClose }: HistorialSheetProps) {
             </p>
           )}
 
-          {egreso && <HistorialEgreso historial={egreso.historial} />}
+          {egreso && (
+            <HistorialEgreso
+              historial={egreso.historial}
+              espera={egreso.espera}
+              estado={egreso.estado}
+            />
+          )}
         </div>
 
         <SheetFooter>

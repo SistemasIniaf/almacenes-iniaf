@@ -84,6 +84,7 @@ import {
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { getApiErrorMessage } from "@/lib/api"
 import { aIsoLocal } from "@/lib/fechas"
+import { cn } from "@/lib/utils"
 import { usePagination } from "@/hooks/use-pagination"
 
 import type { DateRange } from "react-day-picker"
@@ -98,7 +99,8 @@ import type {
  * stock (entregados y anulados). No es un estado de la BD — se traduce a la
  * lista `ESTADOS_CON_MOVIMIENTO` al armar los filtros.
  */
-type FiltroEstado = EstadoEgreso | "todos" | "movimiento" | "autorizacion"
+type FiltroEstado =
+  EstadoEgreso | "todos" | "movimiento" | "autorizacion" | "bandeja"
 
 const TODOS = "todos"
 const MOVIMIENTO = "movimiento"
@@ -107,6 +109,14 @@ const MOVIMIENTO = "movimiento"
  * del almacén + autorización). Lo usa la tarjeta del Inicio (`?estado=autorizacion`).
  */
 const AUTORIZACION = "autorizacion"
+/**
+ * «Esperando mi decisión»: la bandeja como una opción más del selector
+ * (2026-12-14). Antes era un botón aparte y la pantalla abría en ella, así que
+ * los usuarios no encontraban sus demás pedidos. Hoy abre en «Todos», con lo
+ * que les toca resaltado y arriba de todo.
+ */
+const MI_BANDEJA = "bandeja"
+const ESTADOS_ARCHIVADOS: EstadoEgreso[] = ["ENTREGADO", "ANULADO", "DESISTIDO"]
 const ESTADOS_AUTORIZACION: EstadoEgreso[] = [
   "PENDIENTE_REVISION",
   "PENDIENTE_AUTORIZACION",
@@ -132,8 +142,8 @@ export function EgresosPage() {
   const puedeReportar = tienePermiso(user, "reportes")
   const { abrirSolicitud, generandoId, puedeImprimir } = useSolicitudPdf()
 
-  // Quien decide algo en el circuito arranca en SU bandeja: lo que espera su
-  // firma. El resto ve todo lo que le toca por alcance.
+  // Quien decide algo en el circuito tiene bandeja: la opción «Esperando mi
+  // decisión» del selector. La pantalla abre igual en «Todos» (2026-12-14).
   const tieneBandeja =
     user?.rol === "aprobador" ||
     user?.rol === "responsable_almacen" ||
@@ -141,8 +151,7 @@ export function EgresosPage() {
 
   // Las tarjetas de la home enlazan acá con el estado ya elegido (?estado=…).
   // Es solo el valor INICIAL: a partir de ahí manda el selector, que no escribe
-  // en la URL. Si viene un estado, la bandeja arranca apagada — combinarlos daría
-  // cero resultados en cuanto el estado pedido no sea el de la bandeja del rol.
+  // en la URL.
   const estadoUrl = params.get("estado") as FiltroEstado | null
   const estadoInicial: FiltroEstado =
     estadoUrl === AUTORIZACION
@@ -172,9 +181,7 @@ export function EgresosPage() {
   const { page, pageSize, setPage, setPageSize, resetPage } = usePagination()
   const [busqueda, setBusqueda] = useState("")
   const [estado, setEstado] = useState<FiltroEstado>(estadoInicial)
-  const [soloBandeja, setSoloBandeja] = useState(
-    tieneBandeja && estadoInicial === TODOS
-  )
+  const soloBandeja = estado === MI_BANDEJA
   const [almacenId, setAlmacenId] = useState<string>(TODOS)
   const [rango, setRango] = useState<DateRange | undefined>()
   const busquedaDiferida = useDebouncedValue(busqueda)
@@ -194,7 +201,7 @@ export function EgresosPage() {
   const filtros: FiltrosEgresos = {
     q: busquedaDiferida || undefined,
     estado:
-      estado === TODOS
+      estado === TODOS || estado === MI_BANDEJA
         ? undefined
         : estado === MOVIMIENTO
           ? ESTADOS_CON_MOVIMIENTO
@@ -331,15 +338,12 @@ export function EgresosPage() {
                         ...filtros,
                         pendientesMios: undefined,
                         estado:
-                          estado === TODOS
+                          estado === TODOS || soloBandeja
                             ? ESTADOS_CON_MOVIMIENTO
                             : filtros.estado,
                       }
                       if (soloBandeja || estado === TODOS) {
-                        cambiarFiltro(() => {
-                          setSoloBandeja(false)
-                          if (estado === TODOS) setEstado(MOVIMIENTO)
-                        })
+                        cambiarFiltro(() => setEstado(MOVIMIENTO))
                       }
                       abrirReporte(paraElPapel, almacenReporte, formato)
                     }}
@@ -415,16 +419,6 @@ export function EgresosPage() {
           </Select>
         )}
 
-        {tieneBandeja && (
-          <Button
-            variant={soloBandeja ? "default" : "outline"}
-            onClick={() => cambiarFiltro(() => setSoloBandeja(!soloBandeja))}
-          >
-            <Inbox className="size-4" />
-            {soloBandeja ? "Solo mi bandeja" : "Todos"}
-          </Button>
-        )}
-
         <Select
           value={estado}
           onValueChange={(valor) =>
@@ -436,6 +430,9 @@ export function EgresosPage() {
           </SelectTrigger>
           <SelectContent position="popper">
             <SelectItem value={TODOS}>Todos los estados</SelectItem>
+            {tieneBandeja && (
+              <SelectItem value={MI_BANDEJA}>Esperando mi decisión</SelectItem>
+            )}
             {/* Valor compuesto, no un estado: es lo que de verdad salió del
                 almacén, y de lo que se hace el reporte. */}
             <SelectItem value={MOVIMIENTO}>Entregados y anulados</SelectItem>
@@ -509,9 +506,7 @@ export function EgresosPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() =>
-                          cambiarFiltro(() => setSoloBandeja(false))
-                        }
+                        onClick={() => cambiarFiltro(() => setEstado(TODOS))}
                       >
                         <Inbox className="size-4" />
                         Ver todos los pedidos
@@ -530,7 +525,17 @@ export function EgresosPage() {
               egresos.map((egreso) => (
                 <TableRow
                   key={egreso.id}
-                  className="cursor-pointer"
+                  className={cn(
+                    "cursor-pointer",
+                    // Tres niveles (2026-12-14): lo que espera MI decisión se
+                    // destaca (salvo filtrando la bandeja, donde serían todas),
+                    // lo que sigue en curso va normal y lo cerrado se atenúa.
+                    !soloBandeja &&
+                      egreso.enMiBandeja &&
+                      "bg-amber-500/10 hover:bg-amber-500/15",
+                    ESTADOS_ARCHIVADOS.includes(egreso.estado) &&
+                      "opacity-60 hover:opacity-100"
+                  )}
                   onClick={() => navigate(`/egresos/${egreso.id}`)}
                 >
                   <TableCell className="whitespace-nowrap">
@@ -571,6 +576,11 @@ export function EgresosPage() {
                     <BadgeEstado tono={ESTADO_PUNTO[egreso.estado]}>
                       {ESTADO_LABEL[egreso.estado]}
                     </BadgeEstado>
+                    {!soloBandeja && egreso.enMiBandeja && (
+                      <span className="ml-1.5 inline-flex items-center rounded-full bg-amber-500 px-2 py-0.5 text-xs font-medium text-white">
+                        Te toca
+                      </span>
+                    )}
                     <MarcaDevolucion egreso={egreso} />
                     {/* Solo en «pendiente de envío»: hasta cuándo reserva. */}
                     <AvisoReserva

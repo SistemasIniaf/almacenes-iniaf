@@ -278,6 +278,11 @@ const egresoFullSelect = {
 const ESTADOS_EN_CURSO = [EstadoEgreso.DEVUELTO, ...ESTADOS_EN_CIRCUITO];
 /** Los que MOVIERON stock: uno genero la SALIDA del Kardex, el otro su reversion. */
 const ESTADOS_CERRADOS = [EstadoEgreso.ENTREGADO, EstadoEgreso.ANULADO];
+/**
+ * Los que ya no esperan a nadie: van al FINAL del listado (2026-12-14). Suma el
+ * desistido, que no movió stock pero tampoco sigue.
+ */
+const ESTADOS_ARCHIVADOS = [...ESTADOS_CERRADOS, EstadoEgreso.DESISTIDO];
 
 /**
  * Roles con bandeja propia: los que tienen algo esperando una accion SUYA.
@@ -360,23 +365,84 @@ export class EgresosService implements OnModuleInit {
 
     const where = await this.armarWhere(query, user);
 
-    const [data, total] = await Promise.all([
-      this.prisma.egreso.findMany({
-        where,
-        select: egresoListSelect,
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      }),
-      this.prisma.egreso.count({ where }),
-    ]);
+    // Orden por PRIORIDAD (2026-12-14, pedido del usuario): primero lo que
+    // espera MI decisión, después lo que sigue en curso y al final los
+    // cerrados; dentro de cada grupo, lo más reciente primero. Prisma no ordena
+    // por una condición, así que se pagina a través de los grupos: cada uno es
+    // un `where` disjunto y se toma de cada uno el tramo que cae en la página.
+    const bandeja = ROLES_CON_BANDEJA.includes(user.rol)
+      ? this.filtroBandeja(user)
+      : null;
+    const cerrado = { estado: { in: ESTADOS_ARCHIVADOS } };
+    const grupos: Prisma.EgresoWhereInput[] = bandeja
+      ? [
+          { AND: [where, bandeja] },
+          { AND: [where, { NOT: bandeja }, { NOT: cerrado }] },
+          { AND: [where, { NOT: bandeja }, cerrado] },
+        ]
+      : [{ AND: [where, { NOT: cerrado }] }, { AND: [where, cerrado] }];
+    const conteos = await Promise.all(
+      grupos.map((g) => this.prisma.egreso.count({ where: g })),
+    );
+    const total = conteos.reduce((a, b) => a + b, 0);
+
+    let saltar = (page - 1) * pageSize;
+    let faltan = pageSize;
+    const tramos: Promise<
+      Prisma.EgresoGetPayload<{ select: typeof egresoListSelect }>[]
+    >[] = [];
+    grupos.forEach((g, i) => {
+      if (faltan <= 0) return;
+      if (saltar >= conteos[i]) {
+        saltar -= conteos[i];
+        return;
+      }
+      const tomar = Math.min(faltan, conteos[i] - saltar);
+      tramos.push(
+        this.prisma.egreso.findMany({
+          where: g,
+          select: egresoListSelect,
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          skip: saltar,
+          take: tomar,
+        }),
+      );
+      faltan -= tomar;
+      saltar = 0;
+    });
+    const data = (await Promise.all(tramos)).flat();
+
+    const enBandeja = await this.idsEnBandeja(
+      data.map((e) => e.id),
+      user,
+    );
+    const filas = data.map((e) => ({
+      ...conVencimiento(e),
+      enMiBandeja: enBandeja.has(e.id),
+    }));
 
     return paginated(
-      conUnidadesEmitidas(await this.conEspera(data.map(conVencimiento))),
+      conUnidadesEmitidas(await this.conEspera(filas)),
       total,
       page,
       pageSize,
     );
+  }
+
+  /**
+   * De estos pedidos, cuáles esperan una decisión MÍA (2026-12-14): el listado
+   * los resalta con «Te toca». Es el mismo
+   * `filtroBandeja` de la bandeja y el badge, así los tres coinciden.
+   */
+  private async idsEnBandeja(ids: number[], user: AuthenticatedUser) {
+    if (ids.length === 0 || !ROLES_CON_BANDEJA.includes(user.rol)) {
+      return new Set<number>();
+    }
+    const filas = await this.prisma.egreso.findMany({
+      where: { AND: [{ id: { in: ids } }, this.filtroBandeja(user)] },
+      select: { id: true },
+    });
+    return new Set(filas.map((f) => f.id));
   }
 
   /**
