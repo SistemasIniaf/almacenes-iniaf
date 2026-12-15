@@ -1815,7 +1815,7 @@ gestión le toca a cada almacén y qué pedidos lo traban), `POST /cierres` (sol
   después, cuando la gestión siguiente ya movió los lotes. La carga de saldos iniciales va al saldo
   inicial, no a entradas; las anulaciones se netean contra su columna. El signo es
   `KardexService.signo` traducido a SQL (`SIGNO`): **si cambia allá, cambia acá**.
-- **Gestión pendiente** = la siguiente a la última cerrada, o la del primer movimiento; nunca futura.
+- **Gestión pendiente** = la siguiente a la última cerrada, o la del primer movimiento; nunca futura. **La carga de SALDOS INICIALES cuenta en la gestión SIGUIENTE a su fecha** (`primeraGestion`, 2026-12-15): se fecha al último instante del día de corte, así que con corte al 31/12 caía en la gestión ya cerrada en el sistema anterior, y el almacén quedaba debiendo un cierre que exigía un conteo físico de esa gestión, imposible de registrar ya en la siguiente.
   La en curso se puede cerrar (`anticipado`, exige `confirmarAnticipado: true`). El DTO trae la
   `gestion` que se cree cerrar y tiene que coincidir: una pantalla vieja no cierra la siguiente.
   Un almacén **dado de baja y vacío** no tiene nada que cerrar.
@@ -1862,7 +1862,7 @@ gestión le toca a cada almacén y qué pedidos lo traban), `POST /cierres` (sol
 - **Pedidos de gestión terminada en la UI**: `esDeGestionTerminada()` (`egresos.types.ts`) esconde
   Aprobar, Confirmar entrega y la edición/reenvío (ficha y listado), deja Rechazar y Desistir, y la
   ficha lo explica con un aviso.
-- **Cuadros 5 y 6 DGCF (R1.05/R1.06)** — sección de la misma pantalla (`CuadrosDgcf`): gestión +
+- **Cuadros 5 y 6 DGCF (R1.05/R1.06)** — botón **«Reportes»** arriba a la derecha de la misma pantalla (`ReportesMinisterio` en `CuadrosDgcf.tsx`, un diálogo «Reportes para el Ministerio de Economía» con «Resumen por partida» y «Detalle por ítem»; 2026-12-15, pedido del usuario: como sección con el nombre «Cuadros 5 y 6» no se entendía — el número de cuadro sigue solo en los PDF/Excel): gestión +
   almacén o «Institucional», en PDF y Excel (`lib/cuadros*.ts`). Son el MODELO para llenar la planilla
   del Ministerio, así que replican sus columnas tal cual. Datos: `GET /cierres/cuadros?gestion=&almacenId=`
   (filas del Cuadro 6: una por ítem + precio, valores redondeados en SQL por fila) y

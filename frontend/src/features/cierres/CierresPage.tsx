@@ -20,7 +20,7 @@ import {
 import { useAuth } from "@/features/auth/hooks/useAuth"
 import { tienePermiso } from "@/features/auth/lib/permisos"
 import { CerrarGestionDialog } from "@/features/cierres/CerrarGestionDialog"
-import { CuadrosDgcf } from "@/features/cierres/CuadrosDgcf"
+import { ReportesMinisterio } from "@/features/cierres/CuadrosDgcf"
 import { useActaCierre } from "@/features/cierres/useActaCierre"
 import { useCierres, useEstadoCierres } from "@/features/cierres/useCierres"
 import { ESTADO_LABEL } from "@/features/egresos/egresos.types"
@@ -123,17 +123,24 @@ export function CierresPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Cierre de gestión
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Cada almacén cierra sus gestiones en orden. Para cerrar, todos los
-          pedidos de esa gestión tienen que estar entregados o desistidos, y
-          tiene que haber al menos un Conteo Físico registrado de esa gestión
-          (Art. 119 D.S. 0181). Una gestión cerrada queda congelada y no se
-          puede reabrir.
-        </p>
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Cierre de gestión
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Cada almacén cierra sus gestiones en orden. Para cerrar, todos los
+            pedidos de esa gestión tienen que estar entregados o desistidos, y
+            tiene que haber al menos un Conteo Físico registrado de esa gestión
+            (Art. 119 D.S. 0181). Una gestión cerrada queda congelada y no se
+            puede reabrir.
+          </p>
+        </div>
+        {/* Los reportes para el Ministerio (Cuadros 5 y 6 de la DGCF) van en
+            un botón arriba a la derecha, como en las demás pantallas
+            (2026-12-15, pedido del usuario): como sección de la página no se
+            entendían y quedaban entre las dos tablas. */}
+        <ReportesMinisterio />
       </div>
 
       <section className="flex flex-col gap-2">
@@ -227,11 +234,6 @@ export function CierresPage() {
             </TableBody>
           </Table>
         </div>
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="text-base font-semibold">Cuadros 5 y 6 (DGCF)</h2>
-        <CuadrosDgcf />
       </section>
 
       <section className="flex flex-col gap-2">

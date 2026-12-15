@@ -199,12 +199,7 @@ export class CierresService {
     if (ultima != null) {
       pendiente = ultima + 1;
     } else {
-      const primero = await db.movimientoKardex.findFirst({
-        where: { almacenId: almacen.id },
-        orderBy: { fecha: 'asc' },
-        select: { fecha: true },
-      });
-      pendiente = primero ? gestionDe(primero.fecha) : null;
+      pendiente = await this.primeraGestion(db, almacen.id);
     }
     if (pendiente == null || pendiente > gestionDe(new Date())) return null;
 
@@ -252,6 +247,44 @@ export class CierresService {
    * el usuario y complicaria el flujo si el stock cambia entre el conteo y el
    * cierre (un ingreso nuevo agregaria un item nunca contado).
    */
+  /**
+   * La primera gestión con movimientos (de un almacén, o de todos).
+   *
+   * La carga de SALDOS INICIALES no cuenta en la gestión de su fecha sino en la
+   * SIGUIENTE (2026-12-15): se fecha al último instante del día de corte, así
+   * que con corte al 31/12 caía en la gestión que se cerró en el sistema
+   * ANTERIOR. Sin esto, un almacén que arranca con saldos al 31/12/2026 debía
+   * cerrar 2026 —con un conteo físico de 2026 imposible de registrar ya en
+   * 2027— y nunca llegaba a cerrar 2027. Con corte a mitad de año da la misma
+   * gestión: un milisegundo después sigue siendo el mismo día siguiente.
+   */
+  private async primeraGestion(
+    db: Db,
+    almacenId?: number,
+  ): Promise<number | null> {
+    const porAlmacen = almacenId != null ? { almacenId } : {};
+    const [comun, inicial] = await Promise.all([
+      db.movimientoKardex.findFirst({
+        where: {
+          ...porAlmacen,
+          OR: [{ ingresoId: null }, { ingreso: { saldoInicial: false } }],
+        },
+        orderBy: { fecha: 'asc' },
+        select: { fecha: true },
+      }),
+      db.movimientoKardex.findFirst({
+        where: { ...porAlmacen, ingreso: { saldoInicial: true } },
+        orderBy: { fecha: 'asc' },
+        select: { fecha: true },
+      }),
+    ]);
+    const gestiones = [
+      ...(comun ? [gestionDe(comun.fecha)] : []),
+      ...(inicial ? [gestionDe(new Date(inicial.fecha.getTime() + 1))] : []),
+    ];
+    return gestiones.length > 0 ? Math.min(...gestiones) : null;
+  }
+
   private async tieneConteoFisico(db: Db, almacenId: number, gestion: number) {
     const n = await db.conteoFisico.count({ where: { almacenId, gestion } });
     return n > 0;
@@ -446,20 +479,17 @@ export class CierresService {
    * almacenes la cerraron.
    */
   async gestiones() {
-    const [filas, primero] = await Promise.all([
+    const [filas, primera] = await Promise.all([
       this.prisma.cierreGestion.groupBy({
         by: ['gestion'],
         _count: { _all: true },
       }),
-      this.prisma.movimientoKardex.findFirst({
-        orderBy: { fecha: 'asc' },
-        select: { fecha: true },
-      }),
+      this.primeraGestion(this.prisma),
     ]);
-    if (!primero) return [];
+    if (primera == null) return [];
     const cerrados = new Map(filas.map((f) => [f.gestion, f._count._all]));
     const resultado: { gestion: number; almacenesCerrados: number }[] = [];
-    for (let g = gestionDe(new Date()); g >= gestionDe(primero.fecha); g--) {
+    for (let g = gestionDe(new Date()); g >= primera; g--) {
       resultado.push({ gestion: g, almacenesCerrados: cerrados.get(g) ?? 0 });
     }
     return resultado;
