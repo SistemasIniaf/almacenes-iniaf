@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
-import { Loader2, Search } from "lucide-react"
+import { FileText, Loader2, Search } from "lucide-react"
+import { toast } from "sonner"
 
 import {
   AlertDialog,
@@ -44,14 +45,17 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { useAlmacenesActivos } from "@/features/almacenes/useAlmacenes"
 import { useAuth } from "@/features/auth/hooks/useAuth"
+import { tienePermiso } from "@/features/auth/lib/permisos"
 import {
   diferenciaDe,
   etiquetaNumero,
+  RESOLUCION_LABEL,
 } from "@/features/conteos-fisicos/conteos.types"
 import {
   useConteo,
   useCrearConteo,
   useReingresarSobrante,
+  useResolverFaltante,
 } from "@/features/conteos-fisicos/hooks/useConteos"
 import { useFuentesActivas } from "@/features/fuentes-financiamiento/useFuentesFinanciamiento"
 import { listarStock } from "@/features/stock/stock.api"
@@ -64,10 +68,15 @@ import {
   numeroAPantalla,
 } from "@/lib/formato"
 import { aMayusculas } from "@/lib/mayusculas"
+import { abrirPestanaPdf, mostrarPdf } from "@/lib/pdf"
 import { cn } from "@/lib/utils"
 
 import type { ItemStock } from "@/features/stock/stock.types"
-import type { Conteo, ConteoDetalle } from "@/features/conteos-fisicos/conteos.types"
+import type {
+  Conteo,
+  ConteoDetalle,
+  ResolucionFaltante,
+} from "@/features/conteos-fisicos/conteos.types"
 
 /** Sin acentos ni mayúsculas, para el filtro local de ítems. */
 const normalizar = (texto: string) =>
@@ -79,6 +88,13 @@ const fecha = (iso: string) =>
     month: "2-digit",
     year: "numeric",
   })
+
+const fechaHora = (iso: string) =>
+  `${fecha(iso)} ${new Date(iso).toLocaleTimeString("es-BO", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  })}`
 
 /**
  * `/conteos-fisicos/nuevo` arma el conteo; `/conteos-fisicos/:id` muestra uno
@@ -145,7 +161,10 @@ function NuevoConteo() {
 
   const almacenNum = almacenId ? Number(almacenId) : undefined
   const stockQuery = useQuery({
-    queryKey: ["stock", { almacenId: almacenNum, conSaldo: false, pageSize: 100 }],
+    queryKey: [
+      "stock",
+      { almacenId: almacenNum, conSaldo: false, pageSize: 100 },
+    ],
     queryFn: () =>
       listarStock({
         almacenId: almacenNum,
@@ -163,7 +182,9 @@ function NuevoConteo() {
     const termino = normalizar(filtro.trim())
     if (!termino) return []
     return candidatos
-      .filter((i) => normalizar(`${i.codigo} ${i.descripcion}`).includes(termino))
+      .filter((i) =>
+        normalizar(`${i.codigo} ${i.descripcion}`).includes(termino)
+      )
       .slice(0, 8)
   }, [candidatos, filtro])
 
@@ -287,9 +308,8 @@ function NuevoConteo() {
               Ítems de {almacen?.nombre}
             </h2>
             <p className="text-sm text-muted-foreground">
-              Buscá y agregá los ítems que contaste. La cantidad «según
-              sistema» es solo referencia: el servidor la recalcula al
-              guardar.
+              Buscá y agregá los ítems que contaste. La cantidad «según sistema»
+              es solo referencia: el servidor la recalcula al guardar.
             </p>
           </div>
 
@@ -304,7 +324,7 @@ function NuevoConteo() {
               disabled={stockQuery.isPending}
             />
             {sugeridos.length > 0 && (
-              <div className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto scrollbar-fino rounded-md border bg-popover shadow-md">
+              <div className="absolute z-10 scrollbar-fino mt-1 max-h-64 w-full overflow-y-auto rounded-md border bg-popover shadow-md">
                 {sugeridos.map((item) => (
                   <button
                     key={item.id}
@@ -358,7 +378,7 @@ function NuevoConteo() {
                           {l.item.codigo}
                         </div>
                       </TableCell>
-                      <TableCell className="text-right whitespace-nowrap tabular-nums text-muted-foreground">
+                      <TableCell className="text-right whitespace-nowrap text-muted-foreground tabular-nums">
                         {cantidad(l.item.saldoTotal)}{" "}
                         <span className="text-xs">{l.item.unidadMedida}</span>
                       </TableCell>
@@ -471,6 +491,27 @@ function NuevoConteo() {
 
 function FichaConteo({ id }: { id: number }) {
   const { data: conteo, isPending, isError, error } = useConteo(id)
+  const [generando, setGenerando] = useState(false)
+
+  async function verReporte(c: Conteo) {
+    // La pestaña se abre DENTRO del clic, antes de cualquier await.
+    const ventana = abrirPestanaPdf()
+    setGenerando(true)
+    try {
+      const { crearFaltantesSobrantesPdf, nombreArchivoFaltantes } =
+        await import("@/features/conteos-fisicos/lib/faltantes-sobrantes-pdf")
+      await mostrarPdf(
+        ventana,
+        await crearFaltantesSobrantesPdf(c),
+        nombreArchivoFaltantes(c)
+      )
+    } catch (e) {
+      ventana?.close()
+      toast.error(getApiErrorMessage(e, "No se pudo generar el reporte"))
+    } finally {
+      setGenerando(false)
+    }
+  }
 
   if (isPending) return <Skeleton className="h-64 w-full" />
   if (isError || !conteo) {
@@ -486,9 +527,56 @@ function FichaConteo({ id }: { id: number }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Encabezado titulo={`Conteo ${etiquetaNumero(conteo)}`} />
+      <Encabezado titulo={`Conteo ${etiquetaNumero(conteo)}`}>
+        <Button
+          variant="outline"
+          disabled={generando}
+          onClick={() => void verReporte(conteo)}
+        >
+          {generando ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <FileText className="size-4" />
+          )}
+          Reporte de faltantes y sobrantes
+        </Button>
+      </Encabezado>
       <DatosConteo conteo={conteo} />
+      <AvisoPlazo conteo={conteo} />
       <LineasConteo conteo={conteo} />
+    </div>
+  )
+}
+
+/**
+ * Manual 5.3: los faltantes se reponen en 48 horas o se presentan descargos.
+ * Solo aparece si queda algún faltante sin resolver; en rojo si el plazo ya
+ * venció. Informa, no bloquea: una reposición tardía igual se registra.
+ */
+function AvisoPlazo({ conteo }: { conteo: Conteo }) {
+  const pendientes = conteo.detalles.filter(
+    (d) => diferenciaDe(d) < 0 && !d.resolucion
+  ).length
+  // La hora se toma una vez al montar (el lint no deja leer el reloj en render).
+  const [ahora] = useState(() => Date.now())
+  if (pendientes === 0) return null
+  const vencido = new Date(conteo.plazoReposicion).getTime() < ahora
+  return (
+    <div
+      className={cn(
+        "rounded-md border p-3 text-sm",
+        vencido
+          ? "border-destructive/50 bg-destructive/10 text-destructive"
+          : "border-amber-500/50 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+      )}
+    >
+      <strong>
+        {pendientes}{" "}
+        {pendientes === 1 ? "faltante pendiente" : "faltantes pendientes"}.
+      </strong>{" "}
+      {vencido ? "El plazo de reposición venció el " : "Reponer hasta el "}
+      <strong>{fechaHora(conteo.plazoReposicion)}</strong> (48 horas, Manual de
+      Administración de Almacenes 5.3), o registrar el descargo.
     </div>
   )
 }
@@ -555,8 +643,13 @@ function FilaDetalle({
   detalle: ConteoDetalle
 }) {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const puedeEscribir = tienePermiso(user, "conteosFisicosEscribir")
   const [reingresando, setReingresando] = useState(false)
+  const [resolviendo, setResolviendo] = useState(false)
   const diff = diferenciaDe(detalle)
+  const reingresado = detalle.reingresado?.cantidad ?? 0
+  const sobrantePendiente = diff > 0 && reingresado < diff
 
   return (
     <TableRow>
@@ -585,39 +678,200 @@ function FilaDetalle({
           </Badge>
         )}
       </TableCell>
-      <TableCell className="text-right whitespace-nowrap">
-        {diff < 0 && (
+      <TableCell className="text-right">
+        {diff < 0 && detalle.resolucion && (
+          <div className="ml-auto flex max-w-64 flex-col items-end gap-0.5 whitespace-normal">
+            <Badge variant="secondary">
+              {RESOLUCION_LABEL[detalle.resolucion]}
+            </Badge>
+            <span className="text-right text-xs text-muted-foreground">
+              {detalle.resolucionObservacion}
+              {detalle.resueltoPor && ` · ${detalle.resueltoPor.nombre}`}
+              {detalle.resueltoEn && ` · ${fecha(detalle.resueltoEn)}`}
+            </span>
+          </div>
+        )}
+        {diff < 0 && !detalle.resolucion && puedeEscribir && (
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setResolviendo(true)}
+            >
+              Resolver
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              title="Abre el registro de una baja con este ítem; después registrá el descargo"
+              onClick={() =>
+                navigate(
+                  `/bajas/nuevo?q=${encodeURIComponent(detalle.item.codigo)}` +
+                    `&sugerida=${Math.abs(diff)}` +
+                    `&respaldo=${encodeURIComponent(
+                      `Conteo físico ${etiquetaNumero(conteo)}`
+                    )}`
+                )
+              }
+            >
+              Dar de baja
+            </Button>
+          </div>
+        )}
+        {diff < 0 && !detalle.resolucion && !puedeEscribir && (
+          <span className="text-xs text-muted-foreground">Pendiente</span>
+        )}
+        {diff > 0 && reingresado > 0 && (
+          <div className="text-xs text-muted-foreground">
+            Reingresado {cantidad(reingresado)} ·{" "}
+            {detalle.reingresado?.ingresos.join(", ")}
+          </div>
+        )}
+        {sobrantePendiente && puedeEscribir && (
           <Button
             variant="outline"
             size="sm"
-            onClick={() =>
-              navigate(
-                `/bajas/nuevo?q=${encodeURIComponent(detalle.item.codigo)}` +
-                  `&sugerida=${Math.abs(diff)}` +
-                  `&respaldo=${encodeURIComponent(
-                    `Conteo físico ${etiquetaNumero(conteo)}`
-                  )}`
-              )
-            }
+            onClick={() => setReingresando(true)}
           >
-            Dar de baja
-          </Button>
-        )}
-        {diff > 0 && (
-          <Button variant="outline" size="sm" onClick={() => setReingresando(true)}>
             Reingresar
           </Button>
+        )}
+        {sobrantePendiente && !puedeEscribir && reingresado === 0 && (
+          <span className="text-xs text-muted-foreground">Pendiente</span>
+        )}
+        {resolviendo && (
+          <ResolverFaltanteDialog
+            conteo={conteo}
+            detalle={detalle}
+            faltante={Math.abs(diff)}
+            onClose={() => setResolviendo(false)}
+          />
         )}
         {reingresando && (
           <ReingresoDialog
             conteo={conteo}
             detalle={detalle}
-            diferencia={diff}
+            diferencia={Math.round((diff - reingresado) * 100) / 100}
             onClose={() => setReingresando(false)}
           />
         )}
       </TableCell>
     </TableRow>
+  )
+}
+
+/**
+ * Cierra un faltante (Manual 5.3): «Repuesto» si el encargado devolvió el
+ * material al estante —no mueve stock: el sistema nunca dejó de contarlo— o
+ * «Descargo» si presentó descargos (la Baja, la Resolución, la denuncia...).
+ */
+function ResolverFaltanteDialog({
+  conteo,
+  detalle,
+  faltante,
+  onClose,
+}: {
+  conteo: Conteo
+  detalle: ConteoDetalle
+  faltante: number
+  onClose: () => void
+}) {
+  const [resolucion, setResolucion] = useState<ResolucionFaltante | "">("")
+  const [observacion, setObservacion] = useState("")
+  const resolver = useResolverFaltante(conteo.id)
+
+  const falta = !resolucion
+    ? "Elegí cómo se resolvió"
+    : !observacion.trim()
+      ? "Escribí la observación"
+      : null
+
+  return (
+    <Dialog open onOpenChange={(abierto) => !abierto && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Resolver faltante</DialogTitle>
+          <DialogDescription>
+            {detalle.item.descripcion} ({detalle.item.codigo}): faltan{" "}
+            {cantidad(faltante)} {detalle.item.unidadMedida}. Según el Manual
+            (5.3), el encargado lo repone en 48 horas o presenta los descargos.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="resolucion">Cómo se resolvió</Label>
+            <Select
+              value={resolucion}
+              onValueChange={(v) => setResolucion(v as ResolucionFaltante)}
+            >
+              <SelectTrigger id="resolucion" className="w-full">
+                <SelectValue placeholder="Elegí una opción" />
+              </SelectTrigger>
+              <SelectContent position="popper">
+                <SelectItem value="REPOSICION">
+                  Repuesto: el material volvió al almacén
+                </SelectItem>
+                <SelectItem value="DESCARGO">
+                  Descargo: se justificó (baja, resolución, denuncia...)
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            {resolucion === "REPOSICION" && (
+              <span className="text-xs text-muted-foreground">
+                No mueve stock: el sistema ya contaba ese material.
+              </span>
+            )}
+            {resolucion === "DESCARGO" && (
+              <span className="text-xs text-muted-foreground">
+                Si corresponde una baja, registrala primero con «Dar de baja» y
+                anotá acá su número.
+              </span>
+            )}
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="observacion-resolucion">Observación</Label>
+            <Textarea
+              id="observacion-resolucion"
+              value={observacion}
+              onChange={(e) => setObservacion(aMayusculas(e.target))}
+              maxLength={300}
+              rows={2}
+              placeholder={
+                resolucion === "DESCARGO"
+                  ? "EJ. BAJA LPZ-00003-2026, RA Nº 15/2026"
+                  : "EJ. REPUESTO POR EL ENCARGADO SEGÚN CI Nº 40/2026"
+              }
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={onClose}
+            disabled={resolver.isPending}
+          >
+            Cancelar
+          </Button>
+          <Button
+            disabled={falta != null || resolver.isPending}
+            title={falta ?? undefined}
+            onClick={() =>
+              resolver.mutate(
+                {
+                  detalleId: detalle.id,
+                  resolucion: resolucion as ResolucionFaltante,
+                  observacion: observacion.trim(),
+                },
+                { onSuccess: onClose }
+              )
+            }
+          >
+            {resolver.isPending && <Loader2 className="size-4 animate-spin" />}
+            Registrar
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -658,9 +912,9 @@ function ReingresoDialog({
         <DialogHeader>
           <DialogTitle>Reingresar sobrante</DialogTitle>
           <DialogDescription>
-            {detalle.item.descripcion} ({detalle.item.codigo}) — crea un
-            ingreso real, sin respaldos y a precio Bs 0,00, como lo exige el
-            manual para un reingreso.
+            {detalle.item.descripcion} ({detalle.item.codigo}) — crea un ingreso
+            real, sin respaldos y a precio Bs 0,00, como lo exige el manual para
+            un reingreso.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4">
@@ -691,13 +945,15 @@ function ReingresoDialog({
               aria-invalid={error != null}
               className={cn("w-40", error && "border-destructive")}
             />
-            {error && (
-              <span className="text-xs text-destructive">{error}</span>
-            )}
+            {error && <span className="text-xs text-destructive">{error}</span>}
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={reingresar.isPending}>
+          <Button
+            variant="outline"
+            onClick={onClose}
+            disabled={reingresar.isPending}
+          >
             Cancelar
           </Button>
           <Button
@@ -713,7 +969,9 @@ function ReingresoDialog({
               )
             }
           >
-            {reingresar.isPending && <Loader2 className="size-4 animate-spin" />}
+            {reingresar.isPending && (
+              <Loader2 className="size-4 animate-spin" />
+            )}
             Reingresar
           </Button>
         </DialogFooter>

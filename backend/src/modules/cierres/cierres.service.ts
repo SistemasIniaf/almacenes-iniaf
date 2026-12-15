@@ -700,6 +700,67 @@ export class CierresService {
         cierre.almacen.id,
         cierre.gestion,
       ),
+      verificacion: await this.verificacionDelCierre(
+        cierre.almacen.id,
+        cierre.gestion,
+      ),
+    };
+  }
+
+  /**
+   * Lo que el acta tiene que remitir según el Manual de Administración de
+   * Almacenes (3.2 n): el respaldo de la verificación del conteo —los conteos
+   * físicos de la gestión, el cierre ya exige al menos uno— y los 3 últimos
+   * registros de ingresos y de salidas. Se lee de lo registrado, así el acta
+   * reimpresa dice lo mismo.
+   */
+  private async verificacionDelCierre(almacenId: number, gestion: number) {
+    const [conteos, ultimosIngresos, ultimosEgresos] = await Promise.all([
+      this.prisma.conteoFisico.findMany({
+        where: { almacenId, gestion },
+        select: {
+          numero: true,
+          gestion: true,
+          fecha: true,
+          observacion: true,
+          _count: { select: { detalles: true } },
+        },
+        orderBy: [{ fecha: 'asc' }, { id: 'asc' }],
+      }),
+      this.prisma.ingreso.findMany({
+        where: {
+          almacenId,
+          gestion,
+          estado: EstadoIngreso.CONFIRMADO,
+          traspasoId: null,
+          saldoInicial: false,
+        },
+        select: { numero: true, gestion: true, fechaIngreso: true },
+        orderBy: [{ fechaIngreso: 'desc' }, { id: 'desc' }],
+        take: 3,
+      }),
+      this.prisma.egreso.findMany({
+        where: { almacenId, gestion, estado: EstadoEgreso.ENTREGADO },
+        select: { numero: true, gestion: true, fechaEntrega: true },
+        orderBy: [{ fechaEntrega: 'desc' }, { id: 'desc' }],
+        take: 3,
+      }),
+    ]);
+    return {
+      conteos: conteos.map(({ _count, ...c }) => ({
+        ...c,
+        items: _count.detalles,
+      })),
+      ultimosIngresos: ultimosIngresos.map((i) => ({
+        numero: i.numero,
+        gestion: i.gestion,
+        fecha: i.fechaIngreso,
+      })),
+      ultimosEgresos: ultimosEgresos.map((e) => ({
+        numero: e.numero,
+        gestion: e.gestion,
+        fecha: e.fechaEntrega,
+      })),
     };
   }
 

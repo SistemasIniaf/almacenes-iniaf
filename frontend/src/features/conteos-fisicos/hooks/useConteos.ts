@@ -11,6 +11,7 @@ import {
   listarConteos,
   obtenerConteo,
   reingresarSobrante,
+  resolverFaltante,
 } from "@/features/conteos-fisicos/conteos.api"
 import { etiquetaNumero } from "@/features/conteos-fisicos/conteos.types"
 import { getApiErrorMessage } from "@/lib/api"
@@ -19,6 +20,7 @@ import type {
   CreateConteoPayload,
   QueryConteos,
   ReingresarSobrantePayload,
+  ResolverFaltantePayload,
 } from "@/features/conteos-fisicos/conteos.types"
 
 export const conteosKeys = {
@@ -62,10 +64,29 @@ export function useReingresarSobrante(conteoId: number) {
       reingresarSobrante(conteoId, payload),
     onSuccess: () => {
       // Crea un ingreso real: todo lo que muestra stock queda viejo.
-      for (const clave of ["stock", "kardex", "ingresos"]) {
+      // La ficha del conteo muestra lo ya reingresado.
+      for (const clave of ["stock", "kardex", "ingresos", ...conteosKeys.all]) {
         void queryClient.invalidateQueries({ queryKey: [clave] })
       }
       toast.success("Sobrante reingresado")
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  })
+}
+
+export function useResolverFaltante(conteoId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      detalleId,
+      ...payload
+    }: ResolverFaltantePayload & { detalleId: number }) =>
+      resolverFaltante(conteoId, detalleId, payload),
+    onSuccess: (conteo) => {
+      // No mueve stock: solo cambia la ficha del conteo.
+      queryClient.setQueryData(conteosKeys.detalle(conteoId), conteo)
+      void queryClient.invalidateQueries({ queryKey: conteosKeys.all })
+      toast.success("Faltante resuelto")
     },
     onError: (error) => toast.error(getApiErrorMessage(error)),
   })

@@ -1668,9 +1668,19 @@ cierre en sí sigue sin exigirlo. Backend `modules/conteos-fisicos/`, frontend
   gestión (serie `conteosFisicos`, clave 7 de `bloquearSerie`).
 - **Las diferencias se resuelven en el módulo que corresponde, no acá**, con un atajo desde la ficha
   del conteo:
-  - **Faltante** (`diferencia < 0`) → botón que abre `/bajas/nuevo` con el ítem buscado y el
+  - **Faltante** (`diferencia < 0`) → **«Resolver»** (2026-12-15, Manual 5.3: el encargado
+    lo REPONE en 48 horas o presenta DESCARGOS — la baja no es la única salida). El diálogo
+    registra `ConteoFisicoDetalle.resolucion` (`REPOSICION` | `DESCARGO`) + observación
+    obligatoria + quién (cuenta y asignación) y cuándo, vía `POST
+    /conteos-fisicos/:id/detalles/:detalleId/resolver-faltante` (una sola vez, condicional a que
+    siga pendiente → 409). **La reposición NO mueve stock**: el sistema nunca dejó de contar ese
+    material; lo que se registra es que volvió al estante. El plazo (`plazoReposicion` = fecha del
+    conteo + 48 h, derivado) se muestra en un aviso ámbar/rojo en la ficha, **informa y no
+    bloquea**: una reposición tardía igual se registra. Si el descargo es una baja, el botón
+    secundario «Dar de baja» abre `/bajas/nuevo` con el ítem buscado y el
     respaldo («Conteo físico Nº X/2026») precargados en la URL (`?q=&sugerida=&respaldo=`,
-    leídos por `BajaFormPage` al montar). La causal y a qué LOTE se le resta la queda eligiendo el
+    leídos por `BajaFormPage` al montar), y después se registra el descargo citando la baja. La
+    causal y a qué LOTE se le resta la queda eligiendo el
     usuario: el conteo es por ítem, la Baja sigue siendo por lote. **Cero cambios en el módulo
     `bajas`** — es el mismo formulario de siempre, solo con tres campos precargados.
   - **Sobrante** (`diferencia > 0`) → diálogo «Reingresar sobrante» que pide la fuente de
@@ -1687,7 +1697,13 @@ cierre en sí sigue sin exigirlo. Backend `modules/conteos-fisicos/`, frontend
     directo con Prisma dentro de `ConteosFisicosService`, mismo patrón que ya usan
     `TraspasosService` y `SaldosInicialesService` para sus propios «ingresos especiales». Sí respeta
     `exigirGestionAbierta` (mueve Kardex de verdad) y exige que el ítem pertenezca a ESE conteo (400
-    si no).
+    si no). La ficha muestra lo ya reingresado por ítem (`detalles[].reingresado`, sumado de los
+    ingresos CONFIRMADOS con ese `conteoFisicoId`) y solo ofrece reingresar lo que falta.
+- **«Reporte de faltantes y sobrantes»** (2026-12-15, Manual 3.2 j: para consideración del Jefe de
+  la Unidad Administrativa): botón en la ficha del conteo, PDF Carta vertical
+  (`features/conteos-fisicos/lib/faltantes-sobrantes-pdf.ts`). Lista solo las filas con diferencia
+  con su situación (repuesto / descargo / reingresado / pendiente con el plazo), resume las que
+  cuadran y cierra con firmas Encargado de Almacén · Jefe de la Unidad Administrativa.
 - **Verificado por API sobre una copia de la base** (2026-12-15): ingreso de prueba con dos ítems,
   conteo con un faltante y un sobrante, reingreso del sobrante (precio 0, visible en el listado de
   ingresos y en Stock/Kardex con el saldo correcto), las cinco validaciones de alta (sin ítems,
@@ -1696,8 +1712,7 @@ cierre en sí sigue sin exigirlo. Backend `modules/conteos-fisicos/`, frontend
   de scope/rol (responsable de otro almacén → 404; solicitador → 403).
 - **Pendiente, si el encargado lo pide más adelante**: el atajo de Baja solo sugiere texto, no abre
   ya con el lote marcado — podría mejorarse si en la práctica siempre hay un único lote candidato.
-  Tampoco hay PDF/acta del conteo en esta entrega (mismo criterio que Bajas: el listado + la ficha +
-  lo que generan sus atajos alcanzan para auditar).
+  Resolver un faltante no se deshace (no hubo pedido; se agrega si hace falta).
 
 **STOCK MÍNIMO Y MÁXIMO por ítem** (2026-12-15, Art. 5.4 del Manual de Administración de Almacenes,
 ver `docs/pendientes.md` §0.4 — reabre una decisión que antes estaba cerrada como «no hace falta»).
@@ -1834,8 +1849,12 @@ gestión le toca a cada almacén y qué pedidos lo traban), `POST /cierres` (sol
   el almacén queda congelado» (manda `confirmarAnticipado`). Abajo, el historial con el acta.
 - **El acta se ofrece en el TOAST** de éxito («Ver acta»), no se abre sola: la pestaña del PDF
   necesita el gesto de un clic (ver «TODOS los PDF se abren en una PESTAÑA nueva»).
-- **Acta** (`features/cierres/lib/acta-cierre-pdf.ts`): texto del acta (quién, cuándo, «sin recuento
-  físico»), resumen valorado (con lo de traspasos aparte), documentos de la gestión, resumen por
+- **Acta** (`features/cierres/lib/acta-cierre-pdf.ts`): texto del acta (quién, cuándo, y «verificados
+  con el conteo físico Nº …» — decía «sin recuento físico» y quedó falso cuando el cierre pasó a
+  exigir conteo), resumen valorado (con lo de traspasos aparte), documentos de la gestión, la
+  **verificación** (2026-12-15, Manual 3.2 n: conteos físicos de la gestión + los 3 últimos ingresos
+  y las 3 últimas salidas; viene en `verificacion` de `GET /cierres/:id`, calculada al leer, no
+  guardada), resumen por
   partida, observaciones y en hoja nueva el detalle por lote (ítem + fuente + precio). Sale de lo
   GUARDADO. **Sin firmas** hasta que la institución defina quién firma. Ojo: Helvetica estándar no
   tiene «−» (U+2212): sale roto — usar el guion ASCII.

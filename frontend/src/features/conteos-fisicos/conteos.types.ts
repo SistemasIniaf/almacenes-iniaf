@@ -33,11 +33,28 @@ export interface ConteoListItem {
   diferencias: number
 }
 
+/**
+ * Cómo se resolvió un FALTANTE (Manual de Administración de Almacenes 5.3):
+ * reposición física en 48 h, o descargo (la referencia va en la observación).
+ */
+export type ResolucionFaltante = "REPOSICION" | "DESCARGO"
+
+export const RESOLUCION_LABEL: Record<ResolucionFaltante, string> = {
+  REPOSICION: "Repuesto",
+  DESCARGO: "Descargo",
+}
+
 export interface ConteoDetalle {
   id: number
   cantidadSistema: string
   cantidadFisica: string
   item: ItemConteo
+  resolucion: ResolucionFaltante | null
+  resolucionObservacion: string | null
+  resueltoEn: string | null
+  resueltoPor: (Ref & { cargo: string | null }) | null
+  /** Lo ya reingresado de un sobrante desde este conteo, y en qué ingresos. */
+  reingresado: { cantidad: number; ingresos: string[] } | null
 }
 
 export interface Conteo {
@@ -47,9 +64,16 @@ export interface Conteo {
   fecha: string
   observacion: string
   createdAt: string
+  /** Hasta cuándo se pueden reponer los faltantes: fecha del conteo + 48 h. */
+  plazoReposicion: string
   almacen: Ref & RefAbreviatura
   registradoPor: Ref & { cargo: string | null }
   detalles: ConteoDetalle[]
+}
+
+export interface ResolverFaltantePayload {
+  resolucion: ResolucionFaltante
+  observacion: string
 }
 
 export interface QueryConteos extends PaginationQuery {
@@ -76,4 +100,5 @@ export interface ReingresarSobrantePayload {
 export const diferenciaDe = (d: {
   cantidadSistema: string
   cantidadFisica: string
-}) => Math.round((Number(d.cantidadFisica) - Number(d.cantidadSistema)) * 100) / 100
+}) =>
+  Math.round((Number(d.cantidadFisica) - Number(d.cantidadSistema)) * 100) / 100

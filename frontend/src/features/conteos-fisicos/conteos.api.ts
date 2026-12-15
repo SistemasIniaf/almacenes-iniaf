@@ -7,7 +7,21 @@ import type {
   CreateConteoPayload,
   QueryConteos,
   ReingresarSobrantePayload,
+  ResolverFaltantePayload,
 } from "@/features/conteos-fisicos/conteos.types"
+
+/** Registra la reposición o el descargo de un faltante (Manual 5.3). */
+export async function resolverFaltante(
+  conteoId: number,
+  detalleId: number,
+  payload: ResolverFaltantePayload
+): Promise<Conteo> {
+  const { data } = await api.post<Conteo>(
+    `/conteos-fisicos/${conteoId}/detalles/${detalleId}/resolver-faltante`,
+    payload
+  )
+  return data
+}
 
 export async function listarConteos(
   query: QueryConteos

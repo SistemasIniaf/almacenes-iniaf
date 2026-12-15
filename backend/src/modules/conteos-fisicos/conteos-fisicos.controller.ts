@@ -16,6 +16,7 @@ import { ConteosFisicosService } from './conteos-fisicos.service';
 import { CreateConteoDto } from './dto/create-conteo.dto';
 import { QueryConteosDto } from './dto/query-conteos.dto';
 import { ReingresarSobranteDto } from './dto/reingresar-sobrante.dto';
+import { ResolverFaltanteDto } from './dto/resolver-faltante.dto';
 
 /**
  * Conteo Físico de inventario (2026-12-15, ver docs/pendientes.md §0.2):
@@ -65,5 +66,22 @@ export class ConteosFisicosController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.conteosFisicosService.reingresarSobrante(id, dto, user);
+  }
+
+  /** Registra la reposición o el descargo de un faltante (Manual 5.3). */
+  @Roles(Rol.super_admin, Rol.admin, Rol.responsable_almacen)
+  @Post(':id/detalles/:detalleId/resolver-faltante')
+  resolverFaltante(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('detalleId', ParseIntPipe) detalleId: number,
+    @Body() dto: ResolverFaltanteDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.conteosFisicosService.resolverFaltante(
+      id,
+      detalleId,
+      dto,
+      user,
+    );
   }
 }

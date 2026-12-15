@@ -180,7 +180,8 @@ export function CierresPage() {
               )}
 
               {filas.map((fila) => {
-                const trabado = fila.pedidosAbiertos.length > 0 || fila.faltaConteo
+                const trabado =
+                  fila.pedidosAbiertos.length > 0 || fila.faltaConteo
                 return (
                   <TableRow key={fila.almacen.id} className="align-top">
                     <TableCell className="min-w-56 leading-snug whitespace-normal">

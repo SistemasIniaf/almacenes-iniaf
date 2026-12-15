@@ -81,6 +81,16 @@ enum CausalBaja {
   SINIESTRO
 }
 
+/// Cómo se resolvió un FALTANTE de un Conteo Físico (2026-12-15, Manual de
+/// Administración de Almacenes 5.3): el encargado repone el material en 48 h
+/// o presenta descargos. Ver `ConteoFisicoDetalle.resolucion`.
+enum ResolucionFaltante {
+  /// Se repuso físicamente. No mueve stock: el sistema ya lo contaba.
+  REPOSICION
+  /// Se presentaron descargos (Baja con Resolución, denuncia, etc.).
+  DESCARGO
+}
+
 /// Estados del pedido de material. Circuito de DOS niveles confirmado con el
 /// encargado el 2026-07-29 (ver docs/decisiones-egresos.md).
 ///
@@ -340,6 +350,7 @@ model Usuario {
   traspasosRegistrados      Traspaso[]     @relation("TraspasoRegistradoPor")
   bajasRegistradas          Baja[]         @relation("BajaRegistradaPor")
   conteosFisicosRegistrados ConteoFisico[] @relation("ConteoFisicoRegistradoPor")
+  faltantesResueltos        ConteoFisicoDetalle[] @relation("ConteoDetalleResueltoPor")
   /// Quien puso o cambió por última vez un límite (no es un documento firmado,
   /// es una configuración — mismo criterio simple que `ConfiguracionSistema`).
   limitesStockActualizados  LimiteStock[]  @relation("LimiteStockActualizadoPor")
@@ -409,6 +420,7 @@ model AsignacionUsuario {
   traspasosRegistrados      Traspaso[]        @relation("TraspasoRegistradoPorAsig")
   bajasRegistradas          Baja[]            @relation("BajaRegistradaPorAsig")
   conteosFisicosRegistrados ConteoFisico[]    @relation("ConteoFisicoRegistradoPorAsig")
+  faltantesResueltos        ConteoFisicoDetalle[] @relation("ConteoDetalleResueltoPorAsig")
   cierresEjecutados         CierreGestion[]   @relation("CierreGestionCerradoPorAsig")
   versionesUnidad           UnidadVersion[]   @relation("UnidadVersionRegistradaPorAsig")
 
@@ -1181,6 +1193,20 @@ model ConteoFisicoDetalle {
   cantidadSistema Decimal @map("cantidad_sistema") @db.Decimal(12, 2)
   /// Lo que de verdad se encontro al contar.
   cantidadFisica  Decimal @map("cantidad_fisica") @db.Decimal(12, 2)
+
+  /// Cómo se resolvió un FALTANTE (Manual de Administración de Almacenes, 5.3):
+  /// el encargado lo repone físicamente en 48 horas (REPOSICION: no mueve
+  /// stock, el sistema ya lo contaba) o presenta descargos (DESCARGO: la
+  /// referencia va en la observación, ej. la Baja o la Resolución). Nulo =
+  /// pendiente. Solo aplica a filas con cantidadFisica < cantidadSistema.
+  resolucion              ResolucionFaltante? @map("resolucion")
+  resolucionObservacion   String?             @map("resolucion_observacion")
+  resueltoEn              DateTime?           @map("resuelto_en") @db.Timestamptz(3)
+  resueltoPorId           Int?                @map("resuelto_por_id")
+  resueltoPor             Usuario?            @relation("ConteoDetalleResueltoPor", fields: [resueltoPorId], references: [id])
+  /// La persona que lo registró (ver `Ingreso.registradoPorAsignacion`).
+  resueltoPorAsignacionId Int?                @map("resuelto_por_asignacion_id")
+  resueltoPorAsignacion   AsignacionUsuario?  @relation("ConteoDetalleResueltoPorAsig", fields: [resueltoPorAsignacionId], references: [id])
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 

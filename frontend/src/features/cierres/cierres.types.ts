@@ -39,7 +39,7 @@ export interface CierreListItem {
   valorEntradas: string
   valorSalidas: string
   valorFinal: string
-  almacen: { id: number; nombre: string }
+  almacen: { id: number; nombre: string; abreviatura?: string | null }
   cerradoPor: { id: number; nombre: string; usuario: string }
 }
 
@@ -74,9 +74,28 @@ export interface DocumentosGestion {
   traspasosRecibidos: number
 }
 
+/** Un documento citado en el acta: número + gestión + fecha. */
+export interface DocumentoCitado {
+  numero: number | null
+  gestion: number | null
+  fecha: string | null
+}
+
+/**
+ * Lo que el acta remite según el Manual de Administración de Almacenes
+ * (3.2 n): los conteos físicos de la gestión y los 3 últimos ingresos y
+ * salidas.
+ */
+export interface VerificacionCierre {
+  conteos: (DocumentoCitado & { observacion: string; items: number })[]
+  ultimosIngresos: DocumentoCitado[]
+  ultimosEgresos: DocumentoCitado[]
+}
+
 export interface Cierre extends CierreListItem {
   saldos: CierreSaldo[]
   documentos: DocumentosGestion
+  verificacion: VerificacionCierre
 }
 
 export interface QueryCierres extends PaginationQuery {
