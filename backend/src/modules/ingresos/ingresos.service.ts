@@ -980,7 +980,7 @@ export class IngresosService {
     if (dto.unidadSolicitanteId == null) faltan.push('unidad solicitante');
     // Obligatoria desde el 2026-10-30 (pedido del usuario): es lo que dice de
     // qué fue la compra en el listado y en el registro de ingresos.
-    if (!dto.observacion?.trim()) faltan.push('observación');
+    if (!dto.observacion?.trim()) faltan.push('concepto');
     if (!dto.detalles || dto.detalles.length === 0)
       faltan.push('al menos un ítem');
     if (faltan.length > 0) {
@@ -1024,7 +1024,7 @@ export class IngresosService {
       [dto.fechaInformeConformidad, 'fecha del informe/acta'],
       [dto.responsableConformidadId, 'responsable / comisión de recepción'],
       [dto.unidadSolicitanteId, 'unidad solicitante'],
-      [dto.observacion, 'observación'],
+      [dto.observacion, 'concepto'],
     ];
     const faltan = campos.filter(([v]) => vacio(v)).map(([, n]) => n);
     if (faltan.length > 0) {

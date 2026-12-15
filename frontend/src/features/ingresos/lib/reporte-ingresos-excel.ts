@@ -69,7 +69,7 @@ export async function crearReporteIngresosExcel(datos: DatosReporteIngresos) {
     { header: "Nº INGRESO", width: 13 },
     { header: "FECHA", width: 12 },
     ...(conAlmacen ? [{ header: "ALMACÉN", width: 26 }] : []),
-    { header: "OBSERVACIÓN", width: 60 },
+    { header: "CONCEPTO", width: 60 },
     { header: "ESTADO", width: 12 },
     { header: "TOTAL Bs", width: 15 },
   ]

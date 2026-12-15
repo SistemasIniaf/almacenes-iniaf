@@ -80,7 +80,7 @@ export const ingresoSchema = z
     // (donaciones, transferencias) — ver docs/decisiones-ingresos.md, punto 4.
     numeroFactura: z.string().trim().max(50),
     // Obligatoria (2026-10-30): dice de qué fue la compra en el listado y el reporte.
-    observacion: z.string().trim().min(1, "Ingresá la observación").max(500),
+    observacion: z.string().trim().min(1, "Ingresá el concepto").max(500),
     proveedorId: z.string(),
     fuenteFinanciamientoId: z
       .string()

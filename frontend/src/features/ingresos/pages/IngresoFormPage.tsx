@@ -572,7 +572,10 @@ export function IngresoFormPage() {
             <div className="md:col-span-2 lg:col-span-12">
               <TextareaField
                 name="observacion"
-                label="Observación"
+                // «Concepto» (2026-12-15, pedido del usuario): dice DE QUÉ es el
+                // ingreso («COMPRA DE GASOLINA PARA…»), no es una nota al margen.
+                // La columna sigue llamándose `observacion`.
+                label="Concepto"
                 control={control}
                 required
                 rows={2}

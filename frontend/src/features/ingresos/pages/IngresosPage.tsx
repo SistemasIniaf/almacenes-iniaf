@@ -222,7 +222,7 @@ export function IngresosPage() {
           <Input
             value={busqueda}
             onChange={(e) => cambiarFiltro(() => setBusqueda(e.target.value))}
-            placeholder="Buscar por C31 / certificación / observación..."
+            placeholder="Buscar por C31 / certificación / concepto..."
             className="pl-9"
             aria-label="Buscar ingresos"
           />
@@ -296,7 +296,7 @@ export function IngresosPage() {
                   toda la columna. Entero se lee en el formulario y en el PDF. */}
               <TableHead>Proc. C31</TableHead>
               {veVariosAlmacenes && <TableHead>Almacén</TableHead>}
-              <TableHead>Observación</TableHead>
+              <TableHead>Concepto</TableHead>
               {/* Lo que costó el ingreso: es el dato que más se busca de una
                   fila y no estaba en ninguna parte del listado. A la derecha y
                   con cifras de ancho fijo para poder compararlas de un vistazo

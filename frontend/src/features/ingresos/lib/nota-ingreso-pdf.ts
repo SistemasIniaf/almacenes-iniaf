@@ -377,7 +377,7 @@ export async function definicionNotaIngreso(
     table: {
       widths: ["*"],
       body: [
-        [{ text: "OBSERVACIÓN:", bold: true, fontSize: 7 }],
+        [{ text: "CONCEPTO:", bold: true, fontSize: 7 }],
         [{ text: ingreso.observacion ?? " " }],
         [
           {

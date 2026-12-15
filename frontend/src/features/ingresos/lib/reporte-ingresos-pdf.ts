@@ -89,7 +89,7 @@ export async function definicionReporteIngresos(
       ...(conAlmacen
         ? [{ text: "ALMACÉN", style: "th", alignment: "center" } as TableCell]
         : []),
-      { text: "OBSERVACIÓN", style: "th", alignment: "center" },
+      { text: "CONCEPTO", style: "th", alignment: "center" },
       { text: "TOTAL Bs", style: "th", alignment: "center" },
     ],
   ]
