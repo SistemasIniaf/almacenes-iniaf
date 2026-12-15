@@ -1,16 +1,23 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { paginated } from '../../common/dto/paginated-result';
 import {
   almacenesPermitidos,
+  almacenUnico,
   filtroAlmacen,
 } from '../../common/scope/almacenes-permitidos';
 import { buscarIdsPorTexto } from '../../common/search/busqueda-texto';
 import { disponibleDe, reservadoPorLote } from '../../common/stock/reserva';
-import { EstadoIngreso } from '../../generated/prisma/enums';
+import { EstadoIngreso, Rol } from '../../generated/prisma/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
 import { QueryStockDto } from './dto/query-stock.dto';
+import { SetLimiteStockDto } from './dto/set-limite-stock.dto';
 
 /**
  * Consulta de existencias.
@@ -72,6 +79,11 @@ export class StockService {
     const pageSize = query.pageSize ?? 20;
     const whereLote = await this.where(query, user);
 
+    // Un limite (minimo/maximo) es por ALMACEN: solo tiene con que compararse
+    // si la consulta quedo acotada a UNO solo, no a varios sumados.
+    const scope = await almacenesPermitidos(this.prisma, user);
+    const almacenId = almacenUnico(scope, query.almacenId);
+
     // 1. Un renglon por item, con su saldo sumado. Se agrupa sobre los LOTES:
     //    es la unica forma de tener el saldo, no hay tabla de existencias.
     const porItem = await this.prisma.ingresoDetalle.groupBy({
@@ -80,16 +92,50 @@ export class StockService {
       _sum: { saldoCantidad: true },
     });
 
-    const total = porItem.length;
+    let saldoPorItem = new Map(
+      porItem.map((fila) => [fila.itemId, fila._sum.saldoCantidad]),
+    );
+
+    // Los limites de TODOS los items que aparecen (no solo los de la pagina):
+    // hacen falta enteros para poder filtrar `soloBajoMinimo` antes de paginar.
+    const limitesPorItem =
+      almacenId != null && saldoPorItem.size > 0
+        ? new Map(
+            (
+              await this.prisma.limiteStock.findMany({
+                where: {
+                  almacenId,
+                  itemId: { in: [...saldoPorItem.keys()] },
+                },
+                select: { itemId: true, stockMinimo: true, stockMaximo: true },
+              })
+            ).map((l) => [l.itemId, l]),
+          )
+        : new Map<number, { stockMinimo: unknown; stockMaximo: unknown }>();
+
+    if (query.soloBajoMinimo && almacenId != null) {
+      saldoPorItem = new Map(
+        [...saldoPorItem].filter(([itemId, saldo]) => {
+          const limite = limitesPorItem.get(itemId);
+          return (
+            limite?.stockMinimo != null &&
+            Number(saldo) < Number(limite.stockMinimo)
+          );
+        }),
+      );
+    }
+
+    const total = saldoPorItem.size;
     // El valor de TODO lo filtrado, no de la pagina: es el mismo «TOTAL
     // GENERAL» de los reportes, y verlo en pantalla es lo que deja claro que
     // pantalla y reporte son el mismo dato agrupado distinto (2026-12-14).
-    const resumen = { valor: await this.valorTotal(whereLote) };
+    // Si `soloBajoMinimo` acoto los items, el total tiene que acotarse igual.
+    const whereParaValor =
+      query.soloBajoMinimo && almacenId != null
+        ? { ...whereLote, itemId: { in: [...saldoPorItem.keys()] } }
+        : whereLote;
+    const resumen = { valor: await this.valorTotal(whereParaValor) };
     if (total === 0) return { ...paginated([], 0, page, pageSize), resumen };
-
-    const saldoPorItem = new Map(
-      porItem.map((fila) => [fila.itemId, fila._sum.saldoCantidad]),
-    );
 
     // 2. La pagina, ordenada por descripcion. El orden sale de `items` (Prisma
     //    no ordena un groupBy por un campo de otra tabla) y desempata por id,
@@ -186,13 +232,28 @@ export class StockService {
       lotesPorItem.set(lote.itemId, acumulado);
     }
 
-    const data = items.map((item) => ({
-      ...item,
-      saldoTotal: saldoPorItem.get(item.id) ?? 0,
-      lotes: (lotesPorItem.get(item.id) ?? []).map(
-        ({ itemId: _itemId, ...lote }) => lote,
-      ),
-    }));
+    const data = items.map((item) => {
+      const saldoTotal = saldoPorItem.get(item.id) ?? 0;
+      const limite = limitesPorItem.get(item.id);
+      return {
+        ...item,
+        saldoTotal,
+        // Solo llegan si la consulta resolvio un almacen UNICO; si no, quedan
+        // en null/false — un limite es por almacen, no contra una fila que
+        // suma varios (ver `almacenUnico`).
+        stockMinimo: limite?.stockMinimo ?? null,
+        stockMaximo: limite?.stockMaximo ?? null,
+        bajoMinimo:
+          limite?.stockMinimo != null &&
+          Number(saldoTotal) < Number(limite.stockMinimo),
+        sobreMaximo:
+          limite?.stockMaximo != null &&
+          Number(saldoTotal) > Number(limite.stockMaximo),
+        lotes: (lotesPorItem.get(item.id) ?? []).map(
+          ({ itemId: _itemId, ...lote }) => lote,
+        ),
+      };
+    });
 
     return { ...paginated(data, total, page, pageSize), resumen };
   }
@@ -350,6 +411,73 @@ export class StockService {
       where: { items: { some: { id: { in: items.map((i) => i.itemId) } } } },
       select: { id: true, codigo: true, denominacion: true },
       orderBy: { codigo: 'asc' },
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Límites (stock mínimo / máximo, 2026-12-15 — ver docs/pendientes.md §0.4)
+  // ---------------------------------------------------------------------------
+
+  /** Resuelve el almacen segun el rol, igual que Ingresos/Bajas/Conteos. */
+  private resolverAlmacen(
+    almacenIdDto: number | undefined,
+    user: AuthenticatedUser,
+  ): number {
+    if (user.rol === Rol.responsable_almacen) {
+      if (user.almacenId == null) {
+        throw new ForbiddenException('Tu usuario no tiene un almacén asignado');
+      }
+      return user.almacenId;
+    }
+    if (almacenIdDto == null) {
+      throw new BadRequestException('Elegí el almacén');
+    }
+    return almacenIdDto;
+  }
+
+  /**
+   * Fija (o limpia) el minimo/maximo de un item en un almacen. Reemplaza los
+   * dos valores enteros — no es un PATCH parcial — para que un "guardar" desde
+   * el dialogo sea siempre la foto completa de lo que el usuario dejo en el
+   * formulario (un campo vacio limpia ese limite, no lo deja como estaba).
+   */
+  async setLimite(dto: SetLimiteStockDto, user: AuthenticatedUser) {
+    const almacenId = this.resolverAlmacen(dto.almacenId, user);
+    const item = await this.prisma.item.findUnique({
+      where: { id: dto.itemId },
+      select: { id: true },
+    });
+    if (!item) throw new NotFoundException('No existe el ítem');
+    if (
+      dto.stockMinimo != null &&
+      dto.stockMaximo != null &&
+      dto.stockMaximo < dto.stockMinimo
+    ) {
+      throw new BadRequestException(
+        'El máximo no puede ser menor que el mínimo',
+      );
+    }
+
+    return this.prisma.limiteStock.upsert({
+      where: { almacenId_itemId: { almacenId, itemId: dto.itemId } },
+      create: {
+        almacenId,
+        itemId: dto.itemId,
+        stockMinimo: dto.stockMinimo ?? null,
+        stockMaximo: dto.stockMaximo ?? null,
+        actualizadoPorId: user.id,
+      },
+      update: {
+        stockMinimo: dto.stockMinimo ?? null,
+        stockMaximo: dto.stockMaximo ?? null,
+        actualizadoPorId: user.id,
+      },
+      select: {
+        almacenId: true,
+        itemId: true,
+        stockMinimo: true,
+        stockMaximo: true,
+      },
     });
   }
 }

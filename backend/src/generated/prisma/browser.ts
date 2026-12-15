@@ -240,6 +240,79 @@ export type Traspaso = Prisma.TraspasoModel
  */
 export type TraspasoDetalle = Prisma.TraspasoDetalleModel
 /**
+ * Model Baja
+ * BAJA DE BIENES (2026-12-14, Capitulo VI del Manual de Administracion de
+ * Almacenes — ver docs/pendientes.md §0.1). El bien NO sale por un Egreso
+ * (no lo retira ningun solicitante) ni por un Traspaso (no va a otro
+ * almacen): se pierde o deja de ser aprovechable, por una de las causales del
+ * Art. 235 NB-SABS / Art. 33 RE-SABS del INIAF (`CausalBaja`).
+ * 
+ * El sistema registra el resultado de un tramite YA RESUELTO por fuera (una
+ * Resolucion Administrativa, un acta de la comision de destruccion, una
+ * denuncia policial, un aviso a la aseguradora...), igual que un Ingreso
+ * registra una compra ya adjudicada sin tramitar el proceso de compra: por
+ * eso `respaldo` es un campo de texto libre y no un flujo de aprobacion
+ * propio. Version minima, calcada de `Traspaso` (que resuelve el mismo
+ * problema — mover saldo de un lote con su propio documento y su propio
+ * correlativo) salvo que ESTE descuenta sin crear un lote nuevo en ningun
+ * lado: reusa `TipoMovimiento.SALIDA` del Kardex (ver `MovimientoKardex.bajaId`).
+ * 
+ * Registrar es del `responsable_almacen` del almacen (+ admin/super_admin),
+ * mismo criterio que Ingresos: es una operacion de rutina del almacen, no un
+ * cambio estructural como un Traspaso.
+ */
+export type Baja = Prisma.BajaModel
+/**
+ * Model BajaDetalle
+ * Linea de una baja: de que lote y cuanto. El item, el precio y la fuente se
+ * derivan del lote, igual que en `TraspasoDetalle`.
+ */
+export type BajaDetalle = Prisma.BajaDetalleModel
+/**
+ * Model ConteoFisico
+ * CONTEO FISICO de inventario (2026-12-15, Art. 119 D.S. 0181 / 5.1-5.3 del
+ * Manual de Administracion de Almacenes — ver docs/pendientes.md §0.2).
+ * Registra lo que se CONTO a mano en el almacen frente a lo que dice el
+ * sistema, **por ITEM** (no por lote: fisicamente no se puede distinguir de
+ * que ingreso vino cada unidad en el estante). Puede ser PARCIAL —uno, varios
+ * o todos los items con saldo— para que encajen los recuentos "sorpresivos"
+ * del manual, que no necesariamente cubren todo el almacen.
+ * 
+ * Es puramente diagnostico: NO mueve stock ni Kardex. Una diferencia se
+ * resuelve aparte, en el modulo que corresponda, referenciando este conteo:
+ * un FALTANTE se da de baja (`Baja`, causal segun lo que haya pasado) y un
+ * SOBRANTE se reingresa (`Ingreso.conteoFisicoId`, ver mas abajo).
+ */
+export type ConteoFisico = Prisma.ConteoFisicoModel
+/**
+ * Model ConteoFisicoDetalle
+ * Una fila del conteo: un ITEM, cuanto decia el sistema (congelado al
+ * momento del registro, como la foto del cierre de gestion) y cuanto se
+ * conto. La diferencia (`cantidadFisica - cantidadSistema`) se calcula, no se
+ * guarda: es derivada, como el total de un Traspaso.
+ */
+export type ConteoFisicoDetalle = Prisma.ConteoFisicoDetalleModel
+/**
+ * Model LimiteStock
+ * Stock MINIMO y MAXIMO de un item, POR ALMACEN (2026-12-15, Art. 5.4 del
+ * Manual de Administracion de Almacenes — ver docs/pendientes.md §0.4). El
+ * stock ya es independiente por almacen (cada uno lleva su propio saldo), asi
+ * que el limite tambien: la Oficina Nacional puede necesitar 500 unidades de
+ * un item y una regional chica, 20.
+ * 
+ * Los dos campos son OPCIONALES e INDEPENDIENTES: se puede fijar solo un
+ * minimo, solo un maximo, o los dos — el manual exige llevar el control, no
+ * que todo item tenga necesariamente ambos limites. Es puramente
+ * informativo: no bloquea ingresos, egresos, bajas ni nada — solo alimenta el
+ * indicador «bajo minimo» / «sobre maximo» de la pantalla de Stock.
+ * 
+ * No es un documento (no se "firma", no tiene historial propio): es una
+ * configuracion, mismo criterio simple que `ConfiguracionSistema` o
+ * `Almacen.requiereAutorizacion` — por eso `actualizadoPorId` apunta
+ * directo a la cuenta, sin pasar por `AsignacionUsuario`.
+ */
+export type LimiteStock = Prisma.LimiteStockModel
+/**
  * Model CierreGestion
  * CIERRE DE GESTION de un almacen (2026-11-16, ver docs/decisiones-ingresos.md
  * §9). Lo ejecuta solo el super_admin, cuando quiera y EN ORDEN (no se cierra

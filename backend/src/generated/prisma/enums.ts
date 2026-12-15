@@ -48,6 +48,17 @@ export const TipoMovimiento = {
 export type TipoMovimiento = (typeof TipoMovimiento)[keyof typeof TipoMovimiento]
 
 
+export const CausalBaja = {
+  DISPOSICION_DEFINITIVA: 'DISPOSICION_DEFINITIVA',
+  HURTO_ROBO_PERDIDA: 'HURTO_ROBO_PERDIDA',
+  MERMA_VENCIMIENTO_DETERIORO: 'MERMA_VENCIMIENTO_DETERIORO',
+  INUTILIZACION_OBSOLESCENCIA: 'INUTILIZACION_OBSOLESCENCIA',
+  SINIESTRO: 'SINIESTRO'
+} as const
+
+export type CausalBaja = (typeof CausalBaja)[keyof typeof CausalBaja]
+
+
 export const EstadoEgreso = {
   BORRADOR: 'BORRADOR',
   DEVUELTO: 'DEVUELTO',

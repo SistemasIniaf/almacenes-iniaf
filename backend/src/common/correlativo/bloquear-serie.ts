@@ -14,6 +14,8 @@ const SERIES = {
   saldosIniciales: 4,
   // 5 lo usa common/cierre/gestion-cerrada.ts (lock COMPARTIDO de las operaciones
   // contra el EXCLUSIVO del cierre de gestion). No reutilizar.
+  bajas: 6,
+  conteosFisicos: 7,
 } as const;
 
 /**

@@ -39,6 +39,7 @@ export type MovimientoKardexAvgAggregateOutputType = {
   egresoId: number | null
   egresoDetalleId: number | null
   traspasoId: number | null
+  bajaId: number | null
 }
 
 export type MovimientoKardexSumAggregateOutputType = {
@@ -52,6 +53,7 @@ export type MovimientoKardexSumAggregateOutputType = {
   egresoId: number | null
   egresoDetalleId: number | null
   traspasoId: number | null
+  bajaId: number | null
 }
 
 export type MovimientoKardexMinAggregateOutputType = {
@@ -66,6 +68,7 @@ export type MovimientoKardexMinAggregateOutputType = {
   egresoId: number | null
   egresoDetalleId: number | null
   traspasoId: number | null
+  bajaId: number | null
   fecha: Date | null
   motivo: string | null
   createdAt: Date | null
@@ -83,6 +86,7 @@ export type MovimientoKardexMaxAggregateOutputType = {
   egresoId: number | null
   egresoDetalleId: number | null
   traspasoId: number | null
+  bajaId: number | null
   fecha: Date | null
   motivo: string | null
   createdAt: Date | null
@@ -100,6 +104,7 @@ export type MovimientoKardexCountAggregateOutputType = {
   egresoId: number
   egresoDetalleId: number
   traspasoId: number
+  bajaId: number
   fecha: number
   motivo: number
   createdAt: number
@@ -118,6 +123,7 @@ export type MovimientoKardexAvgAggregateInputType = {
   egresoId?: true
   egresoDetalleId?: true
   traspasoId?: true
+  bajaId?: true
 }
 
 export type MovimientoKardexSumAggregateInputType = {
@@ -131,6 +137,7 @@ export type MovimientoKardexSumAggregateInputType = {
   egresoId?: true
   egresoDetalleId?: true
   traspasoId?: true
+  bajaId?: true
 }
 
 export type MovimientoKardexMinAggregateInputType = {
@@ -145,6 +152,7 @@ export type MovimientoKardexMinAggregateInputType = {
   egresoId?: true
   egresoDetalleId?: true
   traspasoId?: true
+  bajaId?: true
   fecha?: true
   motivo?: true
   createdAt?: true
@@ -162,6 +170,7 @@ export type MovimientoKardexMaxAggregateInputType = {
   egresoId?: true
   egresoDetalleId?: true
   traspasoId?: true
+  bajaId?: true
   fecha?: true
   motivo?: true
   createdAt?: true
@@ -179,6 +188,7 @@ export type MovimientoKardexCountAggregateInputType = {
   egresoId?: true
   egresoDetalleId?: true
   traspasoId?: true
+  bajaId?: true
   fecha?: true
   motivo?: true
   createdAt?: true
@@ -283,6 +293,7 @@ export type MovimientoKardexGroupByOutputType = {
   egresoId: number | null
   egresoDetalleId: number | null
   traspasoId: number | null
+  bajaId: number | null
   fecha: Date
   motivo: string | null
   createdAt: Date
@@ -323,6 +334,7 @@ export type MovimientoKardexWhereInput = {
   egresoId?: Prisma.IntNullableFilter<"MovimientoKardex"> | number | null
   egresoDetalleId?: Prisma.IntNullableFilter<"MovimientoKardex"> | number | null
   traspasoId?: Prisma.IntNullableFilter<"MovimientoKardex"> | number | null
+  bajaId?: Prisma.IntNullableFilter<"MovimientoKardex"> | number | null
   fecha?: Prisma.DateTimeFilter<"MovimientoKardex"> | Date | string
   motivo?: Prisma.StringNullableFilter<"MovimientoKardex"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MovimientoKardex"> | Date | string
@@ -333,6 +345,7 @@ export type MovimientoKardexWhereInput = {
   egreso?: Prisma.XOR<Prisma.EgresoNullableScalarRelationFilter, Prisma.EgresoWhereInput> | null
   egresoDetalle?: Prisma.XOR<Prisma.EgresoDetalleNullableScalarRelationFilter, Prisma.EgresoDetalleWhereInput> | null
   traspaso?: Prisma.XOR<Prisma.TraspasoNullableScalarRelationFilter, Prisma.TraspasoWhereInput> | null
+  baja?: Prisma.XOR<Prisma.BajaNullableScalarRelationFilter, Prisma.BajaWhereInput> | null
 }
 
 export type MovimientoKardexOrderByWithRelationInput = {
@@ -347,6 +360,7 @@ export type MovimientoKardexOrderByWithRelationInput = {
   egresoId?: Prisma.SortOrderInput | Prisma.SortOrder
   egresoDetalleId?: Prisma.SortOrderInput | Prisma.SortOrder
   traspasoId?: Prisma.SortOrderInput | Prisma.SortOrder
+  bajaId?: Prisma.SortOrderInput | Prisma.SortOrder
   fecha?: Prisma.SortOrder
   motivo?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -357,6 +371,7 @@ export type MovimientoKardexOrderByWithRelationInput = {
   egreso?: Prisma.EgresoOrderByWithRelationInput
   egresoDetalle?: Prisma.EgresoDetalleOrderByWithRelationInput
   traspaso?: Prisma.TraspasoOrderByWithRelationInput
+  baja?: Prisma.BajaOrderByWithRelationInput
 }
 
 export type MovimientoKardexWhereUniqueInput = Prisma.AtLeast<{
@@ -374,6 +389,7 @@ export type MovimientoKardexWhereUniqueInput = Prisma.AtLeast<{
   egresoId?: Prisma.IntNullableFilter<"MovimientoKardex"> | number | null
   egresoDetalleId?: Prisma.IntNullableFilter<"MovimientoKardex"> | number | null
   traspasoId?: Prisma.IntNullableFilter<"MovimientoKardex"> | number | null
+  bajaId?: Prisma.IntNullableFilter<"MovimientoKardex"> | number | null
   fecha?: Prisma.DateTimeFilter<"MovimientoKardex"> | Date | string
   motivo?: Prisma.StringNullableFilter<"MovimientoKardex"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MovimientoKardex"> | Date | string
@@ -384,6 +400,7 @@ export type MovimientoKardexWhereUniqueInput = Prisma.AtLeast<{
   egreso?: Prisma.XOR<Prisma.EgresoNullableScalarRelationFilter, Prisma.EgresoWhereInput> | null
   egresoDetalle?: Prisma.XOR<Prisma.EgresoDetalleNullableScalarRelationFilter, Prisma.EgresoDetalleWhereInput> | null
   traspaso?: Prisma.XOR<Prisma.TraspasoNullableScalarRelationFilter, Prisma.TraspasoWhereInput> | null
+  baja?: Prisma.XOR<Prisma.BajaNullableScalarRelationFilter, Prisma.BajaWhereInput> | null
 }, "id">
 
 export type MovimientoKardexOrderByWithAggregationInput = {
@@ -398,6 +415,7 @@ export type MovimientoKardexOrderByWithAggregationInput = {
   egresoId?: Prisma.SortOrderInput | Prisma.SortOrder
   egresoDetalleId?: Prisma.SortOrderInput | Prisma.SortOrder
   traspasoId?: Prisma.SortOrderInput | Prisma.SortOrder
+  bajaId?: Prisma.SortOrderInput | Prisma.SortOrder
   fecha?: Prisma.SortOrder
   motivo?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -423,6 +441,7 @@ export type MovimientoKardexScalarWhereWithAggregatesInput = {
   egresoId?: Prisma.IntNullableWithAggregatesFilter<"MovimientoKardex"> | number | null
   egresoDetalleId?: Prisma.IntNullableWithAggregatesFilter<"MovimientoKardex"> | number | null
   traspasoId?: Prisma.IntNullableWithAggregatesFilter<"MovimientoKardex"> | number | null
+  bajaId?: Prisma.IntNullableWithAggregatesFilter<"MovimientoKardex"> | number | null
   fecha?: Prisma.DateTimeWithAggregatesFilter<"MovimientoKardex"> | Date | string
   motivo?: Prisma.StringNullableWithAggregatesFilter<"MovimientoKardex"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"MovimientoKardex"> | Date | string
@@ -442,6 +461,7 @@ export type MovimientoKardexCreateInput = {
   egreso?: Prisma.EgresoCreateNestedOneWithoutMovimientosInput
   egresoDetalle?: Prisma.EgresoDetalleCreateNestedOneWithoutMovimientosInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutMovimientosInput
+  baja?: Prisma.BajaCreateNestedOneWithoutMovimientosInput
 }
 
 export type MovimientoKardexUncheckedCreateInput = {
@@ -456,6 +476,7 @@ export type MovimientoKardexUncheckedCreateInput = {
   egresoId?: number | null
   egresoDetalleId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -475,6 +496,7 @@ export type MovimientoKardexUpdateInput = {
   egreso?: Prisma.EgresoUpdateOneWithoutMovimientosNestedInput
   egresoDetalle?: Prisma.EgresoDetalleUpdateOneWithoutMovimientosNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutMovimientosNestedInput
+  baja?: Prisma.BajaUpdateOneWithoutMovimientosNestedInput
 }
 
 export type MovimientoKardexUncheckedUpdateInput = {
@@ -489,6 +511,7 @@ export type MovimientoKardexUncheckedUpdateInput = {
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -506,6 +529,7 @@ export type MovimientoKardexCreateManyInput = {
   egresoId?: number | null
   egresoDetalleId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -532,6 +556,7 @@ export type MovimientoKardexUncheckedUpdateManyInput = {
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -559,6 +584,7 @@ export type MovimientoKardexCountOrderByAggregateInput = {
   egresoId?: Prisma.SortOrder
   egresoDetalleId?: Prisma.SortOrder
   traspasoId?: Prisma.SortOrder
+  bajaId?: Prisma.SortOrder
   fecha?: Prisma.SortOrder
   motivo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -575,6 +601,7 @@ export type MovimientoKardexAvgOrderByAggregateInput = {
   egresoId?: Prisma.SortOrder
   egresoDetalleId?: Prisma.SortOrder
   traspasoId?: Prisma.SortOrder
+  bajaId?: Prisma.SortOrder
 }
 
 export type MovimientoKardexMaxOrderByAggregateInput = {
@@ -589,6 +616,7 @@ export type MovimientoKardexMaxOrderByAggregateInput = {
   egresoId?: Prisma.SortOrder
   egresoDetalleId?: Prisma.SortOrder
   traspasoId?: Prisma.SortOrder
+  bajaId?: Prisma.SortOrder
   fecha?: Prisma.SortOrder
   motivo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -606,6 +634,7 @@ export type MovimientoKardexMinOrderByAggregateInput = {
   egresoId?: Prisma.SortOrder
   egresoDetalleId?: Prisma.SortOrder
   traspasoId?: Prisma.SortOrder
+  bajaId?: Prisma.SortOrder
   fecha?: Prisma.SortOrder
   motivo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -622,6 +651,7 @@ export type MovimientoKardexSumOrderByAggregateInput = {
   egresoId?: Prisma.SortOrder
   egresoDetalleId?: Prisma.SortOrder
   traspasoId?: Prisma.SortOrder
+  bajaId?: Prisma.SortOrder
 }
 
 export type MovimientoKardexCreateNestedManyWithoutAlmacenInput = {
@@ -922,6 +952,48 @@ export type MovimientoKardexUncheckedUpdateManyWithoutTraspasoNestedInput = {
   deleteMany?: Prisma.MovimientoKardexScalarWhereInput | Prisma.MovimientoKardexScalarWhereInput[]
 }
 
+export type MovimientoKardexCreateNestedManyWithoutBajaInput = {
+  create?: Prisma.XOR<Prisma.MovimientoKardexCreateWithoutBajaInput, Prisma.MovimientoKardexUncheckedCreateWithoutBajaInput> | Prisma.MovimientoKardexCreateWithoutBajaInput[] | Prisma.MovimientoKardexUncheckedCreateWithoutBajaInput[]
+  connectOrCreate?: Prisma.MovimientoKardexCreateOrConnectWithoutBajaInput | Prisma.MovimientoKardexCreateOrConnectWithoutBajaInput[]
+  createMany?: Prisma.MovimientoKardexCreateManyBajaInputEnvelope
+  connect?: Prisma.MovimientoKardexWhereUniqueInput | Prisma.MovimientoKardexWhereUniqueInput[]
+}
+
+export type MovimientoKardexUncheckedCreateNestedManyWithoutBajaInput = {
+  create?: Prisma.XOR<Prisma.MovimientoKardexCreateWithoutBajaInput, Prisma.MovimientoKardexUncheckedCreateWithoutBajaInput> | Prisma.MovimientoKardexCreateWithoutBajaInput[] | Prisma.MovimientoKardexUncheckedCreateWithoutBajaInput[]
+  connectOrCreate?: Prisma.MovimientoKardexCreateOrConnectWithoutBajaInput | Prisma.MovimientoKardexCreateOrConnectWithoutBajaInput[]
+  createMany?: Prisma.MovimientoKardexCreateManyBajaInputEnvelope
+  connect?: Prisma.MovimientoKardexWhereUniqueInput | Prisma.MovimientoKardexWhereUniqueInput[]
+}
+
+export type MovimientoKardexUpdateManyWithoutBajaNestedInput = {
+  create?: Prisma.XOR<Prisma.MovimientoKardexCreateWithoutBajaInput, Prisma.MovimientoKardexUncheckedCreateWithoutBajaInput> | Prisma.MovimientoKardexCreateWithoutBajaInput[] | Prisma.MovimientoKardexUncheckedCreateWithoutBajaInput[]
+  connectOrCreate?: Prisma.MovimientoKardexCreateOrConnectWithoutBajaInput | Prisma.MovimientoKardexCreateOrConnectWithoutBajaInput[]
+  upsert?: Prisma.MovimientoKardexUpsertWithWhereUniqueWithoutBajaInput | Prisma.MovimientoKardexUpsertWithWhereUniqueWithoutBajaInput[]
+  createMany?: Prisma.MovimientoKardexCreateManyBajaInputEnvelope
+  set?: Prisma.MovimientoKardexWhereUniqueInput | Prisma.MovimientoKardexWhereUniqueInput[]
+  disconnect?: Prisma.MovimientoKardexWhereUniqueInput | Prisma.MovimientoKardexWhereUniqueInput[]
+  delete?: Prisma.MovimientoKardexWhereUniqueInput | Prisma.MovimientoKardexWhereUniqueInput[]
+  connect?: Prisma.MovimientoKardexWhereUniqueInput | Prisma.MovimientoKardexWhereUniqueInput[]
+  update?: Prisma.MovimientoKardexUpdateWithWhereUniqueWithoutBajaInput | Prisma.MovimientoKardexUpdateWithWhereUniqueWithoutBajaInput[]
+  updateMany?: Prisma.MovimientoKardexUpdateManyWithWhereWithoutBajaInput | Prisma.MovimientoKardexUpdateManyWithWhereWithoutBajaInput[]
+  deleteMany?: Prisma.MovimientoKardexScalarWhereInput | Prisma.MovimientoKardexScalarWhereInput[]
+}
+
+export type MovimientoKardexUncheckedUpdateManyWithoutBajaNestedInput = {
+  create?: Prisma.XOR<Prisma.MovimientoKardexCreateWithoutBajaInput, Prisma.MovimientoKardexUncheckedCreateWithoutBajaInput> | Prisma.MovimientoKardexCreateWithoutBajaInput[] | Prisma.MovimientoKardexUncheckedCreateWithoutBajaInput[]
+  connectOrCreate?: Prisma.MovimientoKardexCreateOrConnectWithoutBajaInput | Prisma.MovimientoKardexCreateOrConnectWithoutBajaInput[]
+  upsert?: Prisma.MovimientoKardexUpsertWithWhereUniqueWithoutBajaInput | Prisma.MovimientoKardexUpsertWithWhereUniqueWithoutBajaInput[]
+  createMany?: Prisma.MovimientoKardexCreateManyBajaInputEnvelope
+  set?: Prisma.MovimientoKardexWhereUniqueInput | Prisma.MovimientoKardexWhereUniqueInput[]
+  disconnect?: Prisma.MovimientoKardexWhereUniqueInput | Prisma.MovimientoKardexWhereUniqueInput[]
+  delete?: Prisma.MovimientoKardexWhereUniqueInput | Prisma.MovimientoKardexWhereUniqueInput[]
+  connect?: Prisma.MovimientoKardexWhereUniqueInput | Prisma.MovimientoKardexWhereUniqueInput[]
+  update?: Prisma.MovimientoKardexUpdateWithWhereUniqueWithoutBajaInput | Prisma.MovimientoKardexUpdateWithWhereUniqueWithoutBajaInput[]
+  updateMany?: Prisma.MovimientoKardexUpdateManyWithWhereWithoutBajaInput | Prisma.MovimientoKardexUpdateManyWithWhereWithoutBajaInput[]
+  deleteMany?: Prisma.MovimientoKardexScalarWhereInput | Prisma.MovimientoKardexScalarWhereInput[]
+}
+
 export type MovimientoKardexCreateWithoutAlmacenInput = {
   tipo: $Enums.TipoMovimiento
   cantidad: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -935,6 +1007,7 @@ export type MovimientoKardexCreateWithoutAlmacenInput = {
   egreso?: Prisma.EgresoCreateNestedOneWithoutMovimientosInput
   egresoDetalle?: Prisma.EgresoDetalleCreateNestedOneWithoutMovimientosInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutMovimientosInput
+  baja?: Prisma.BajaCreateNestedOneWithoutMovimientosInput
 }
 
 export type MovimientoKardexUncheckedCreateWithoutAlmacenInput = {
@@ -948,6 +1021,7 @@ export type MovimientoKardexUncheckedCreateWithoutAlmacenInput = {
   egresoId?: number | null
   egresoDetalleId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -994,6 +1068,7 @@ export type MovimientoKardexScalarWhereInput = {
   egresoId?: Prisma.IntNullableFilter<"MovimientoKardex"> | number | null
   egresoDetalleId?: Prisma.IntNullableFilter<"MovimientoKardex"> | number | null
   traspasoId?: Prisma.IntNullableFilter<"MovimientoKardex"> | number | null
+  bajaId?: Prisma.IntNullableFilter<"MovimientoKardex"> | number | null
   fecha?: Prisma.DateTimeFilter<"MovimientoKardex"> | Date | string
   motivo?: Prisma.StringNullableFilter<"MovimientoKardex"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MovimientoKardex"> | Date | string
@@ -1012,6 +1087,7 @@ export type MovimientoKardexCreateWithoutItemInput = {
   egreso?: Prisma.EgresoCreateNestedOneWithoutMovimientosInput
   egresoDetalle?: Prisma.EgresoDetalleCreateNestedOneWithoutMovimientosInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutMovimientosInput
+  baja?: Prisma.BajaCreateNestedOneWithoutMovimientosInput
 }
 
 export type MovimientoKardexUncheckedCreateWithoutItemInput = {
@@ -1025,6 +1101,7 @@ export type MovimientoKardexUncheckedCreateWithoutItemInput = {
   egresoId?: number | null
   egresoDetalleId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1069,6 +1146,7 @@ export type MovimientoKardexCreateWithoutIngresoInput = {
   egreso?: Prisma.EgresoCreateNestedOneWithoutMovimientosInput
   egresoDetalle?: Prisma.EgresoDetalleCreateNestedOneWithoutMovimientosInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutMovimientosInput
+  baja?: Prisma.BajaCreateNestedOneWithoutMovimientosInput
 }
 
 export type MovimientoKardexUncheckedCreateWithoutIngresoInput = {
@@ -1082,6 +1160,7 @@ export type MovimientoKardexUncheckedCreateWithoutIngresoInput = {
   egresoId?: number | null
   egresoDetalleId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1126,6 +1205,7 @@ export type MovimientoKardexCreateWithoutIngresoDetalleInput = {
   egreso?: Prisma.EgresoCreateNestedOneWithoutMovimientosInput
   egresoDetalle?: Prisma.EgresoDetalleCreateNestedOneWithoutMovimientosInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutMovimientosInput
+  baja?: Prisma.BajaCreateNestedOneWithoutMovimientosInput
 }
 
 export type MovimientoKardexUncheckedCreateWithoutIngresoDetalleInput = {
@@ -1139,6 +1219,7 @@ export type MovimientoKardexUncheckedCreateWithoutIngresoDetalleInput = {
   egresoId?: number | null
   egresoDetalleId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1183,6 +1264,7 @@ export type MovimientoKardexCreateWithoutEgresoInput = {
   ingresoDetalle?: Prisma.IngresoDetalleCreateNestedOneWithoutMovimientosInput
   egresoDetalle?: Prisma.EgresoDetalleCreateNestedOneWithoutMovimientosInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutMovimientosInput
+  baja?: Prisma.BajaCreateNestedOneWithoutMovimientosInput
 }
 
 export type MovimientoKardexUncheckedCreateWithoutEgresoInput = {
@@ -1196,6 +1278,7 @@ export type MovimientoKardexUncheckedCreateWithoutEgresoInput = {
   ingresoDetalleId?: number | null
   egresoDetalleId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1240,6 +1323,7 @@ export type MovimientoKardexCreateWithoutEgresoDetalleInput = {
   ingresoDetalle?: Prisma.IngresoDetalleCreateNestedOneWithoutMovimientosInput
   egreso?: Prisma.EgresoCreateNestedOneWithoutMovimientosInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutMovimientosInput
+  baja?: Prisma.BajaCreateNestedOneWithoutMovimientosInput
 }
 
 export type MovimientoKardexUncheckedCreateWithoutEgresoDetalleInput = {
@@ -1253,6 +1337,7 @@ export type MovimientoKardexUncheckedCreateWithoutEgresoDetalleInput = {
   ingresoDetalleId?: number | null
   egresoId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1297,6 +1382,7 @@ export type MovimientoKardexCreateWithoutTraspasoInput = {
   ingresoDetalle?: Prisma.IngresoDetalleCreateNestedOneWithoutMovimientosInput
   egreso?: Prisma.EgresoCreateNestedOneWithoutMovimientosInput
   egresoDetalle?: Prisma.EgresoDetalleCreateNestedOneWithoutMovimientosInput
+  baja?: Prisma.BajaCreateNestedOneWithoutMovimientosInput
 }
 
 export type MovimientoKardexUncheckedCreateWithoutTraspasoInput = {
@@ -1310,6 +1396,7 @@ export type MovimientoKardexUncheckedCreateWithoutTraspasoInput = {
   ingresoDetalleId?: number | null
   egresoId?: number | null
   egresoDetalleId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1341,6 +1428,65 @@ export type MovimientoKardexUpdateManyWithWhereWithoutTraspasoInput = {
   data: Prisma.XOR<Prisma.MovimientoKardexUpdateManyMutationInput, Prisma.MovimientoKardexUncheckedUpdateManyWithoutTraspasoInput>
 }
 
+export type MovimientoKardexCreateWithoutBajaInput = {
+  tipo: $Enums.TipoMovimiento
+  cantidad: runtime.Decimal | runtime.DecimalJsLike | number | string
+  precioUnitario: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fecha: Date | string
+  motivo?: string | null
+  createdAt?: Date | string
+  item: Prisma.ItemCreateNestedOneWithoutMovimientosInput
+  almacen: Prisma.AlmacenCreateNestedOneWithoutMovimientosInput
+  ingreso?: Prisma.IngresoCreateNestedOneWithoutMovimientosInput
+  ingresoDetalle?: Prisma.IngresoDetalleCreateNestedOneWithoutMovimientosInput
+  egreso?: Prisma.EgresoCreateNestedOneWithoutMovimientosInput
+  egresoDetalle?: Prisma.EgresoDetalleCreateNestedOneWithoutMovimientosInput
+  traspaso?: Prisma.TraspasoCreateNestedOneWithoutMovimientosInput
+}
+
+export type MovimientoKardexUncheckedCreateWithoutBajaInput = {
+  id?: number
+  tipo: $Enums.TipoMovimiento
+  itemId: number
+  almacenId: number
+  cantidad: runtime.Decimal | runtime.DecimalJsLike | number | string
+  precioUnitario: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ingresoId?: number | null
+  ingresoDetalleId?: number | null
+  egresoId?: number | null
+  egresoDetalleId?: number | null
+  traspasoId?: number | null
+  fecha: Date | string
+  motivo?: string | null
+  createdAt?: Date | string
+}
+
+export type MovimientoKardexCreateOrConnectWithoutBajaInput = {
+  where: Prisma.MovimientoKardexWhereUniqueInput
+  create: Prisma.XOR<Prisma.MovimientoKardexCreateWithoutBajaInput, Prisma.MovimientoKardexUncheckedCreateWithoutBajaInput>
+}
+
+export type MovimientoKardexCreateManyBajaInputEnvelope = {
+  data: Prisma.MovimientoKardexCreateManyBajaInput | Prisma.MovimientoKardexCreateManyBajaInput[]
+  skipDuplicates?: boolean
+}
+
+export type MovimientoKardexUpsertWithWhereUniqueWithoutBajaInput = {
+  where: Prisma.MovimientoKardexWhereUniqueInput
+  update: Prisma.XOR<Prisma.MovimientoKardexUpdateWithoutBajaInput, Prisma.MovimientoKardexUncheckedUpdateWithoutBajaInput>
+  create: Prisma.XOR<Prisma.MovimientoKardexCreateWithoutBajaInput, Prisma.MovimientoKardexUncheckedCreateWithoutBajaInput>
+}
+
+export type MovimientoKardexUpdateWithWhereUniqueWithoutBajaInput = {
+  where: Prisma.MovimientoKardexWhereUniqueInput
+  data: Prisma.XOR<Prisma.MovimientoKardexUpdateWithoutBajaInput, Prisma.MovimientoKardexUncheckedUpdateWithoutBajaInput>
+}
+
+export type MovimientoKardexUpdateManyWithWhereWithoutBajaInput = {
+  where: Prisma.MovimientoKardexScalarWhereInput
+  data: Prisma.XOR<Prisma.MovimientoKardexUpdateManyMutationInput, Prisma.MovimientoKardexUncheckedUpdateManyWithoutBajaInput>
+}
+
 export type MovimientoKardexCreateManyAlmacenInput = {
   id?: number
   tipo: $Enums.TipoMovimiento
@@ -1352,6 +1498,7 @@ export type MovimientoKardexCreateManyAlmacenInput = {
   egresoId?: number | null
   egresoDetalleId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1370,6 +1517,7 @@ export type MovimientoKardexUpdateWithoutAlmacenInput = {
   egreso?: Prisma.EgresoUpdateOneWithoutMovimientosNestedInput
   egresoDetalle?: Prisma.EgresoDetalleUpdateOneWithoutMovimientosNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutMovimientosNestedInput
+  baja?: Prisma.BajaUpdateOneWithoutMovimientosNestedInput
 }
 
 export type MovimientoKardexUncheckedUpdateWithoutAlmacenInput = {
@@ -1383,6 +1531,7 @@ export type MovimientoKardexUncheckedUpdateWithoutAlmacenInput = {
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1399,6 +1548,7 @@ export type MovimientoKardexUncheckedUpdateManyWithoutAlmacenInput = {
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1415,6 +1565,7 @@ export type MovimientoKardexCreateManyItemInput = {
   egresoId?: number | null
   egresoDetalleId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1433,6 +1584,7 @@ export type MovimientoKardexUpdateWithoutItemInput = {
   egreso?: Prisma.EgresoUpdateOneWithoutMovimientosNestedInput
   egresoDetalle?: Prisma.EgresoDetalleUpdateOneWithoutMovimientosNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutMovimientosNestedInput
+  baja?: Prisma.BajaUpdateOneWithoutMovimientosNestedInput
 }
 
 export type MovimientoKardexUncheckedUpdateWithoutItemInput = {
@@ -1446,6 +1598,7 @@ export type MovimientoKardexUncheckedUpdateWithoutItemInput = {
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1462,6 +1615,7 @@ export type MovimientoKardexUncheckedUpdateManyWithoutItemInput = {
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1478,6 +1632,7 @@ export type MovimientoKardexCreateManyIngresoInput = {
   egresoId?: number | null
   egresoDetalleId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1496,6 +1651,7 @@ export type MovimientoKardexUpdateWithoutIngresoInput = {
   egreso?: Prisma.EgresoUpdateOneWithoutMovimientosNestedInput
   egresoDetalle?: Prisma.EgresoDetalleUpdateOneWithoutMovimientosNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutMovimientosNestedInput
+  baja?: Prisma.BajaUpdateOneWithoutMovimientosNestedInput
 }
 
 export type MovimientoKardexUncheckedUpdateWithoutIngresoInput = {
@@ -1509,6 +1665,7 @@ export type MovimientoKardexUncheckedUpdateWithoutIngresoInput = {
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1525,6 +1682,7 @@ export type MovimientoKardexUncheckedUpdateManyWithoutIngresoInput = {
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1541,6 +1699,7 @@ export type MovimientoKardexCreateManyIngresoDetalleInput = {
   egresoId?: number | null
   egresoDetalleId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1559,6 +1718,7 @@ export type MovimientoKardexUpdateWithoutIngresoDetalleInput = {
   egreso?: Prisma.EgresoUpdateOneWithoutMovimientosNestedInput
   egresoDetalle?: Prisma.EgresoDetalleUpdateOneWithoutMovimientosNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutMovimientosNestedInput
+  baja?: Prisma.BajaUpdateOneWithoutMovimientosNestedInput
 }
 
 export type MovimientoKardexUncheckedUpdateWithoutIngresoDetalleInput = {
@@ -1572,6 +1732,7 @@ export type MovimientoKardexUncheckedUpdateWithoutIngresoDetalleInput = {
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1588,6 +1749,7 @@ export type MovimientoKardexUncheckedUpdateManyWithoutIngresoDetalleInput = {
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1604,6 +1766,7 @@ export type MovimientoKardexCreateManyEgresoInput = {
   ingresoDetalleId?: number | null
   egresoDetalleId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1622,6 +1785,7 @@ export type MovimientoKardexUpdateWithoutEgresoInput = {
   ingresoDetalle?: Prisma.IngresoDetalleUpdateOneWithoutMovimientosNestedInput
   egresoDetalle?: Prisma.EgresoDetalleUpdateOneWithoutMovimientosNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutMovimientosNestedInput
+  baja?: Prisma.BajaUpdateOneWithoutMovimientosNestedInput
 }
 
 export type MovimientoKardexUncheckedUpdateWithoutEgresoInput = {
@@ -1635,6 +1799,7 @@ export type MovimientoKardexUncheckedUpdateWithoutEgresoInput = {
   ingresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1651,6 +1816,7 @@ export type MovimientoKardexUncheckedUpdateManyWithoutEgresoInput = {
   ingresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1667,6 +1833,7 @@ export type MovimientoKardexCreateManyEgresoDetalleInput = {
   ingresoDetalleId?: number | null
   egresoId?: number | null
   traspasoId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1685,6 +1852,7 @@ export type MovimientoKardexUpdateWithoutEgresoDetalleInput = {
   ingresoDetalle?: Prisma.IngresoDetalleUpdateOneWithoutMovimientosNestedInput
   egreso?: Prisma.EgresoUpdateOneWithoutMovimientosNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutMovimientosNestedInput
+  baja?: Prisma.BajaUpdateOneWithoutMovimientosNestedInput
 }
 
 export type MovimientoKardexUncheckedUpdateWithoutEgresoDetalleInput = {
@@ -1698,6 +1866,7 @@ export type MovimientoKardexUncheckedUpdateWithoutEgresoDetalleInput = {
   ingresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1714,6 +1883,7 @@ export type MovimientoKardexUncheckedUpdateManyWithoutEgresoDetalleInput = {
   ingresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1730,6 +1900,7 @@ export type MovimientoKardexCreateManyTraspasoInput = {
   ingresoDetalleId?: number | null
   egresoId?: number | null
   egresoDetalleId?: number | null
+  bajaId?: number | null
   fecha: Date | string
   motivo?: string | null
   createdAt?: Date | string
@@ -1748,6 +1919,7 @@ export type MovimientoKardexUpdateWithoutTraspasoInput = {
   ingresoDetalle?: Prisma.IngresoDetalleUpdateOneWithoutMovimientosNestedInput
   egreso?: Prisma.EgresoUpdateOneWithoutMovimientosNestedInput
   egresoDetalle?: Prisma.EgresoDetalleUpdateOneWithoutMovimientosNestedInput
+  baja?: Prisma.BajaUpdateOneWithoutMovimientosNestedInput
 }
 
 export type MovimientoKardexUncheckedUpdateWithoutTraspasoInput = {
@@ -1761,6 +1933,7 @@ export type MovimientoKardexUncheckedUpdateWithoutTraspasoInput = {
   ingresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1777,6 +1950,74 @@ export type MovimientoKardexUncheckedUpdateManyWithoutTraspasoInput = {
   ingresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bajaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type MovimientoKardexCreateManyBajaInput = {
+  id?: number
+  tipo: $Enums.TipoMovimiento
+  itemId: number
+  almacenId: number
+  cantidad: runtime.Decimal | runtime.DecimalJsLike | number | string
+  precioUnitario: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ingresoId?: number | null
+  ingresoDetalleId?: number | null
+  egresoId?: number | null
+  egresoDetalleId?: number | null
+  traspasoId?: number | null
+  fecha: Date | string
+  motivo?: string | null
+  createdAt?: Date | string
+}
+
+export type MovimientoKardexUpdateWithoutBajaInput = {
+  tipo?: Prisma.EnumTipoMovimientoFieldUpdateOperationsInput | $Enums.TipoMovimiento
+  cantidad?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  precioUnitario?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  item?: Prisma.ItemUpdateOneRequiredWithoutMovimientosNestedInput
+  almacen?: Prisma.AlmacenUpdateOneRequiredWithoutMovimientosNestedInput
+  ingreso?: Prisma.IngresoUpdateOneWithoutMovimientosNestedInput
+  ingresoDetalle?: Prisma.IngresoDetalleUpdateOneWithoutMovimientosNestedInput
+  egreso?: Prisma.EgresoUpdateOneWithoutMovimientosNestedInput
+  egresoDetalle?: Prisma.EgresoDetalleUpdateOneWithoutMovimientosNestedInput
+  traspaso?: Prisma.TraspasoUpdateOneWithoutMovimientosNestedInput
+}
+
+export type MovimientoKardexUncheckedUpdateWithoutBajaInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tipo?: Prisma.EnumTipoMovimientoFieldUpdateOperationsInput | $Enums.TipoMovimiento
+  itemId?: Prisma.IntFieldUpdateOperationsInput | number
+  almacenId?: Prisma.IntFieldUpdateOperationsInput | number
+  cantidad?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  precioUnitario?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ingresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ingresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type MovimientoKardexUncheckedUpdateManyWithoutBajaInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tipo?: Prisma.EnumTipoMovimientoFieldUpdateOperationsInput | $Enums.TipoMovimiento
+  itemId?: Prisma.IntFieldUpdateOperationsInput | number
+  almacenId?: Prisma.IntFieldUpdateOperationsInput | number
+  cantidad?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  precioUnitario?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ingresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ingresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  egresoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  egresoDetalleId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   motivo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1796,6 +2037,7 @@ export type MovimientoKardexSelect<ExtArgs extends runtime.Types.Extensions.Inte
   egresoId?: boolean
   egresoDetalleId?: boolean
   traspasoId?: boolean
+  bajaId?: boolean
   fecha?: boolean
   motivo?: boolean
   createdAt?: boolean
@@ -1806,6 +2048,7 @@ export type MovimientoKardexSelect<ExtArgs extends runtime.Types.Extensions.Inte
   egreso?: boolean | Prisma.MovimientoKardex$egresoArgs<ExtArgs>
   egresoDetalle?: boolean | Prisma.MovimientoKardex$egresoDetalleArgs<ExtArgs>
   traspaso?: boolean | Prisma.MovimientoKardex$traspasoArgs<ExtArgs>
+  baja?: boolean | Prisma.MovimientoKardex$bajaArgs<ExtArgs>
 }, ExtArgs["result"]["movimientoKardex"]>
 
 export type MovimientoKardexSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1820,6 +2063,7 @@ export type MovimientoKardexSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   egresoId?: boolean
   egresoDetalleId?: boolean
   traspasoId?: boolean
+  bajaId?: boolean
   fecha?: boolean
   motivo?: boolean
   createdAt?: boolean
@@ -1830,6 +2074,7 @@ export type MovimientoKardexSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   egreso?: boolean | Prisma.MovimientoKardex$egresoArgs<ExtArgs>
   egresoDetalle?: boolean | Prisma.MovimientoKardex$egresoDetalleArgs<ExtArgs>
   traspaso?: boolean | Prisma.MovimientoKardex$traspasoArgs<ExtArgs>
+  baja?: boolean | Prisma.MovimientoKardex$bajaArgs<ExtArgs>
 }, ExtArgs["result"]["movimientoKardex"]>
 
 export type MovimientoKardexSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1844,6 +2089,7 @@ export type MovimientoKardexSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   egresoId?: boolean
   egresoDetalleId?: boolean
   traspasoId?: boolean
+  bajaId?: boolean
   fecha?: boolean
   motivo?: boolean
   createdAt?: boolean
@@ -1854,6 +2100,7 @@ export type MovimientoKardexSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   egreso?: boolean | Prisma.MovimientoKardex$egresoArgs<ExtArgs>
   egresoDetalle?: boolean | Prisma.MovimientoKardex$egresoDetalleArgs<ExtArgs>
   traspaso?: boolean | Prisma.MovimientoKardex$traspasoArgs<ExtArgs>
+  baja?: boolean | Prisma.MovimientoKardex$bajaArgs<ExtArgs>
 }, ExtArgs["result"]["movimientoKardex"]>
 
 export type MovimientoKardexSelectScalar = {
@@ -1868,12 +2115,13 @@ export type MovimientoKardexSelectScalar = {
   egresoId?: boolean
   egresoDetalleId?: boolean
   traspasoId?: boolean
+  bajaId?: boolean
   fecha?: boolean
   motivo?: boolean
   createdAt?: boolean
 }
 
-export type MovimientoKardexOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tipo" | "itemId" | "almacenId" | "cantidad" | "precioUnitario" | "ingresoId" | "ingresoDetalleId" | "egresoId" | "egresoDetalleId" | "traspasoId" | "fecha" | "motivo" | "createdAt", ExtArgs["result"]["movimientoKardex"]>
+export type MovimientoKardexOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tipo" | "itemId" | "almacenId" | "cantidad" | "precioUnitario" | "ingresoId" | "ingresoDetalleId" | "egresoId" | "egresoDetalleId" | "traspasoId" | "bajaId" | "fecha" | "motivo" | "createdAt", ExtArgs["result"]["movimientoKardex"]>
 export type MovimientoKardexInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
@@ -1882,6 +2130,7 @@ export type MovimientoKardexInclude<ExtArgs extends runtime.Types.Extensions.Int
   egreso?: boolean | Prisma.MovimientoKardex$egresoArgs<ExtArgs>
   egresoDetalle?: boolean | Prisma.MovimientoKardex$egresoDetalleArgs<ExtArgs>
   traspaso?: boolean | Prisma.MovimientoKardex$traspasoArgs<ExtArgs>
+  baja?: boolean | Prisma.MovimientoKardex$bajaArgs<ExtArgs>
 }
 export type MovimientoKardexIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
@@ -1891,6 +2140,7 @@ export type MovimientoKardexIncludeCreateManyAndReturn<ExtArgs extends runtime.T
   egreso?: boolean | Prisma.MovimientoKardex$egresoArgs<ExtArgs>
   egresoDetalle?: boolean | Prisma.MovimientoKardex$egresoDetalleArgs<ExtArgs>
   traspaso?: boolean | Prisma.MovimientoKardex$traspasoArgs<ExtArgs>
+  baja?: boolean | Prisma.MovimientoKardex$bajaArgs<ExtArgs>
 }
 export type MovimientoKardexIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
@@ -1900,6 +2150,7 @@ export type MovimientoKardexIncludeUpdateManyAndReturn<ExtArgs extends runtime.T
   egreso?: boolean | Prisma.MovimientoKardex$egresoArgs<ExtArgs>
   egresoDetalle?: boolean | Prisma.MovimientoKardex$egresoDetalleArgs<ExtArgs>
   traspaso?: boolean | Prisma.MovimientoKardex$traspasoArgs<ExtArgs>
+  baja?: boolean | Prisma.MovimientoKardex$bajaArgs<ExtArgs>
 }
 
 export type $MovimientoKardexPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1912,6 +2163,7 @@ export type $MovimientoKardexPayload<ExtArgs extends runtime.Types.Extensions.In
     egreso: Prisma.$EgresoPayload<ExtArgs> | null
     egresoDetalle: Prisma.$EgresoDetallePayload<ExtArgs> | null
     traspaso: Prisma.$TraspasoPayload<ExtArgs> | null
+    baja: Prisma.$BajaPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1930,6 +2182,13 @@ export type $MovimientoKardexPayload<ExtArgs extends runtime.Types.Extensions.In
      * apunta al ingreso portador (`Ingreso.traspasoId`).
      */
     traspasoId: number | null
+    /**
+     * Movimiento de una BAJA DE BIENES: siempre SALIDA (reusa el tipo, como el
+     * traspaso reusa ENTRADA/SALIDA) — `KardexService.signo` y el `SIGNO` del
+     * cierre de gestion ya resuelven `SALIDA` a -1 sin mirar este campo, asi que
+     * no hizo falta un TipoMovimiento nuevo ni tocar esas dos funciones.
+     */
+    bajaId: number | null
     /**
      * Fecha del movimiento (la del documento; para el ingreso, su fechaRemision).
      */
@@ -2337,6 +2596,7 @@ export interface Prisma__MovimientoKardexClient<T, Null = never, ExtArgs extends
   egreso<T extends Prisma.MovimientoKardex$egresoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MovimientoKardex$egresoArgs<ExtArgs>>): Prisma.Prisma__EgresoClient<runtime.Types.Result.GetResult<Prisma.$EgresoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   egresoDetalle<T extends Prisma.MovimientoKardex$egresoDetalleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MovimientoKardex$egresoDetalleArgs<ExtArgs>>): Prisma.Prisma__EgresoDetalleClient<runtime.Types.Result.GetResult<Prisma.$EgresoDetallePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   traspaso<T extends Prisma.MovimientoKardex$traspasoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MovimientoKardex$traspasoArgs<ExtArgs>>): Prisma.Prisma__TraspasoClient<runtime.Types.Result.GetResult<Prisma.$TraspasoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  baja<T extends Prisma.MovimientoKardex$bajaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MovimientoKardex$bajaArgs<ExtArgs>>): Prisma.Prisma__BajaClient<runtime.Types.Result.GetResult<Prisma.$BajaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2377,6 +2637,7 @@ export interface MovimientoKardexFieldRefs {
   readonly egresoId: Prisma.FieldRef<"MovimientoKardex", 'Int'>
   readonly egresoDetalleId: Prisma.FieldRef<"MovimientoKardex", 'Int'>
   readonly traspasoId: Prisma.FieldRef<"MovimientoKardex", 'Int'>
+  readonly bajaId: Prisma.FieldRef<"MovimientoKardex", 'Int'>
   readonly fecha: Prisma.FieldRef<"MovimientoKardex", 'DateTime'>
   readonly motivo: Prisma.FieldRef<"MovimientoKardex", 'String'>
   readonly createdAt: Prisma.FieldRef<"MovimientoKardex", 'DateTime'>
@@ -2873,6 +3134,25 @@ export type MovimientoKardex$traspasoArgs<ExtArgs extends runtime.Types.Extensio
    */
   include?: Prisma.TraspasoInclude<ExtArgs> | null
   where?: Prisma.TraspasoWhereInput
+}
+
+/**
+ * MovimientoKardex.baja
+ */
+export type MovimientoKardex$bajaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Baja
+   */
+  select?: Prisma.BajaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Baja
+   */
+  omit?: Prisma.BajaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BajaInclude<ExtArgs> | null
+  where?: Prisma.BajaWhereInput
 }
 
 /**

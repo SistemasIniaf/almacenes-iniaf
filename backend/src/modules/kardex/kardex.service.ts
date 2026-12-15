@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { ETIQUETA_CAUSAL_BAJA } from '../../common/bajas/etiqueta-causal';
 import {
   gestionDe,
   inicioDeGestion,
@@ -164,6 +165,17 @@ export class KardexService {
           almacenOrigen: { select: { abreviatura: true } },
         },
       },
+      // Una BAJA DE BIENES tambien manda sobre el ingreso: es una SALIDA que
+      // reusa el tipo pero no viene de ningun egreso (ver `MovimientoKardex.bajaId`).
+      baja: {
+        select: {
+          id: true,
+          numero: true,
+          gestion: true,
+          causal: true,
+          almacen: { select: { abreviatura: true } },
+        },
+      },
       ingresoDetalle: {
         select: {
           id: true,
@@ -218,6 +230,11 @@ export class KardexService {
             m.traspaso?.numero,
             m.traspaso?.gestion,
             m.traspaso?.almacenOrigen.abreviatura,
+          ) ??
+          refDocumento(
+            m.baja?.numero,
+            m.baja?.gestion,
+            m.baja?.almacen.abreviatura,
           ) ??
           refDocumento(
             m.ingreso?.numero,
@@ -355,6 +372,14 @@ export class KardexService {
           almacenDestino: { select: { nombre: true } },
         },
       },
+      baja: {
+        select: {
+          numero: true,
+          gestion: true,
+          causal: true,
+          almacen: { select: { abreviatura: true } },
+        },
+      },
       ingresoDetalle: {
         select: {
           ingreso: {
@@ -458,30 +483,38 @@ export class KardexService {
                 m.traspaso.gestion,
                 m.traspaso.almacenOrigen.abreviatura,
               )
-            : m.ingreso
+            : m.baja
               ? formatearNumero(
-                  m.ingreso.numero,
-                  m.ingreso.gestion,
-                  m.ingreso.almacen.abreviatura,
+                  m.baja.numero,
+                  m.baja.gestion,
+                  m.baja.almacen.abreviatura,
                 )
-              : formatearNumero(
-                  m.egreso?.numero,
-                  m.egreso?.gestion,
-                  m.egreso?.almacen.abreviatura,
-                );
+              : m.ingreso
+                ? formatearNumero(
+                    m.ingreso.numero,
+                    m.ingreso.gestion,
+                    m.ingreso.almacen.abreviatura,
+                  )
+                : formatearNumero(
+                    m.egreso?.numero,
+                    m.egreso?.gestion,
+                    m.egreso?.almacen.abreviatura,
+                  );
 
-          // "I" / "E" como en el reporte anterior, mas "R" para la REVERSION
-          // y "T" para el TRASPASO. Sin la "R" la reversion de un egreso se
-          // imprimia como "E" con la cantidad en la columna ENTRADA, que se lee
-          // como un error.
+          // "I" / "E" como en el reporte anterior, mas "R" para la REVERSION,
+          // "T" para el TRASPASO y "B" para la BAJA DE BIENES. Sin la "R" la
+          // reversion de un egreso se imprimia como "E" con la cantidad en la
+          // columna ENTRADA, que se lee como un error.
           const origen =
             m.tipo === TipoMovimiento.REVERSION
               ? 'R'
               : m.traspaso
                 ? 'T'
-                : m.ingresoId != null
-                  ? 'I'
-                  : 'E';
+                : m.baja
+                  ? 'B'
+                  : m.ingresoId != null
+                    ? 'I'
+                    : 'E';
 
           // De quien vino (entrada) o a quien fue (salida). La REVERSION suma
           // ademas su motivo: es lo unico que explica por que el renglon existe,
@@ -490,13 +523,15 @@ export class KardexService {
             ? signo > 0
               ? `DESDE ${m.traspaso.almacenOrigen.nombre}`
               : `A ${m.traspaso.almacenDestino.nombre}`
-            : m.ingreso?.saldoInicial
-              ? 'SALDO INICIAL (SISTEMA ANTERIOR)'
-              : m.ingreso
-                ? (m.ingreso.proveedor?.nombre ?? '—')
-                : m.egreso
-                  ? `${m.egreso.unidadVersion.sigla} / ${m.egreso.solicitante.nombre}`
-                  : '—';
+            : m.baja
+              ? `BAJA: ${ETIQUETA_CAUSAL_BAJA[m.baja.causal].toUpperCase()}`
+              : m.ingreso?.saldoInicial
+                ? 'SALDO INICIAL (SISTEMA ANTERIOR)'
+                : m.ingreso
+                  ? (m.ingreso.proveedor?.nombre ?? '—')
+                  : m.egreso
+                    ? `${m.egreso.unidadVersion.sigla} / ${m.egreso.solicitante.nombre}`
+                    : '—';
           const detalle =
             m.tipo === TipoMovimiento.REVERSION
               ? `REVERSIÓN · ${contraparte}${m.motivo ? ` (${m.motivo})` : ''}`

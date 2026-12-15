@@ -79,6 +79,10 @@ export const PERMISOS = {
     "aprobador",
     "autorizador_almacen",
   ],
+  /** Configurar el mínimo/máximo de un ítem en un almacén (2026-12-15, Art.
+   * 5.4 del Manual de Administración de Almacenes): mismo criterio que
+   * Ingresos/Bajas/Conteos — rutina del almacén, no un cambio estructural. */
+  stockLimitesEscribir: ["super_admin", "admin", "responsable_almacen"],
   /** Traspasos entre almacenes (2026-10-29, versión mínima): REGISTRAR es solo
    * del super_admin — es un cambio estructural, como cerrar un almacén. Los
    * leen además admin, y el responsable y el observador de los almacenes que
@@ -90,6 +94,29 @@ export const PERMISOS = {
     "observador_almacen",
   ],
   traspasosEscribir: ["super_admin"],
+
+  /** Bajas de bienes (2026-12-14, Capítulo VI del Manual de Administración de
+   * Almacenes): escritura super_admin/admin/responsable_almacen — mismo
+   * criterio que Ingresos, es rutina del almacén, no un cambio estructural
+   * como un Traspaso. Lectura además para observador_almacen (auditoría). */
+  bajasLeer: [
+    "super_admin",
+    "admin",
+    "responsable_almacen",
+    "observador_almacen",
+  ],
+  bajasEscribir: ["super_admin", "admin", "responsable_almacen"],
+
+  /** Conteo Físico de inventario (2026-12-15, Art. 119 D.S. 0181): mismo
+   * criterio que Ingresos/Bajas — es rutina del almacén, no un cambio
+   * estructural. Lectura además para observador_almacen. */
+  conteosFisicosLeer: [
+    "super_admin",
+    "admin",
+    "responsable_almacen",
+    "observador_almacen",
+  ],
+  conteosFisicosEscribir: ["super_admin", "admin", "responsable_almacen"],
 
   kardexLeer: [
     "super_admin",

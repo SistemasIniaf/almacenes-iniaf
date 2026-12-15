@@ -1,8 +1,117 @@
 # Pendientes del sistema
 
-Lista viva de lo que falta, en el orden en que conviene hacerlo. Actualizada al 2026-11-16.
+Lista viva de lo que falta, en el orden en que conviene hacerlo. Actualizada al 2026-12-15.
 El detalle de cada decisión está en `CLAUDE.md` y en `docs/decisiones-*.md`; acá va solo **qué
 falta y qué lo bloquea**.
+
+## 0. Cumplimiento normativo (Manual de Administración de Almacenes, abril 2018)
+
+Análisis del 2026-12-14: se cotejó el sistema contra el **Manual de Administración de Almacenes**
+(aprobado por Resolución, abril 2018 — la norma interna vigente, no el manual del sistema
+anterior) cláusula por cláusula. El circuito de ingresos/egresos/kardex/reportes cumple y en
+varios puntos excede el mínimo exigido (lotes + fuente, reserva, trazabilidad de titulares). Los
+cuatro puntos detectados (§0.1-0.4) ya se construyeron, con sus pruebas por API sobre copias de la
+base — el 2026-12-15 se cerró el último, incluida la decisión que quedaba abierta sobre el cierre
+de gestión (**ahora exige el conteo físico**, en vez de tramitar una actualización del manual que
+lo elimine). Solo quedan los puntos menores de §0.5 por verificar.
+
+### 0.1 Baja de Bienes (Capítulo VI) — HECHO (2026-12-14)
+
+Backend `modules/bajas/`, frontend `features/bajas/` (`/bajas`, `/bajas/nuevo`, `/bajas/:id`).
+Detalle completo de las decisiones en `CLAUDE.md` §BAJA DE BIENES. Resumen:
+
+- Un módulo único con `causal` (enum `CausalBaja`, las 5 del manual) + `respaldo` (texto libre:
+  Nº de Resolución, de acta, de denuncia...) + `motivo` narrativo — **no** un flujo interno con
+  pasos y campos propios por causal (se descartó: esos trámites ya pasan por otras áreas).
+- Registra el trámite YA RESUELTO afuera; no lo tramita el sistema.
+- Solo descuenta saldo (no crea lote en ningún lado) y reusa `TipoMovimiento.SALIDA` del Kardex
+  con un `bajaId` propio — sin tipo de movimiento nuevo.
+- Registrar: `responsable_almacen` del almacén + `admin` + `super_admin` (no solo `super_admin`,
+  a diferencia de Traspasos: es rutina del almacén, no un cambio estructural).
+- Solo se da de baja lo DISPONIBLE (misma regla que egresos/traspasos).
+- Correlativo propio por almacén + gestión, formato `LPZ-00001-2026`. Origen **«B»** en el Kardex.
+- Sin PDF propio en esta entrega (el listado + la ficha + el Kardex alcanzan para auditar).
+
+**Pendiente, si el encargado lo pide más adelante**:
+- [ ] PDF de acta/comprobante de la baja.
+- [ ] **Materiales usados (6.8)**: toners vacíos, llantas usadas — es un trámite de destrucción
+      física SIN movimiento de stock (ya fueron consumidos/egresados antes), así que no encaja en
+      este módulo tal como está. Si hace falta dejar rastro en el sistema, sería un registro aparte
+      sin impacto en Kardex.
+- [ ] **Hurto/robo/pérdida (6.5)**: el "reingreso del bien repuesto" (cuando la aseguradora o el
+      responsable sustituye lo perdido) hoy se resolvería como un Ingreso nuevo y corriente —
+      confirmar con el encargado si alcanza o si conviene alguna marca que los vincule.
+
+### 0.2 Inventario físico periódico y de cierre (5.1, 5.2, 3.2.i, 3.2.n) — HECHO (2026-12-15)
+
+El manual exige recuentos físicos periódicos, planificados y sorpresivos (Art. 119 D.S. 0181), y
+que el cierre de gestión incluya "inventario final físico" con acta de verificación del conteo.
+Hasta el 2026-11-16 el cierre salía **solo del Kardex, sin recuento** — ver `CLAUDE.md` §CIERRE DE
+GESTIÓN. El 2026-12-15 se construyó el módulo de conteo y **además** se decidió que el cierre lo
+exija: ya no es solo una brecha reglamentaria documentada, el sistema la cierra.
+
+Backend `modules/conteos-fisicos/`, frontend `features/conteos-fisicos/`. Detalle completo en
+`CLAUDE.md` §CONTEO FÍSICO y §CIERRE DE GESTIÓN. Resumen:
+- Por ÍTEM (no por lote): compara `cantidadSistema` (congelada al registrar) contra
+  `cantidadFisica`. Puramente diagnóstico — no mueve stock ni Kardex.
+- Parcial: se arman las líneas agregando ítems uno por uno, no hace falta el almacén entero.
+- Registrar: `responsable_almacen` + `admin` + `super_admin`, mismo criterio que Ingresos/Bajas.
+- **El cierre de gestión EXIGE al menos un conteo de esa gestión** (validación de existencia, no de
+  cobertura total del catálogo): `CierresService.tieneConteoFisico`, 409 si falta, expuesto en
+  `GET /cierres/estado` como `faltaConteo` y visible en la pantalla de Cierres con enlace directo a
+  registrar el conteo.
+- Verificado por API (ingreso de prueba, conteo con faltante y sobrante, las 5 validaciones de
+  alta, scope y rol, y el ciclo completo bloquear→registrar conteo→cerrar).
+
+### 0.3 Faltantes y Sobrantes (5.3) — resuelto con lo ya construido (2026-12-15)
+
+La norma pide un circuito concreto, y con el Conteo Físico + Baja + el reingreso quedó cubierto:
+- **Faltante**: desde la ficha del conteo, un atajo abre `/bajas/nuevo` con el ítem y la referencia
+  al conteo precargados — el usuario elige causal y lote y confirma. Reusa la Baja ya construida.
+- **Sobrante**: desde la ficha del conteo, el diálogo «Reingresar sobrante» crea un Ingreso real
+  **a valor Bs 0,00** (`POST /conteos-fisicos/:id/reingresar-sobrante`), con `"REINGRESO"` en la
+  observación del lote — igual criterio que pide el manual, adaptado a que acá el catálogo de
+  ítems es compartido (no se crea un ítem nuevo por cada reingreso, a diferencia del sistema
+  anterior).
+
+**Lo único que queda afuera, y es a propósito**: las **48 horas** que el manual da al encargado
+para reponer un faltante antes de que se formalice, y la comunicación interna de la DAF. Eso es un
+plazo administrativo entre personas, no algo que el sistema deba cronometrar — mismo criterio que
+ya se aplicó en Baja de Bienes (el trámite se resuelve afuera, el sistema registra el resultado).
+
+### 0.4 Stock máximo y mínimo por ítem (5.4) — HECHO (2026-12-15)
+
+El manual obliga a mantener máximo y mínimo por artículo para prevenir interrupciones de
+suministro; el pendiente «ya resuelto» que decía lo contrario en `CLAUDE.md` quedó sin efecto.
+
+Modelo `LimiteStock`, **por ítem + ALMACÉN** (no un valor global — el stock ya es independiente por
+almacén). Vive dentro de `modules/stock/` y `features/stock/`, no en un módulo aparte. Resumen:
+- Los dos campos son opcionales e independientes (se puede fijar solo uno de los dos).
+- Puramente informativo: no bloquea ingresos, egresos ni nada — solo alimenta el aviso.
+- Se configura con una acción «Configurar límites» en la fila del ítem, en la pantalla de Stock
+  (`responsable_almacen` + `admin` + `super_admin`), no en un catálogo aparte.
+- El aviso es un badge «Bajo mínimo» / «Sobre máximo» en Stock + un filtro «Solo bajo mínimo» —
+  ambos solo tienen sentido (y solo aparecen) con un almacén único resuelto en la consulta. **No**
+  se tocaron los reportes oficiales «Estado de almacenes» ni se agregó tarjeta en el Inicio: no se
+  pidieron, quedan como posible siguiente paso.
+- Verificado por API: `bajoMinimo`/`sobreMaximo` en `GET /stock`, el filtro `soloBajoMinimo`
+  (ignorado en silencio sin un almacén único), validación de máximo menor que mínimo, ítem
+  inexistente, limpieza de un límite, y el aislamiento de scope/rol.
+
+### 0.5 Menores — verificar, no bloquean nada
+
+- [ ] El manual excluye del catálogo de "Materiales y Suministros" (grupo 30000) las partidas
+      **31110-31120-31130-31140-31150, 32500, 34120-34130, 34900, 39200, 39300, 39910** (2.1.g).
+      Verificar que el seed (`prisma/data/`) no las deja `seleccionable` para crear ítems de
+      almacén — si están activas, un ítem creado ahí sería, según la norma, de un grupo que no es
+      de almacén.
+- [ ] **Cambio del encargado de almacén** (5.7): el manual pide entrega bajo inventario físico
+      supervisado por el Jefe de Unidad Administrativa al dejar el cargo. El cambio de titular de
+      `responsable_almacen` (2026-12-07) resuelve la cuenta/sesión pero no exige ni registra ese
+      inventario de traspaso — ver si conviene un campo/adjunto opcional en la asignación.
+- [ ] **Comisión de recepción** para bienes que requieren verificación prolongada o técnica
+      especializada (4.2): el Ingreso hoy tiene un solo `responsable_conformidad_id` (una persona);
+      el manual prevé una comisión (varias personas). Caso de borde, bajo impacto.
 
 ## 1. Por construir (en este orden)
 

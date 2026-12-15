@@ -2,6 +2,7 @@ import { api } from "@/lib/api"
 
 import type {
   FilaReporteStock,
+  LimiteStockPayload,
   PartidaStock,
   QueryStock,
   ResultadoStock,
@@ -31,5 +32,11 @@ export async function obtenerReporteStock(
   const { data } = await api.get<FilaReporteStock[]>("/stock/reporte", {
     params: query,
   })
+  return data
+}
+
+/** Fija (o limpia, mandando `null`) el mínimo/máximo de un ítem en un almacén. */
+export async function setLimiteStock(payload: LimiteStockPayload) {
+  const { data } = await api.put("/stock/limite", payload)
   return data
 }

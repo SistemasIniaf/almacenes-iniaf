@@ -51,27 +51,45 @@ function Situacion({ fila }: { fila: EstadoAlmacen }) {
       <BadgeEstado tono="ok">Al día</BadgeEstado>
     )
   }
-  if (fila.pedidosAbiertos.length > 0) {
+  if (fila.pedidosAbiertos.length > 0 || fila.faltaConteo) {
     const n = fila.pedidosAbiertos.length
     return (
       <div className="space-y-1.5">
-        <BadgeEstado tono="alto">
-          {n} {n === 1 ? "pedido sin resolver" : "pedidos sin resolver"}
-        </BadgeEstado>
-        <ul className="space-y-0.5 text-xs text-muted-foreground">
-          {fila.pedidosAbiertos.slice(0, PEDIDOS_A_LA_VISTA).map((p) => (
-            <li key={p.id}>
-              <Link
-                to={`/egresos/${p.id}`}
-                className="font-medium text-foreground underline-offset-2 hover:underline"
-              >
-                {numeroDocumento(p)}
-              </Link>{" "}
-              · {ESTADO_LABEL[p.estado]} · {p.solicitante.nombre}
-            </li>
-          ))}
-          {n > PEDIDOS_A_LA_VISTA && <li>y {n - PEDIDOS_A_LA_VISTA} más…</li>}
-        </ul>
+        {n > 0 && (
+          <BadgeEstado tono="alto">
+            {n} {n === 1 ? "pedido sin resolver" : "pedidos sin resolver"}
+          </BadgeEstado>
+        )}
+        {fila.faltaConteo && (
+          <BadgeEstado tono="alto">Falta el conteo físico</BadgeEstado>
+        )}
+        {n > 0 && (
+          <ul className="space-y-0.5 text-xs text-muted-foreground">
+            {fila.pedidosAbiertos.slice(0, PEDIDOS_A_LA_VISTA).map((p) => (
+              <li key={p.id}>
+                <Link
+                  to={`/egresos/${p.id}`}
+                  className="font-medium text-foreground underline-offset-2 hover:underline"
+                >
+                  {numeroDocumento(p)}
+                </Link>{" "}
+                · {ESTADO_LABEL[p.estado]} · {p.solicitante.nombre}
+              </li>
+            ))}
+            {n > PEDIDOS_A_LA_VISTA && <li>y {n - PEDIDOS_A_LA_VISTA} más…</li>}
+          </ul>
+        )}
+        {fila.faltaConteo && (
+          <div className="text-xs text-muted-foreground">
+            <Link
+              to={`/conteos-fisicos/nuevo?almacenId=${fila.almacen.id}`}
+              className="font-medium text-foreground underline-offset-2 hover:underline"
+            >
+              Registrar el conteo físico
+            </Link>{" "}
+            de la gestión {fila.gestionPendiente}.
+          </div>
+        )}
       </div>
     )
   }
@@ -111,8 +129,10 @@ export function CierresPage() {
         </h1>
         <p className="text-sm text-muted-foreground">
           Cada almacén cierra sus gestiones en orden. Para cerrar, todos los
-          pedidos de esa gestión tienen que estar entregados o desistidos. Una
-          gestión cerrada queda congelada y no se puede reabrir.
+          pedidos de esa gestión tienen que estar entregados o desistidos, y
+          tiene que haber al menos un Conteo Físico registrado de esa gestión
+          (Art. 119 D.S. 0181). Una gestión cerrada queda congelada y no se
+          puede reabrir.
         </p>
       </div>
 
@@ -160,7 +180,7 @@ export function CierresPage() {
               )}
 
               {filas.map((fila) => {
-                const trabado = fila.pedidosAbiertos.length > 0
+                const trabado = fila.pedidosAbiertos.length > 0 || fila.faltaConteo
                 return (
                   <TableRow key={fila.almacen.id} className="align-top">
                     <TableCell className="min-w-56 leading-snug whitespace-normal">
@@ -189,7 +209,7 @@ export function CierresPage() {
                             disabled={trabado}
                             title={
                               trabado
-                                ? "Primero hay que resolver los pedidos de la gestión"
+                                ? "Primero hay que resolver los pedidos y registrar el conteo físico de la gestión"
                                 : undefined
                             }
                             onClick={() => setACerrar(fila)}

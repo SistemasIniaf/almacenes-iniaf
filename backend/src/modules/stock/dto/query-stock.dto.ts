@@ -51,4 +51,15 @@ export class QueryStockDto extends PaginationQueryDto {
   @Transform(toBoolean)
   @IsBoolean()
   conSaldo?: boolean;
+
+  /**
+   * Solo items con `LimiteStock.stockMinimo` fijado y saldo por debajo. Se
+   * ignora en silencio si no hay un almacen UNICO resuelto (`almacenUnico`):
+   * un minimo es por almacen, no tiene sentido compararlo contra una fila que
+   * suma varios.
+   */
+  @IsOptional()
+  @Transform(toBoolean)
+  @IsBoolean()
+  soloBajoMinimo?: boolean;
 }

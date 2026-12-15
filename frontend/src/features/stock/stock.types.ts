@@ -65,6 +65,16 @@ export interface ItemStock {
   partida: PartidaStock
   /** Suma de los saldos de sus lotes. */
   saldoTotal: string
+  /**
+   * Límites del ítem en ESTE almacén (2026-12-15). Llegan solo cuando la
+   * consulta quedó acotada a un único almacén — un límite es por almacén, no
+   * tiene con qué compararse si la fila suma varios (`almacenUnico` del
+   * backend). `null` también cuando nadie configuró un límite para ese ítem.
+   */
+  stockMinimo: string | null
+  stockMaximo: string | null
+  bajoMinimo: boolean
+  sobreMaximo: boolean
   lotes: LoteStock[]
 }
 
@@ -75,6 +85,16 @@ export interface QueryStock extends PaginationQuery {
   partidaId?: number
   /** Por defecto el backend devuelve solo lo que tiene saldo. */
   conSaldo?: boolean
+  /** Solo ítems con mínimo fijado y saldo por debajo. Ídem: solo tiene efecto
+   * con un almacén único resuelto; si no, el backend lo ignora en silencio. */
+  soloBajoMinimo?: boolean
+}
+
+export interface LimiteStockPayload {
+  itemId: number
+  almacenId?: number
+  stockMinimo: number | null
+  stockMaximo: number | null
 }
 
 /**

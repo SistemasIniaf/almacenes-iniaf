@@ -10,10 +10,12 @@ import {
   Printer,
   Search,
   Sheet,
+  SlidersHorizontal,
 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -45,6 +47,7 @@ import { useAlmacenesActivos } from "@/features/almacenes/useAlmacenes"
 import { useAuth } from "@/features/auth/hooks/useAuth"
 import { tienePermiso } from "@/features/auth/lib/permisos"
 import { useFuentesActivas } from "@/features/fuentes-financiamiento/useFuentesFinanciamiento"
+import { LimiteStockDialog } from "@/features/stock/LimiteStockDialog"
 import {
   usePartidasConStock,
   useReporteStock,
@@ -138,13 +141,16 @@ export function StockPage() {
     user?.rol === "observador_almacen"
   const puedeReportar = tienePermiso(user, "reportes")
   const puedeVerKardex = tienePermiso(user, "kardexLeer")
+  const puedeConfigurarLimites = tienePermiso(user, "stockLimitesEscribir")
 
   const { page, pageSize, setPage, setPageSize, resetPage } = usePagination()
   const [busqueda, setBusqueda] = useState("")
   const [almacenId, setAlmacenId] = useState<string>(TODOS)
   const [fuenteId, setFuenteId] = useState<string>(TODOS)
   const [partidaId, setPartidaId] = useState<string>(TODOS)
+  const [soloBajoMinimo, setSoloBajoMinimo] = useState(false)
   const [expandidos, setExpandidos] = useState<Set<number>>(() => new Set())
+  const [limiteDialogo, setLimiteDialogo] = useState<ItemStock | null>(null)
   const busquedaDiferida = useDebouncedValue(busqueda)
 
   // El catálogo de almacenes solo se pide si el selector se va a mostrar: el
@@ -153,6 +159,16 @@ export function StockPage() {
     enabled: veVariosAlmacenes,
   })
   const { data: fuentes = [] } = useFuentesActivas()
+
+  // Un límite es por ALMACÉN: solo hay uno resuelto si el usuario ve uno solo
+  // (su scope fijo) o si, viendo varios, eligió uno en el filtro. Mismo
+  // criterio que decide el backend (`almacenUnico`) para no comparar contra
+  // una fila que suma varios almacenes.
+  const almacenResuelto = veVariosAlmacenes
+    ? almacenId === TODOS
+      ? null
+      : Number(almacenId)
+    : (user?.almacenId ?? null)
 
   const filtrosComunes = {
     q: busquedaDiferida || undefined,
@@ -165,6 +181,8 @@ export function StockPage() {
     pageSize,
     ...filtrosComunes,
     partidaId: partidaId === TODOS ? undefined : Number(partidaId),
+    soloBajoMinimo:
+      soloBajoMinimo && almacenResuelto != null ? true : undefined,
   })
   // El selector se arma con lo que hay en stock bajo los OTROS filtros, así no
   // ofrece partidas que darían una tabla vacía.
@@ -347,6 +365,20 @@ export function StockPage() {
             ))}
           </SelectContent>
         </Select>
+
+        {/* Solo tiene sentido con un almacén único resuelto: un mínimo es por
+            almacén, no contra una fila que suma varios (`almacenResuelto`). */}
+        {almacenResuelto != null && (
+          <label className="flex shrink-0 items-center gap-2 text-sm whitespace-nowrap">
+            <Checkbox
+              checked={soloBajoMinimo}
+              onCheckedChange={(v) =>
+                cambiarFiltro(() => setSoloBajoMinimo(v === true))
+              }
+            />
+            Solo bajo mínimo
+          </label>
+        )}
       </div>
 
       {/* El total de TODO lo filtrado (no de la página), calculado por el
@@ -485,7 +517,25 @@ export function StockPage() {
                         {item.unidadMedida}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
-                        {cantidad(item.saldoTotal)}
+                        <div className="flex flex-col items-end gap-0.5">
+                          <span>{cantidad(item.saldoTotal)}</span>
+                          {item.bajoMinimo && (
+                            <Badge
+                              variant="destructive"
+                              className="text-[10px] font-normal"
+                            >
+                              Bajo mínimo
+                            </Badge>
+                          )}
+                          {item.sobreMaximo && (
+                            <Badge
+                              variant="secondary"
+                              className="text-[10px] font-normal"
+                            >
+                              Sobre máximo
+                            </Badge>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         <Reservado valor={reservadoItem(item)} />
@@ -522,6 +572,15 @@ export function StockPage() {
                                     : `&almacen=${almacenId}`)
                               )
                             }
+                          />
+                        )}
+                        {/* Solo con un almacén único resuelto: configurar un
+                            límite necesita saber para cuál almacén es. */}
+                        {puedeConfigurarLimites && almacenResuelto != null && (
+                          <IconAction
+                            icono={SlidersHorizontal}
+                            etiqueta="Configurar límites"
+                            onClick={() => setLimiteDialogo(item)}
                           />
                         )}
                       </TableCell>
@@ -662,6 +721,14 @@ export function StockPage() {
           onPageChange={setPage}
           onPageSizeChange={setPageSize}
           entidad="ítems"
+        />
+      )}
+
+      {limiteDialogo && almacenResuelto != null && (
+        <LimiteStockDialog
+          item={limiteDialogo}
+          almacenId={almacenResuelto}
+          onClose={() => setLimiteDialogo(null)}
         />
       )}
     </div>

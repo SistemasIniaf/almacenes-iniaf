@@ -74,6 +74,11 @@ export const ModelName = {
   ConfiguracionSistema: 'ConfiguracionSistema',
   Traspaso: 'Traspaso',
   TraspasoDetalle: 'TraspasoDetalle',
+  Baja: 'Baja',
+  BajaDetalle: 'BajaDetalle',
+  ConteoFisico: 'ConteoFisico',
+  ConteoFisicoDetalle: 'ConteoFisicoDetalle',
+  LimiteStock: 'LimiteStock',
   CierreGestion: 'CierreGestion',
   CierreSaldo: 'CierreSaldo'
 } as const
@@ -291,6 +296,7 @@ export const IngresoScalarFieldEnum = {
   motivoAnulacion: 'motivoAnulacion',
   traspasoId: 'traspasoId',
   saldoInicial: 'saldoInicial',
+  conteoFisicoId: 'conteoFisicoId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -326,6 +332,7 @@ export const MovimientoKardexScalarFieldEnum = {
   egresoId: 'egresoId',
   egresoDetalleId: 'egresoDetalleId',
   traspasoId: 'traspasoId',
+  bajaId: 'bajaId',
   fecha: 'fecha',
   motivo: 'motivo',
   createdAt: 'createdAt'
@@ -448,6 +455,75 @@ export const TraspasoDetalleScalarFieldEnum = {
 } as const
 
 export type TraspasoDetalleScalarFieldEnum = (typeof TraspasoDetalleScalarFieldEnum)[keyof typeof TraspasoDetalleScalarFieldEnum]
+
+
+export const BajaScalarFieldEnum = {
+  id: 'id',
+  numero: 'numero',
+  gestion: 'gestion',
+  almacenId: 'almacenId',
+  causal: 'causal',
+  fecha: 'fecha',
+  respaldo: 'respaldo',
+  motivo: 'motivo',
+  registradoPorId: 'registradoPorId',
+  registradoPorAsignacionId: 'registradoPorAsignacionId',
+  createdAt: 'createdAt'
+} as const
+
+export type BajaScalarFieldEnum = (typeof BajaScalarFieldEnum)[keyof typeof BajaScalarFieldEnum]
+
+
+export const BajaDetalleScalarFieldEnum = {
+  id: 'id',
+  bajaId: 'bajaId',
+  ingresoDetalleId: 'ingresoDetalleId',
+  cantidad: 'cantidad',
+  createdAt: 'createdAt'
+} as const
+
+export type BajaDetalleScalarFieldEnum = (typeof BajaDetalleScalarFieldEnum)[keyof typeof BajaDetalleScalarFieldEnum]
+
+
+export const ConteoFisicoScalarFieldEnum = {
+  id: 'id',
+  numero: 'numero',
+  gestion: 'gestion',
+  almacenId: 'almacenId',
+  fecha: 'fecha',
+  observacion: 'observacion',
+  registradoPorId: 'registradoPorId',
+  registradoPorAsignacionId: 'registradoPorAsignacionId',
+  createdAt: 'createdAt'
+} as const
+
+export type ConteoFisicoScalarFieldEnum = (typeof ConteoFisicoScalarFieldEnum)[keyof typeof ConteoFisicoScalarFieldEnum]
+
+
+export const ConteoFisicoDetalleScalarFieldEnum = {
+  id: 'id',
+  conteoId: 'conteoId',
+  itemId: 'itemId',
+  cantidadSistema: 'cantidadSistema',
+  cantidadFisica: 'cantidadFisica',
+  createdAt: 'createdAt'
+} as const
+
+export type ConteoFisicoDetalleScalarFieldEnum = (typeof ConteoFisicoDetalleScalarFieldEnum)[keyof typeof ConteoFisicoDetalleScalarFieldEnum]
+
+
+export const LimiteStockScalarFieldEnum = {
+  id: 'id',
+  almacenId: 'almacenId',
+  itemId: 'itemId',
+  stockMinimo: 'stockMinimo',
+  stockMaximo: 'stockMaximo',
+  actualizadoPorId: 'actualizadoPorId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LimiteStockScalarFieldEnum = (typeof LimiteStockScalarFieldEnum)[keyof typeof LimiteStockScalarFieldEnum]
 
 
 export const CierreGestionScalarFieldEnum = {

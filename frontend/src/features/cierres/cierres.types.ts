@@ -17,6 +17,8 @@ export interface EstadoAlmacen {
   anticipado: boolean
   /** Pedidos de la gestión pendiente sin entregar ni desistir: traban el cierre. */
   pedidosAbiertos: PedidoAbierto[]
+  /** Sin ningún Conteo Físico de esta gestión (2026-12-15): también traba el cierre. */
+  faltaConteo: boolean
 }
 
 export interface PedidoAbierto {

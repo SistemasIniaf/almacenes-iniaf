@@ -65,3 +65,23 @@ export function filtroAlmacen(
   if (!almacenIdPedido) return { almacenId: { in: scope } };
   return { almacenId: { in: scope.filter((id) => id === almacenIdPedido) } };
 }
+
+/**
+ * El almacen UNICO que queda resuelto, cruzando el scope del usuario con lo
+ * pedido en la query — la misma interseccion que hace `filtroAlmacen`, pero
+ * devuelta como un solo id (o `null` si la consulta sigue abarcando varios).
+ *
+ * Lo usa el stock para saber si tiene sentido comparar contra un
+ * `LimiteStock`: un minimo/maximo es por almacen, asi que una fila que suma
+ * VARIOS almacenes (ej. admin mirando "todos") no tiene contra que compararse.
+ */
+export function almacenUnico(
+  scope: number[] | null,
+  almacenIdPedido?: number,
+): number | null {
+  if (scope === null) return almacenIdPedido ?? null;
+  const efectivo = almacenIdPedido
+    ? scope.filter((id) => id === almacenIdPedido)
+    : scope;
+  return efectivo.length === 1 ? efectivo[0] : null;
+}

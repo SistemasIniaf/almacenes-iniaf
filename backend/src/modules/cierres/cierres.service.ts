@@ -162,12 +162,21 @@ export class CierresService {
           pendiente == null
             ? []
             : await this.pedidosAbiertos(this.prisma, almacen.id, pendiente);
+        const faltaConteo =
+          pendiente == null
+            ? false
+            : !(await this.tieneConteoFisico(
+                this.prisma,
+                almacen.id,
+                pendiente,
+              ));
         return {
           almacen,
           ultimaCerrada,
           gestionPendiente: pendiente,
           anticipado: pendiente != null && pendiente === gestionActual,
           pedidosAbiertos,
+          faltaConteo,
         };
       }),
     );
@@ -234,6 +243,24 @@ export class CierresService {
     });
   }
 
+  /**
+   * Si el almacen ya registro al menos un Conteo Fisico de ESTA gestion
+   * (2026-12-15, pedido del usuario: el cierre pasa a exigir el recuento
+   * fisico del Art. 119 D.S. 0181 / 5.1-5.3 del Manual de Administracion de
+   * Almacenes — hasta entonces el cierre salia solo del Kardex, ver
+   * docs/pendientes.md §0.2).
+   *
+   * Es una validacion de EXISTENCIA, no de cobertura: alcanza con que se haya
+   * hecho un conteo (aunque sea parcial, de unos pocos items) en la gestion
+   * que se cierra. Exigir que cubra TODO el catalogo del almacen no lo pidio
+   * el usuario y complicaria el flujo si el stock cambia entre el conteo y el
+   * cierre (un ingreso nuevo agregaria un item nunca contado).
+   */
+  private async tieneConteoFisico(db: Db, almacenId: number, gestion: number) {
+    const n = await db.conteoFisico.count({ where: { almacenId, gestion } });
+    return n > 0;
+  }
+
   // ---------------------------------------------------------------------------
   // Cerrar
   // ---------------------------------------------------------------------------
@@ -285,6 +312,14 @@ export class CierresService {
           throw new ConflictException(
             `No se puede cerrar: hay ${pedidos.length} pedido(s) de la gestión ${pendiente} sin entregar ni desistir ` +
               `(${lista}${pedidos.length > 10 ? '…' : ''}).`,
+          );
+        }
+
+        if (!(await this.tieneConteoFisico(tx, almacen.id, pendiente))) {
+          throw new ConflictException(
+            `No se puede cerrar: el almacén ${almacen.nombre} no tiene registrado ningún Conteo ` +
+              `Físico de la gestión ${pendiente} (lo exige el Art. 119 del D.S. 0181 y el Manual de ` +
+              'Administración de Almacenes). Registrá al menos uno desde «Conteo físico».',
           );
         }
 

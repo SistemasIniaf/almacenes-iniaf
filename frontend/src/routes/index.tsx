@@ -13,6 +13,10 @@ import { ItemsPage } from "@/features/items/ItemsPage"
 import { KardexPage } from "@/features/kardex/KardexPage"
 import { TraspasoFormPage } from "@/features/traspasos/pages/TraspasoFormPage"
 import { TraspasosPage } from "@/features/traspasos/pages/TraspasosPage"
+import { BajaFormPage } from "@/features/bajas/pages/BajaFormPage"
+import { BajasPage } from "@/features/bajas/pages/BajasPage"
+import { ConteoFormPage } from "@/features/conteos-fisicos/pages/ConteoFormPage"
+import { ConteosPage } from "@/features/conteos-fisicos/pages/ConteosPage"
 import { LogosPage } from "@/features/logos/LogosPage"
 import { CierresPage } from "@/features/cierres/CierresPage"
 import { ExistenciasScipaPage } from "@/features/scipa/ExistenciasScipaPage"
@@ -216,6 +220,54 @@ export const router = createBrowserRouter([
                 element: (
                   <RutaConPermiso permiso="traspasosLeer">
                     <TraspasoFormPage />
+                  </RutaConPermiso>
+                ),
+              },
+              {
+                path: "bajas",
+                element: (
+                  <RutaConPermiso permiso="bajasLeer">
+                    <BajasPage />
+                  </RutaConPermiso>
+                ),
+              },
+              {
+                path: "bajas/nuevo",
+                element: (
+                  <RutaConPermiso permiso="bajasEscribir">
+                    <BajaFormPage />
+                  </RutaConPermiso>
+                ),
+              },
+              {
+                path: "bajas/:id",
+                element: (
+                  <RutaConPermiso permiso="bajasLeer">
+                    <BajaFormPage />
+                  </RutaConPermiso>
+                ),
+              },
+              {
+                path: "conteos-fisicos",
+                element: (
+                  <RutaConPermiso permiso="conteosFisicosLeer">
+                    <ConteosPage />
+                  </RutaConPermiso>
+                ),
+              },
+              {
+                path: "conteos-fisicos/nuevo",
+                element: (
+                  <RutaConPermiso permiso="conteosFisicosEscribir">
+                    <ConteoFormPage />
+                  </RutaConPermiso>
+                ),
+              },
+              {
+                path: "conteos-fisicos/:id",
+                element: (
+                  <RutaConPermiso permiso="conteosFisicosLeer">
+                    <ConteoFormPage />
                   </RutaConPermiso>
                 ),
               },

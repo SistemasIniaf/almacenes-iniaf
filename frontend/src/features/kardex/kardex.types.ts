@@ -85,11 +85,12 @@ export interface RenglonReporteKardex {
   tipo: TipoMovimiento
   /**
    * `I` si viene de un ingreso y `E` de un egreso —como el reporte anterior—
-   * más `R` para la REVERSIÓN, que no existía allá. Sin ese tercer valor, la
-   * reversión de un egreso se imprime como `E` con la cantidad en la columna
-   * ENTRADA, y se lee como un error del reporte.
+   * más `R` para la REVERSIÓN, `T` para el TRASPASO y `B` para la BAJA DE
+   * BIENES (2026-12-14), que no existían allá. Sin la `R`, la reversión de un
+   * egreso se imprime como `E` con la cantidad en la columna ENTRADA, y se lee
+   * como un error del reporte.
    */
-  origen: "I" | "E" | "R"
+  origen: "I" | "E" | "R" | "T" | "B"
   documento: string | null
   /**
    * Proveedor en una entrada; unidad / solicitante en una salida. La reversión

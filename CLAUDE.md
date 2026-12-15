@@ -1591,6 +1591,151 @@ responsable/observador de los almacenes que entregan o reciben (el scope mira or
   del formulario) — es fácil olvidarse de la segunda, como pasó con `activar` en usuarios. El
   orden importa: primero los pedidos, porque el traspaso solo mueve lo disponible.
 
+**BAJA DE BIENES — versión mínima** (2026-12-14, Capítulo VI del Manual de Administración de
+Almacenes, ver `docs/pendientes.md` §0.1). Cerraba una brecha reglamentaria real: hasta esta fecha
+el saldo de un lote solo bajaba por un Egreso (lo retira un solicitante) o un Traspaso (va a otro
+almacén) — no había forma de registrar que algo se perdió, se venció o se rompió **sin que saliera
+por ninguno de los dos**, que es justamente lo que exige el manual para mermas, vencimientos,
+hurto/robo/pérdida fortuita, inutilización/obsolescencia, siniestros y disposición definitiva
+(`CausalBaja`). Backend `modules/bajas/`, frontend `features/bajas/` (`/bajas`, `/bajas/nuevo`,
+`/bajas/:id`). Calcada casi 1:1 de `TraspasosService` —mismo bloqueo de lotes, mismo «solo se toca
+lo DISPONIBLE», mismo patrón de correlativo— salvo que **no crea un lote nuevo en ningún lado**:
+solo descuenta.
+
+- **El sistema registra el trámite YA RESUELTO afuera, no lo tramita.** Igual que un Ingreso
+  registra una compra ya adjudicada sin tramitar el proceso de compra: la Resolución
+  Administrativa, el acta de la comisión de destrucción, la denuncia policial o el aviso a la
+  aseguradora que pide cada causal del manual se resuelven por fuera del sistema, y acá solo se
+  referencian en `Baja.respaldo` (texto libre, obligatorio) + `Baja.motivo` (narrativo,
+  obligatorio). **Se descartó modelar un flujo interno con campos propios por causal** (Nº de
+  denuncia, aseguradora avisada, Nº de Resolución…): hubiera duplicado adentro del sistema trámites
+  administrativos que ya pasan por otras áreas (Asesoría Legal, la aseguradora, la Policía) y que
+  esta primera versión no necesita automatizar — se agrega si hace falta.
+- **Registrar es del `responsable_almacen` del almacén (+ admin/super_admin)**, el mismo criterio
+  que Ingresos y NO el de Traspasos (`super_admin` únicamente): una baja es una operación de rutina
+  del almacén (una caja de semilla vencida, un bulto mojado), no un cambio estructural como cerrar
+  un almacén entero — exigir que la única cuenta `super_admin` del sistema la registre en los 9+
+  almacenes hubiera sido un cuello de botella. Lectura además para `observador_almacen`.
+- **Solo se da de baja lo DISPONIBLE** (`saldo − reservado`, la misma cuenta de stock/egresos/
+  traspasos): una baja nunca toca material que un pedido en curso ya tiene comprometido, aunque acá
+  el motivo no sea cuidar un destino sino no dejar a un pedido ya aprobado sin stock.
+- **Reusa `TipoMovimiento.SALIDA` del Kardex**, no se agregó un tipo nuevo: `MovimientoKardex.bajaId`
+  (nullable, igual patrón que `traspasoId`) es lo que distingue una baja de un egreso, y como
+  `KardexService.signo` y el `SIGNO` en SQL de `CierresService` ya resuelven `SALIDA` a `-1` **sin
+  mirar de qué documento viene**, no hubo que tocar ninguna de las dos funciones. A diferencia de un
+  traspaso, una baja SÍ cuenta como consumo real en los Cuadros 5/6 (no se resta aparte): el bien se
+  perdió de verdad, no cambió de almacén.
+- **Correlativo propio por almacén + gestión** (serie `bajas`, clave 6 de `bloquearSerie`), formato
+  `LPZ-00001-2026` como cualquier documento. El Kardex lo muestra con el origen **«B»** (sumado a
+  I/E/R/T) y el detalle **«BAJA: ‹causal›»**.
+- `ETIQUETA_CAUSAL_BAJA` (`common/bajas/etiqueta-causal.ts`) es el ÚNICO lugar del backend con el
+  nombre legible de cada causal — lo usan el motivo que queda en el Kardex y el detalle del reporte;
+  el frontend lleva su propia copia (`CAUSAL_BAJA_LABEL` en `bajas.types.ts`), mismo patrón que las
+  etiquetas de estado de Egresos (no hay paquete compartido entre back y front en este monorepo).
+- **Sin PDF propio todavía** (se descartó para esta primera entrega): el listado + la ficha + el
+  Kardex alcanzan para auditar. Se agrega si hace falta un comprobante para archivar junto a la
+  Resolución física, igual que a Traspasos tampoco le hizo falta hasta ahora.
+- **No se edita ni se anula**, igual que un Traspaso: un error se corrige dando de alta una baja
+  nueva (y, si corresponde, una corrección administrativa aparte) — no hay por ahora un caso de uso
+  que lo pida.
+- Pendiente para una próxima vuelta, si el encargado lo pide: PDF del acta, y los puntos 0.2-0.4 de
+  `docs/pendientes.md` (inventario físico, faltantes/sobrantes, stock mínimo/máximo), que son
+  decisiones de negocio distintas y no bloquean esto.
+
+**CONTEO FÍSICO de inventario** (2026-12-15, Art. 119 D.S. 0181 / 5.1-5.3 del Manual de
+Administración de Almacenes, ver `docs/pendientes.md` §0.2). Cierra la otra mitad de la brecha
+reglamentaria que dejó abierta el cierre de gestión «sin recuento» (2026-11-16): ahora SÍ hay un
+camino en el sistema para comparar lo que dice el stock contra lo que se cuenta a mano, aunque el
+cierre en sí sigue sin exigirlo. Backend `modules/conteos-fisicos/`, frontend
+`features/conteos-fisicos/` (`/conteos-fisicos`, `/conteos-fisicos/nuevo`, `/conteos-fisicos/:id`).
+
+- **Por ÍTEM, no por lote**: físicamente no se puede distinguir de qué ingreso viene cada unidad en
+  el estante, así que `ConteoFisicoDetalle` guarda, por ítem, `cantidadSistema` (la SUMA de los
+  saldos de todos sus lotes en ese almacén, congelada al momento de registrar — recalculada por el
+  backend, no confía en lo que mandó el frontend) contra `cantidadFisica` (lo contado). La
+  diferencia (`cantidadFisica − cantidadSistema`) se deriva, no se guarda — igual que el total de un
+  Traspaso.
+- **Es puramente DIAGNÓSTICO: no mueve stock ni Kardex por sí mismo.** Registrar un conteo es tan
+  inocuo como mirar la pantalla de Stock; lo único que hace es dejar la comparación asentada con
+  fecha y firma. Encaja con los recuentos «sorpresivos» del manual: no frena ingresos ni egresos
+  mientras se cuenta.
+- **Puede ser PARCIAL**: se arman las líneas agregando ítems uno por uno (buscador que reusa
+  `GET /stock?conSaldo=false`, sin endpoint propio de búsqueda), no hace falta declarar el almacén
+  entero. Un recuento sorpresivo de 5 productos es un conteo tan válido como uno completo.
+- **Registrar es del `responsable_almacen` del almacén (+ admin/super_admin)**, mismo criterio que
+  Ingresos y Bajas. Lectura además para `observador_almacen`. Correlativo propio por almacén +
+  gestión (serie `conteosFisicos`, clave 7 de `bloquearSerie`).
+- **Las diferencias se resuelven en el módulo que corresponde, no acá**, con un atajo desde la ficha
+  del conteo:
+  - **Faltante** (`diferencia < 0`) → botón que abre `/bajas/nuevo` con el ítem buscado y el
+    respaldo («Conteo físico Nº X/2026») precargados en la URL (`?q=&sugerida=&respaldo=`,
+    leídos por `BajaFormPage` al montar). La causal y a qué LOTE se le resta la queda eligiendo el
+    usuario: el conteo es por ítem, la Baja sigue siendo por lote. **Cero cambios en el módulo
+    `bajas`** — es el mismo formulario de siempre, solo con tres campos precargados.
+  - **Sobrante** (`diferencia > 0`) → diálogo «Reingresar sobrante» que pide la fuente de
+    financiamiento y llama a `POST /conteos-fisicos/:id/reingresar-sobrante`. Este SÍ escribe: crea
+    un `Ingreso` real (`Ingreso.conteoFisicoId`), con número normal en la MISMA serie que cualquier
+    ingreso del almacén —**a diferencia del portador de un traspaso o la carga de saldos
+    iniciales, no se esconde**: es un hecho real y auditable, solo que **sin proveedor ni
+    respaldos** (nadie puede certificarlos) y **a precio SIEMPRE Bs 0,00** (lo exige el manual, para
+    no inventar un costo y no inflar el valor institucional con algo que «apareció» — un precio en
+    cero ya neutraliza cualquier total de dinero sin necesidad de ocultarlo). El lote nuevo lleva
+    `observacion: "REINGRESO"` (se imprime junto al ítem, como cualquier nota de lote) y la cabecera,
+    `"REINGRESO — SOBRANTE DETECTADO EN CONTEO FÍSICO Nº X/2026"`. **No reusa
+    `IngresosService.create()`** (que exige los respaldos que acá no existen): escribe el `Ingreso`
+    directo con Prisma dentro de `ConteosFisicosService`, mismo patrón que ya usan
+    `TraspasosService` y `SaldosInicialesService` para sus propios «ingresos especiales». Sí respeta
+    `exigirGestionAbierta` (mueve Kardex de verdad) y exige que el ítem pertenezca a ESE conteo (400
+    si no).
+- **Verificado por API sobre una copia de la base** (2026-12-15): ingreso de prueba con dos ítems,
+  conteo con un faltante y un sobrante, reingreso del sobrante (precio 0, visible en el listado de
+  ingresos y en Stock/Kardex con el saldo correcto), las cinco validaciones de alta (sin ítems,
+  ítem repetido, ítem inexistente, cantidad negativa, sin observación), el 400 de reingresar un ítem
+  ajeno al conteo, el 409 de una fuente inexistente (vía `PrismaExceptionFilter`), y el aislamiento
+  de scope/rol (responsable de otro almacén → 404; solicitador → 403).
+- **Pendiente, si el encargado lo pide más adelante**: el atajo de Baja solo sugiere texto, no abre
+  ya con el lote marcado — podría mejorarse si en la práctica siempre hay un único lote candidato.
+  Tampoco hay PDF/acta del conteo en esta entrega (mismo criterio que Bajas: el listado + la ficha +
+  lo que generan sus atajos alcanzan para auditar).
+
+**STOCK MÍNIMO Y MÁXIMO por ítem** (2026-12-15, Art. 5.4 del Manual de Administración de Almacenes,
+ver `docs/pendientes.md` §0.4 — reabre una decisión que antes estaba cerrada como «no hace falta»).
+Modelo nuevo `LimiteStock` (`stock_minimo`/`stock_maximo`, los dos opcionales e independientes:
+se puede fijar solo uno de los dos, o ninguno). Sin módulo propio: vive dentro de `modules/stock/`
+y `features/stock/`, porque es donde ya se ve ítem + almacén + saldo juntos.
+
+- **Por ÍTEM + ALMACÉN, no un valor global**: el stock ya es independiente por almacén, así que el
+  límite también — la Oficina Nacional puede necesitar 500 unidades de un ítem y una regional, 20.
+  `@@unique([almacenId, itemId])`.
+- **`GET /stock` resuelve el límite SOLO si hay un almacén ÚNICO** en la consulta (`almacenUnico()`,
+  nuevo helper en `common/scope/almacenes-permitidos.ts`, misma intersección scope∩query que ya
+  hacía `filtroAlmacen`): si la fila suma varios almacenes (ej. admin mirando «todos»), no hay
+  contra qué comparar y `stockMinimo`/`stockMaximo`/`bajoMinimo`/`sobreMaximo` vuelven `null`/`false`
+  en silencio — nunca un error, simplemente no hay indicador que mostrar.
+- **Es puramente informativo: no bloquea nada.** No frena un Ingreso que deja el saldo por debajo
+  del mínimo ni uno que lo supera — exigir eso no lo pidió el usuario y complicaría casos legítimos
+  (una compra grande de fin de año, a propósito, por encima del máximo). Solo alimenta el indicador.
+- **Configurar es una acción en la pantalla de Stock** (`LimiteStockDialog`), no un catálogo aparte:
+  un ícono «Configurar límites» por fila, visible solo con un almacén único resuelto Y para quien
+  puede escribir (`stockLimitesEscribir`: `responsable_almacen` + `admin` + `super_admin`, mismo
+  criterio que Ingresos/Bajas/Conteos — rutina del almacén, no un cambio estructural). El `PUT
+  /stock/limite` reemplaza los DOS valores enteros (no es un PATCH parcial): dejar un campo vacío en
+  el diálogo limpia ese límite, no lo deja como estaba. Rechaza con 400 si el máximo queda menor que
+  el mínimo.
+- **El aviso es solo un indicador en Stock**: un badge «Bajo mínimo» / «Sobre máximo» en la fila del
+  ítem y un filtro «Solo bajo mínimo» (mismo criterio de disponibilidad que el botón de configurar:
+  solo se ofrece con un almacén único resuelto). **Se descartó** sumarlo a los reportes oficiales
+  «Estado de almacenes» (su formato ya está fijado por la institución, 2026-08-03) y una tarjeta en
+  el Inicio — ninguna de las dos se pidió; agregarlas después es aditivo si hace falta.
+- `LimiteStock` **no es un documento firmado**: no pasa por `AsignacionUsuario`/`FIRMA` como Ingreso,
+  Egreso, Baja, Traspaso o ConteoFisico — es una configuración, mismo criterio simple que
+  `ConfiguracionSistema.actualizadoPorId` o el interruptor `Almacen.requiereAutorizacion`.
+- **Verificado por API sobre una copia de la base** (2026-12-15): ingreso de prueba, límite fijado
+  con `bajoMinimo` reflejado correctamente en `GET /stock`, filtro `soloBajoMinimo` (acota con
+  almacén único, se ignora en silencio sin él), validación de máximo menor que mínimo (400), ítem
+  inexistente (404), limpieza de un límite (`null`/`null`), y el aislamiento de scope/rol
+  (`responsable_almacen` de otro almacén no puede forzar el ajeno vía el DTO; `solicitador` → 403).
+
 **EXISTENCIAS SCIPA — datos de otro sistema** (2026-12-01). SCIPA es el sistema de PRODUCCIÓN DE
 SEMILLAS del INIAF (Laravel + MySQL, con almacenes PROPIOS: Chachacomani, Zudañez, Betanzos — **no
 son los nuestros**, confirmado con el usuario). Expone una API REST de solo lectura con
@@ -1657,6 +1802,17 @@ gestión le toca a cada almacén y qué pedidos lo traban), `POST /cierres` (sol
   La en curso se puede cerrar (`anticipado`, exige `confirmarAnticipado: true`). El DTO trae la
   `gestion` que se cree cerrar y tiene que coincidir: una pantalla vieja no cierra la siguiente.
   Un almacén **dado de baja y vacío** no tiene nada que cerrar.
+- **Exige un Conteo Físico de esa gestión** (2026-12-15, pedido del usuario: cierra la decisión que
+  había quedado pendiente en `docs/pendientes.md` §0 — el cierre pasa a exigir el recuento del
+  Art. 119 D.S. 0181, no solo el Kardex). `CierresService.tieneConteoFisico` es una validación de
+  **EXISTENCIA**, no de cobertura: alcanza con que haya al menos un `ConteoFisico` de
+  `(almacenId, gestion)`, aunque sea parcial — exigir que cubra TODO el catálogo se descartó porque
+  complicaría el flujo si entra un ítem nuevo entre el conteo y el cierre. Se valida en `cerrar()`
+  (409 si falta) y se expone en `GET /cierres/estado` como `faltaConteo` por almacén, con el mismo
+  tratamiento que `pedidosAbiertos`: traba el botón «Cerrar» en la pantalla y el texto nombra el
+  enlace a «Registrar el conteo físico» (`/conteos-fisicos/nuevo?almacenId=`, que `ConteoFormPage`
+  ya sabe leer). Verificado por API sobre una copia de la base: bloquea sin conteo (409), se
+  destraba al registrar uno y el cierre completa igual que antes.
 - **`exigirGestionAbierta(tx, almacenId, gestiones)`** (`common/cierre/gestion-cerrada.ts`) va dentro
   de la transacción de TODA operación que escribe kardex, edita un documento o estampa número:
   crear/editar/anular ingreso (y corregir `fechaIngreso`, desde y hacia), enviar/entregar/anular
@@ -1983,4 +2139,7 @@ Lo que sigue abierto, y **ninguno bloquea escribir el schema**:
 - Ancho del padding del correlativo de Ítem: se asumió 6 dígitos (`000001`), confirmar o ajustar.
 - ~~El catálogo real del INIAF tiene **23.005 ítems**: `ComboboxField` trae la lista completa al navegador~~ — **resuelto**: el selector de ítems de los ingresos ya busca contra el servidor (ver notas de `ingresos`). Los demás combos (proveedores, fuentes, unidades, partidas) siguen filtrando en memoria, que es lo correcto para listas chicas.
 
-**Ya resuelto (no volver a preguntar)**: cierre de gestión con arrastre automático de saldos · sin mínimos/máximos por ítem · stock por lote · separación por fuente de financiamiento · sin migración de históricos.
+**Ya resuelto (no volver a preguntar)**: cierre de gestión con arrastre automático de saldos ·
+mínimos/máximos por ítem, **por almacén**, solo informativo, ver «STOCK MÍNIMO Y MÁXIMO» más arriba
+(2026-12-15: reabre lo que acá decía «sin mínimos/máximos», ya no vale) · stock por lote ·
+separación por fuente de financiamiento · sin migración de históricos.

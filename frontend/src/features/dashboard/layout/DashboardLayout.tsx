@@ -37,6 +37,8 @@ const SECCIONES: Record<string, string> = {
   ingresos: "Ingresos",
   egresos: "Egresos",
   traspasos: "Traspasos",
+  bajas: "Bajas de bienes",
+  "conteos-fisicos": "Conteo físico",
   scipa: "Existencias SCIPA",
 }
 

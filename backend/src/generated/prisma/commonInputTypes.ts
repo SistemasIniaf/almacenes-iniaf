@@ -358,6 +358,23 @@ export type EnumLogoClaveWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumLogoClaveFilter<$PrismaModel>
 }
 
+export type EnumCausalBajaFilter<$PrismaModel = never> = {
+  equals?: $Enums.CausalBaja | Prisma.EnumCausalBajaFieldRefInput<$PrismaModel>
+  in?: $Enums.CausalBaja[] | Prisma.ListEnumCausalBajaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CausalBaja[] | Prisma.ListEnumCausalBajaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCausalBajaFilter<$PrismaModel> | $Enums.CausalBaja
+}
+
+export type EnumCausalBajaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CausalBaja | Prisma.EnumCausalBajaFieldRefInput<$PrismaModel>
+  in?: $Enums.CausalBaja[] | Prisma.ListEnumCausalBajaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CausalBaja[] | Prisma.ListEnumCausalBajaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCausalBajaWithAggregatesFilter<$PrismaModel> | $Enums.CausalBaja
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCausalBajaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCausalBajaFilter<$PrismaModel>
+}
+
 export type NestedIntFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
@@ -713,6 +730,23 @@ export type NestedEnumLogoClaveWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumLogoClaveFilter<$PrismaModel>
   _max?: Prisma.NestedEnumLogoClaveFilter<$PrismaModel>
+}
+
+export type NestedEnumCausalBajaFilter<$PrismaModel = never> = {
+  equals?: $Enums.CausalBaja | Prisma.EnumCausalBajaFieldRefInput<$PrismaModel>
+  in?: $Enums.CausalBaja[] | Prisma.ListEnumCausalBajaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CausalBaja[] | Prisma.ListEnumCausalBajaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCausalBajaFilter<$PrismaModel> | $Enums.CausalBaja
+}
+
+export type NestedEnumCausalBajaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CausalBaja | Prisma.EnumCausalBajaFieldRefInput<$PrismaModel>
+  in?: $Enums.CausalBaja[] | Prisma.ListEnumCausalBajaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CausalBaja[] | Prisma.ListEnumCausalBajaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCausalBajaWithAggregatesFilter<$PrismaModel> | $Enums.CausalBaja
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCausalBajaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCausalBajaFilter<$PrismaModel>
 }
 
 

@@ -9,7 +9,9 @@ import { ScheduleModule } from '@nestjs/schedule';
 
 import { AlmacenesModule } from './modules/almacenes/almacenes.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { BajasModule } from './modules/bajas/bajas.module';
 import { CierresModule } from './modules/cierres/cierres.module';
+import { ConteosFisicosModule } from './modules/conteos-fisicos/conteos-fisicos.module';
 import { EgresosModule } from './modules/egresos/egresos.module';
 import { FuentesFinanciamientoModule } from './modules/fuentes-financiamiento/fuentes-financiamiento.module';
 import { IngresosModule } from './modules/ingresos/ingresos.module';
@@ -45,6 +47,8 @@ import { UsuariosModule } from './modules/usuarios/usuarios.module';
     StockModule,
     KardexModule,
     TraspasosModule,
+    BajasModule,
+    ConteosFisicosModule,
     SaldosInicialesModule,
     CierresModule,
     LogosModule,

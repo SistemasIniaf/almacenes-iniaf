@@ -1,10 +1,11 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, Get, Put, Query } from '@nestjs/common';
 
 import { Rol } from '../../generated/prisma/enums';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
 import { QueryStockDto } from './dto/query-stock.dto';
+import { SetLimiteStockDto } from './dto/set-limite-stock.dto';
 import { StockService } from './stock.service';
 
 /**
@@ -71,5 +72,19 @@ export class StockController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.stockService.partidasConStock(query, user);
+  }
+
+  /**
+   * Fija el mínimo/máximo de un ítem en un almacén (2026-12-15, Art. 5.4 del
+   * Manual de Administración de Almacenes). Mismo criterio de escritura que
+   * Ingresos/Bajas/Conteos: rutina del almacén, no un cambio estructural.
+   */
+  @Roles(Rol.super_admin, Rol.admin, Rol.responsable_almacen)
+  @Put('limite')
+  setLimite(
+    @Body() dto: SetLimiteStockDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.stockService.setLimite(dto, user);
   }
 }

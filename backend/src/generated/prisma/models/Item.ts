@@ -258,6 +258,8 @@ export type ItemWhereInput = {
   ingresoDetalles?: Prisma.IngresoDetalleListRelationFilter
   movimientos?: Prisma.MovimientoKardexListRelationFilter
   cierreSaldos?: Prisma.CierreSaldoListRelationFilter
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleListRelationFilter
+  limitesStock?: Prisma.LimiteStockListRelationFilter
 }
 
 export type ItemOrderByWithRelationInput = {
@@ -274,6 +276,8 @@ export type ItemOrderByWithRelationInput = {
   ingresoDetalles?: Prisma.IngresoDetalleOrderByRelationAggregateInput
   movimientos?: Prisma.MovimientoKardexOrderByRelationAggregateInput
   cierreSaldos?: Prisma.CierreSaldoOrderByRelationAggregateInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleOrderByRelationAggregateInput
+  limitesStock?: Prisma.LimiteStockOrderByRelationAggregateInput
 }
 
 export type ItemWhereUniqueInput = Prisma.AtLeast<{
@@ -293,6 +297,8 @@ export type ItemWhereUniqueInput = Prisma.AtLeast<{
   ingresoDetalles?: Prisma.IngresoDetalleListRelationFilter
   movimientos?: Prisma.MovimientoKardexListRelationFilter
   cierreSaldos?: Prisma.CierreSaldoListRelationFilter
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleListRelationFilter
+  limitesStock?: Prisma.LimiteStockListRelationFilter
 }, "id" | "codigo">
 
 export type ItemOrderByWithAggregationInput = {
@@ -339,6 +345,8 @@ export type ItemCreateInput = {
   ingresoDetalles?: Prisma.IngresoDetalleCreateNestedManyWithoutItemInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutItemInput
   cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutItemInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleCreateNestedManyWithoutItemInput
+  limitesStock?: Prisma.LimiteStockCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateInput = {
@@ -354,6 +362,8 @@ export type ItemUncheckedCreateInput = {
   ingresoDetalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutItemInput
   movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutItemInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutItemInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUncheckedCreateNestedManyWithoutItemInput
+  limitesStock?: Prisma.LimiteStockUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemUpdateInput = {
@@ -368,6 +378,8 @@ export type ItemUpdateInput = {
   ingresoDetalles?: Prisma.IngresoDetalleUpdateManyWithoutItemNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutItemNestedInput
   cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutItemNestedInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUpdateManyWithoutItemNestedInput
+  limitesStock?: Prisma.LimiteStockUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateInput = {
@@ -383,6 +395,8 @@ export type ItemUncheckedUpdateInput = {
   ingresoDetalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutItemNestedInput
   movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutItemNestedInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutItemNestedInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutItemNestedInput
+  limitesStock?: Prisma.LimiteStockUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateManyInput = {
@@ -550,6 +564,34 @@ export type ItemUpdateOneRequiredWithoutMovimientosNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutMovimientosInput, Prisma.ItemUpdateWithoutMovimientosInput>, Prisma.ItemUncheckedUpdateWithoutMovimientosInput>
 }
 
+export type ItemCreateNestedOneWithoutConteosFisicosLineasInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutConteosFisicosLineasInput, Prisma.ItemUncheckedCreateWithoutConteosFisicosLineasInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutConteosFisicosLineasInput
+  connect?: Prisma.ItemWhereUniqueInput
+}
+
+export type ItemUpdateOneRequiredWithoutConteosFisicosLineasNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutConteosFisicosLineasInput, Prisma.ItemUncheckedCreateWithoutConteosFisicosLineasInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutConteosFisicosLineasInput
+  upsert?: Prisma.ItemUpsertWithoutConteosFisicosLineasInput
+  connect?: Prisma.ItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutConteosFisicosLineasInput, Prisma.ItemUpdateWithoutConteosFisicosLineasInput>, Prisma.ItemUncheckedUpdateWithoutConteosFisicosLineasInput>
+}
+
+export type ItemCreateNestedOneWithoutLimitesStockInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutLimitesStockInput, Prisma.ItemUncheckedCreateWithoutLimitesStockInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutLimitesStockInput
+  connect?: Prisma.ItemWhereUniqueInput
+}
+
+export type ItemUpdateOneRequiredWithoutLimitesStockNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutLimitesStockInput, Prisma.ItemUncheckedCreateWithoutLimitesStockInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutLimitesStockInput
+  upsert?: Prisma.ItemUpsertWithoutLimitesStockInput
+  connect?: Prisma.ItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutLimitesStockInput, Prisma.ItemUpdateWithoutLimitesStockInput>, Prisma.ItemUncheckedUpdateWithoutLimitesStockInput>
+}
+
 export type ItemCreateNestedOneWithoutCierreSaldosInput = {
   create?: Prisma.XOR<Prisma.ItemCreateWithoutCierreSaldosInput, Prisma.ItemUncheckedCreateWithoutCierreSaldosInput>
   connectOrCreate?: Prisma.ItemCreateOrConnectWithoutCierreSaldosInput
@@ -575,6 +617,8 @@ export type ItemCreateWithoutPartidaInput = {
   ingresoDetalles?: Prisma.IngresoDetalleCreateNestedManyWithoutItemInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutItemInput
   cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutItemInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleCreateNestedManyWithoutItemInput
+  limitesStock?: Prisma.LimiteStockCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutPartidaInput = {
@@ -589,6 +633,8 @@ export type ItemUncheckedCreateWithoutPartidaInput = {
   ingresoDetalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutItemInput
   movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutItemInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutItemInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUncheckedCreateNestedManyWithoutItemInput
+  limitesStock?: Prisma.LimiteStockUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutPartidaInput = {
@@ -643,6 +689,8 @@ export type ItemCreateWithoutIngresoDetallesInput = {
   partida: Prisma.PartidaCreateNestedOneWithoutItemsInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutItemInput
   cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutItemInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleCreateNestedManyWithoutItemInput
+  limitesStock?: Prisma.LimiteStockCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutIngresoDetallesInput = {
@@ -657,6 +705,8 @@ export type ItemUncheckedCreateWithoutIngresoDetallesInput = {
   updatedAt?: Date | string
   movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutItemInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutItemInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUncheckedCreateNestedManyWithoutItemInput
+  limitesStock?: Prisma.LimiteStockUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutIngresoDetallesInput = {
@@ -686,6 +736,8 @@ export type ItemUpdateWithoutIngresoDetallesInput = {
   partida?: Prisma.PartidaUpdateOneRequiredWithoutItemsNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutItemNestedInput
   cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutItemNestedInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUpdateManyWithoutItemNestedInput
+  limitesStock?: Prisma.LimiteStockUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutIngresoDetallesInput = {
@@ -700,6 +752,8 @@ export type ItemUncheckedUpdateWithoutIngresoDetallesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutItemNestedInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutItemNestedInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutItemNestedInput
+  limitesStock?: Prisma.LimiteStockUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateWithoutMovimientosInput = {
@@ -713,6 +767,8 @@ export type ItemCreateWithoutMovimientosInput = {
   partida: Prisma.PartidaCreateNestedOneWithoutItemsInput
   ingresoDetalles?: Prisma.IngresoDetalleCreateNestedManyWithoutItemInput
   cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutItemInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleCreateNestedManyWithoutItemInput
+  limitesStock?: Prisma.LimiteStockCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutMovimientosInput = {
@@ -727,6 +783,8 @@ export type ItemUncheckedCreateWithoutMovimientosInput = {
   updatedAt?: Date | string
   ingresoDetalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutItemInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutItemInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUncheckedCreateNestedManyWithoutItemInput
+  limitesStock?: Prisma.LimiteStockUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutMovimientosInput = {
@@ -756,6 +814,8 @@ export type ItemUpdateWithoutMovimientosInput = {
   partida?: Prisma.PartidaUpdateOneRequiredWithoutItemsNestedInput
   ingresoDetalles?: Prisma.IngresoDetalleUpdateManyWithoutItemNestedInput
   cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutItemNestedInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUpdateManyWithoutItemNestedInput
+  limitesStock?: Prisma.LimiteStockUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutMovimientosInput = {
@@ -770,6 +830,164 @@ export type ItemUncheckedUpdateWithoutMovimientosInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ingresoDetalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutItemNestedInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutItemNestedInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutItemNestedInput
+  limitesStock?: Prisma.LimiteStockUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type ItemCreateWithoutConteosFisicosLineasInput = {
+  codigo: string
+  descripcion: string
+  unidadMedida: string
+  imagenUrl?: string | null
+  activo?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  partida: Prisma.PartidaCreateNestedOneWithoutItemsInput
+  ingresoDetalles?: Prisma.IngresoDetalleCreateNestedManyWithoutItemInput
+  movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutItemInput
+  cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutItemInput
+  limitesStock?: Prisma.LimiteStockCreateNestedManyWithoutItemInput
+}
+
+export type ItemUncheckedCreateWithoutConteosFisicosLineasInput = {
+  id?: number
+  codigo: string
+  descripcion: string
+  unidadMedida: string
+  imagenUrl?: string | null
+  activo?: boolean
+  partidaId: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ingresoDetalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutItemInput
+  movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutItemInput
+  cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutItemInput
+  limitesStock?: Prisma.LimiteStockUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type ItemCreateOrConnectWithoutConteosFisicosLineasInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutConteosFisicosLineasInput, Prisma.ItemUncheckedCreateWithoutConteosFisicosLineasInput>
+}
+
+export type ItemUpsertWithoutConteosFisicosLineasInput = {
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutConteosFisicosLineasInput, Prisma.ItemUncheckedUpdateWithoutConteosFisicosLineasInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutConteosFisicosLineasInput, Prisma.ItemUncheckedCreateWithoutConteosFisicosLineasInput>
+  where?: Prisma.ItemWhereInput
+}
+
+export type ItemUpdateToOneWithWhereWithoutConteosFisicosLineasInput = {
+  where?: Prisma.ItemWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutConteosFisicosLineasInput, Prisma.ItemUncheckedUpdateWithoutConteosFisicosLineasInput>
+}
+
+export type ItemUpdateWithoutConteosFisicosLineasInput = {
+  codigo?: Prisma.StringFieldUpdateOperationsInput | string
+  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
+  unidadMedida?: Prisma.StringFieldUpdateOperationsInput | string
+  imagenUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  partida?: Prisma.PartidaUpdateOneRequiredWithoutItemsNestedInput
+  ingresoDetalles?: Prisma.IngresoDetalleUpdateManyWithoutItemNestedInput
+  movimientos?: Prisma.MovimientoKardexUpdateManyWithoutItemNestedInput
+  cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutItemNestedInput
+  limitesStock?: Prisma.LimiteStockUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutConteosFisicosLineasInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  codigo?: Prisma.StringFieldUpdateOperationsInput | string
+  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
+  unidadMedida?: Prisma.StringFieldUpdateOperationsInput | string
+  imagenUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partidaId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingresoDetalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutItemNestedInput
+  movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutItemNestedInput
+  cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutItemNestedInput
+  limitesStock?: Prisma.LimiteStockUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type ItemCreateWithoutLimitesStockInput = {
+  codigo: string
+  descripcion: string
+  unidadMedida: string
+  imagenUrl?: string | null
+  activo?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  partida: Prisma.PartidaCreateNestedOneWithoutItemsInput
+  ingresoDetalles?: Prisma.IngresoDetalleCreateNestedManyWithoutItemInput
+  movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutItemInput
+  cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutItemInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleCreateNestedManyWithoutItemInput
+}
+
+export type ItemUncheckedCreateWithoutLimitesStockInput = {
+  id?: number
+  codigo: string
+  descripcion: string
+  unidadMedida: string
+  imagenUrl?: string | null
+  activo?: boolean
+  partidaId: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ingresoDetalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutItemInput
+  movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutItemInput
+  cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutItemInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUncheckedCreateNestedManyWithoutItemInput
+}
+
+export type ItemCreateOrConnectWithoutLimitesStockInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutLimitesStockInput, Prisma.ItemUncheckedCreateWithoutLimitesStockInput>
+}
+
+export type ItemUpsertWithoutLimitesStockInput = {
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutLimitesStockInput, Prisma.ItemUncheckedUpdateWithoutLimitesStockInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutLimitesStockInput, Prisma.ItemUncheckedCreateWithoutLimitesStockInput>
+  where?: Prisma.ItemWhereInput
+}
+
+export type ItemUpdateToOneWithWhereWithoutLimitesStockInput = {
+  where?: Prisma.ItemWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutLimitesStockInput, Prisma.ItemUncheckedUpdateWithoutLimitesStockInput>
+}
+
+export type ItemUpdateWithoutLimitesStockInput = {
+  codigo?: Prisma.StringFieldUpdateOperationsInput | string
+  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
+  unidadMedida?: Prisma.StringFieldUpdateOperationsInput | string
+  imagenUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  partida?: Prisma.PartidaUpdateOneRequiredWithoutItemsNestedInput
+  ingresoDetalles?: Prisma.IngresoDetalleUpdateManyWithoutItemNestedInput
+  movimientos?: Prisma.MovimientoKardexUpdateManyWithoutItemNestedInput
+  cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutItemNestedInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUpdateManyWithoutItemNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutLimitesStockInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  codigo?: Prisma.StringFieldUpdateOperationsInput | string
+  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
+  unidadMedida?: Prisma.StringFieldUpdateOperationsInput | string
+  imagenUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  partidaId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingresoDetalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutItemNestedInput
+  movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutItemNestedInput
+  cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutItemNestedInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateWithoutCierreSaldosInput = {
@@ -783,6 +1001,8 @@ export type ItemCreateWithoutCierreSaldosInput = {
   partida: Prisma.PartidaCreateNestedOneWithoutItemsInput
   ingresoDetalles?: Prisma.IngresoDetalleCreateNestedManyWithoutItemInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutItemInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleCreateNestedManyWithoutItemInput
+  limitesStock?: Prisma.LimiteStockCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutCierreSaldosInput = {
@@ -797,6 +1017,8 @@ export type ItemUncheckedCreateWithoutCierreSaldosInput = {
   updatedAt?: Date | string
   ingresoDetalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutItemInput
   movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutItemInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUncheckedCreateNestedManyWithoutItemInput
+  limitesStock?: Prisma.LimiteStockUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutCierreSaldosInput = {
@@ -826,6 +1048,8 @@ export type ItemUpdateWithoutCierreSaldosInput = {
   partida?: Prisma.PartidaUpdateOneRequiredWithoutItemsNestedInput
   ingresoDetalles?: Prisma.IngresoDetalleUpdateManyWithoutItemNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutItemNestedInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUpdateManyWithoutItemNestedInput
+  limitesStock?: Prisma.LimiteStockUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutCierreSaldosInput = {
@@ -840,6 +1064,8 @@ export type ItemUncheckedUpdateWithoutCierreSaldosInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ingresoDetalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutItemNestedInput
   movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutItemNestedInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutItemNestedInput
+  limitesStock?: Prisma.LimiteStockUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateManyPartidaInput = {
@@ -864,6 +1090,8 @@ export type ItemUpdateWithoutPartidaInput = {
   ingresoDetalles?: Prisma.IngresoDetalleUpdateManyWithoutItemNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutItemNestedInput
   cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutItemNestedInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUpdateManyWithoutItemNestedInput
+  limitesStock?: Prisma.LimiteStockUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutPartidaInput = {
@@ -878,6 +1106,8 @@ export type ItemUncheckedUpdateWithoutPartidaInput = {
   ingresoDetalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutItemNestedInput
   movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutItemNestedInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutItemNestedInput
+  conteosFisicosLineas?: Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutItemNestedInput
+  limitesStock?: Prisma.LimiteStockUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutPartidaInput = {
@@ -900,12 +1130,16 @@ export type ItemCountOutputType = {
   ingresoDetalles: number
   movimientos: number
   cierreSaldos: number
+  conteosFisicosLineas: number
+  limitesStock: number
 }
 
 export type ItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ingresoDetalles?: boolean | ItemCountOutputTypeCountIngresoDetallesArgs
   movimientos?: boolean | ItemCountOutputTypeCountMovimientosArgs
   cierreSaldos?: boolean | ItemCountOutputTypeCountCierreSaldosArgs
+  conteosFisicosLineas?: boolean | ItemCountOutputTypeCountConteosFisicosLineasArgs
+  limitesStock?: boolean | ItemCountOutputTypeCountLimitesStockArgs
 }
 
 /**
@@ -939,6 +1173,20 @@ export type ItemCountOutputTypeCountCierreSaldosArgs<ExtArgs extends runtime.Typ
   where?: Prisma.CierreSaldoWhereInput
 }
 
+/**
+ * ItemCountOutputType without action
+ */
+export type ItemCountOutputTypeCountConteosFisicosLineasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConteoFisicoDetalleWhereInput
+}
+
+/**
+ * ItemCountOutputType without action
+ */
+export type ItemCountOutputTypeCountLimitesStockArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LimiteStockWhereInput
+}
+
 
 export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -954,6 +1202,8 @@ export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   ingresoDetalles?: boolean | Prisma.Item$ingresoDetallesArgs<ExtArgs>
   movimientos?: boolean | Prisma.Item$movimientosArgs<ExtArgs>
   cierreSaldos?: boolean | Prisma.Item$cierreSaldosArgs<ExtArgs>
+  conteosFisicosLineas?: boolean | Prisma.Item$conteosFisicosLineasArgs<ExtArgs>
+  limitesStock?: boolean | Prisma.Item$limitesStockArgs<ExtArgs>
   _count?: boolean | Prisma.ItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["item"]>
 
@@ -1001,6 +1251,8 @@ export type ItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   ingresoDetalles?: boolean | Prisma.Item$ingresoDetallesArgs<ExtArgs>
   movimientos?: boolean | Prisma.Item$movimientosArgs<ExtArgs>
   cierreSaldos?: boolean | Prisma.Item$cierreSaldosArgs<ExtArgs>
+  conteosFisicosLineas?: boolean | Prisma.Item$conteosFisicosLineasArgs<ExtArgs>
+  limitesStock?: boolean | Prisma.Item$limitesStockArgs<ExtArgs>
   _count?: boolean | Prisma.ItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1017,6 +1269,8 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     ingresoDetalles: Prisma.$IngresoDetallePayload<ExtArgs>[]
     movimientos: Prisma.$MovimientoKardexPayload<ExtArgs>[]
     cierreSaldos: Prisma.$CierreSaldoPayload<ExtArgs>[]
+    conteosFisicosLineas: Prisma.$ConteoFisicoDetallePayload<ExtArgs>[]
+    limitesStock: Prisma.$LimiteStockPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1426,6 +1680,8 @@ export interface Prisma__ItemClient<T, Null = never, ExtArgs extends runtime.Typ
   ingresoDetalles<T extends Prisma.Item$ingresoDetallesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$ingresoDetallesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IngresoDetallePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   movimientos<T extends Prisma.Item$movimientosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$movimientosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MovimientoKardexPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cierreSaldos<T extends Prisma.Item$cierreSaldosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$cierreSaldosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CierreSaldoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  conteosFisicosLineas<T extends Prisma.Item$conteosFisicosLineasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$conteosFisicosLineasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConteoFisicoDetallePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  limitesStock<T extends Prisma.Item$limitesStockArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$limitesStockArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LimiteStockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1934,6 +2190,54 @@ export type Item$cierreSaldosArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.CierreSaldoScalarFieldEnum | Prisma.CierreSaldoScalarFieldEnum[]
+}
+
+/**
+ * Item.conteosFisicosLineas
+ */
+export type Item$conteosFisicosLineasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConteoFisicoDetalle
+   */
+  select?: Prisma.ConteoFisicoDetalleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConteoFisicoDetalle
+   */
+  omit?: Prisma.ConteoFisicoDetalleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConteoFisicoDetalleInclude<ExtArgs> | null
+  where?: Prisma.ConteoFisicoDetalleWhereInput
+  orderBy?: Prisma.ConteoFisicoDetalleOrderByWithRelationInput | Prisma.ConteoFisicoDetalleOrderByWithRelationInput[]
+  cursor?: Prisma.ConteoFisicoDetalleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConteoFisicoDetalleScalarFieldEnum | Prisma.ConteoFisicoDetalleScalarFieldEnum[]
+}
+
+/**
+ * Item.limitesStock
+ */
+export type Item$limitesStockArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LimiteStock
+   */
+  select?: Prisma.LimiteStockSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LimiteStock
+   */
+  omit?: Prisma.LimiteStockOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LimiteStockInclude<ExtArgs> | null
+  where?: Prisma.LimiteStockWhereInput
+  orderBy?: Prisma.LimiteStockOrderByWithRelationInput | Prisma.LimiteStockOrderByWithRelationInput[]
+  cursor?: Prisma.LimiteStockWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LimiteStockScalarFieldEnum | Prisma.LimiteStockScalarFieldEnum[]
 }
 
 /**

@@ -61,6 +61,26 @@ enum TipoMovimiento {
   REVERSION
 }
 
+/// Causal de una Baja de Bienes (2026-12-14, Capitulo VI del Manual de
+/// Administracion de Almacenes — ver docs/pendientes.md §0.1). Reduce el saldo
+/// de un lote por una razon que NO es un Egreso ni un Traspaso: el bien no sale
+/// del almacen, se PIERDE o deja de ser aprovechable. El tramite administrativo
+/// (Resolucion, informe de comision, denuncia, aviso a la aseguradora) se
+/// resuelve FUERA del sistema — aca solo se referencia en `Baja.respaldo`.
+enum CausalBaja {
+  /// Art. 6.4: tras un proceso de disposicion definitiva (venta, remate...)
+  /// ya concluido, con su Resolucion Administrativa.
+  DISPOSICION_DEFINITIVA
+  /// Art. 6.5: con denuncia policial/fiscal y aviso a la aseguradora.
+  HURTO_ROBO_PERDIDA
+  /// Art. 6.6: tras el inventario, con acta de la comision de destruccion.
+  MERMA_VENCIMIENTO_DETERIORO
+  /// Art. 6.7: con Resolucion de la DAF y acta de la comision de destruccion.
+  INUTILIZACION_OBSOLESCENCIA
+  /// Art. 6.3.f, con aviso a la aseguradora.
+  SINIESTRO
+}
+
 /// Estados del pedido de material. Circuito de DOS niveles confirmado con el
 /// encargado el 2026-07-29 (ver docs/decisiones-egresos.md).
 ///
@@ -211,6 +231,10 @@ model Almacen {
   traspasosSalientes Traspaso[] @relation("TraspasoOrigen")
   traspasosEntrantes Traspaso[] @relation("TraspasoDestino")
 
+  bajas          Baja[]
+  conteosFisicos ConteoFisico[]
+  limitesStock   LimiteStock[]
+
   cierres CierreGestion[]
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -313,7 +337,12 @@ model Usuario {
 
   configuracionesActualizadas ConfiguracionSistema[] @relation("ConfiguracionActualizadaPor")
 
-  traspasosRegistrados Traspaso[] @relation("TraspasoRegistradoPor")
+  traspasosRegistrados      Traspaso[]     @relation("TraspasoRegistradoPor")
+  bajasRegistradas          Baja[]         @relation("BajaRegistradaPor")
+  conteosFisicosRegistrados ConteoFisico[] @relation("ConteoFisicoRegistradoPor")
+  /// Quien puso o cambió por última vez un límite (no es un documento firmado,
+  /// es una configuración — mismo criterio simple que `ConfiguracionSistema`).
+  limitesStockActualizados  LimiteStock[]  @relation("LimiteStockActualizadoPor")
 
   cierresEjecutados CierreGestion[] @relation("CierreGestionCerradoPor")
 
@@ -372,14 +401,16 @@ model AsignacionUsuario {
   asignacionesHechas      AsignacionUsuario[] @relation("AsignacionAsignadaPor")
 
   // Documentos firmados durante esta asignacion.
-  ingresosRegistrados  Ingreso[]         @relation("IngresoRegistradoPorAsig")
-  ingresosAnulados     Ingreso[]         @relation("IngresoAnuladoPorAsig")
-  egresosEntregados    Egreso[]          @relation("EgresoEntregadoPorAsig")
-  egresosAnulados      Egreso[]          @relation("EgresoAnuladoPorAsig")
-  decisionesEgreso     EgresoHistorial[] @relation("EgresoHistorialAsig")
-  traspasosRegistrados Traspaso[]        @relation("TraspasoRegistradoPorAsig")
-  cierresEjecutados    CierreGestion[]   @relation("CierreGestionCerradoPorAsig")
-  versionesUnidad      UnidadVersion[]   @relation("UnidadVersionRegistradaPorAsig")
+  ingresosRegistrados       Ingreso[]         @relation("IngresoRegistradoPorAsig")
+  ingresosAnulados          Ingreso[]         @relation("IngresoAnuladoPorAsig")
+  egresosEntregados         Egreso[]          @relation("EgresoEntregadoPorAsig")
+  egresosAnulados           Egreso[]          @relation("EgresoAnuladoPorAsig")
+  decisionesEgreso          EgresoHistorial[] @relation("EgresoHistorialAsig")
+  traspasosRegistrados      Traspaso[]        @relation("TraspasoRegistradoPorAsig")
+  bajasRegistradas          Baja[]            @relation("BajaRegistradaPorAsig")
+  conteosFisicosRegistrados ConteoFisico[]    @relation("ConteoFisicoRegistradoPorAsig")
+  cierresEjecutados         CierreGestion[]   @relation("CierreGestionCerradoPorAsig")
+  versionesUnidad           UnidadVersion[]   @relation("UnidadVersionRegistradaPorAsig")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
@@ -493,9 +524,11 @@ model Item {
   partidaId Int     @map("partida_id")
   partida   Partida @relation(fields: [partidaId], references: [id])
 
-  ingresoDetalles IngresoDetalle[]
-  movimientos     MovimientoKardex[]
-  cierreSaldos    CierreSaldo[]
+  ingresoDetalles      IngresoDetalle[]
+  movimientos          MovimientoKardex[]
+  cierreSaldos         CierreSaldo[]
+  conteosFisicosLineas ConteoFisicoDetalle[]
+  limitesStock         LimiteStock[]
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -592,6 +625,17 @@ model Ingreso {
   /// edita ni se anula por la via de ingresos. Ver SaldosInicialesService.
   saldoInicial Boolean @default(false) @map("saldo_inicial")
 
+  /// No nulo = esta linea NO es una compra: es el REINGRESO de un SOBRANTE
+  /// detectado en un Conteo Fisico (2026-12-15, ver docs/pendientes.md §0.2/
+  /// 0.3 y el Manual de Administracion de Almacenes, 5.3). A diferencia del
+  /// portador de un traspaso o la carga de saldos iniciales, SI tiene numero y
+  /// aparece en el listado/reporte: es un hecho real y auditable, solo que sin
+  /// respaldos (nadie puede certificar de donde vino) y a precio SIEMPRE
+  /// Bs 0,00 (lo exige el manual, para no inventar un costo y no inflar el
+  /// valor institucional con algo que "aparecio"). Ver ConteosFisicosService.
+  conteoFisicoId Int?          @map("conteo_fisico_id")
+  conteoFisico   ConteoFisico? @relation(fields: [conteoFisicoId], references: [id])
+
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -603,6 +647,7 @@ model Ingreso {
   // El stock ordena los lotes por esta fecha (el mas antiguo primero).
   @@index([fechaIngreso])
   @@index([traspasoId])
+  @@index([conteoFisicoId])
   @@map("ingresos")
 }
 
@@ -635,6 +680,8 @@ model IngresoDetalle {
 
   /// Traspasos que SACARON material de este lote (hacia otro almacen).
   traspasosSalida TraspasoDetalle[] @relation("TraspasoLoteOrigen")
+  /// Bajas de bienes que redujeron el saldo de este lote (merma, perdida...).
+  bajas           BajaDetalle[]
   /// Si el lote nacio de un traspaso, la linea que lo creo (de ahi sale el
   /// lote de origen: misma compra, mismo precio, misma fuente).
   traspasoEntrada TraspasoDetalle?  @relation("TraspasoLoteDestino")
@@ -690,6 +737,13 @@ model MovimientoKardex {
   traspasoId Int?      @map("traspaso_id")
   traspaso   Traspaso? @relation(fields: [traspasoId], references: [id])
 
+  /// Movimiento de una BAJA DE BIENES: siempre SALIDA (reusa el tipo, como el
+  /// traspaso reusa ENTRADA/SALIDA) — `KardexService.signo` y el `SIGNO` del
+  /// cierre de gestion ya resuelven `SALIDA` a -1 sin mirar este campo, asi que
+  /// no hizo falta un TipoMovimiento nuevo ni tocar esas dos funciones.
+  bajaId Int?  @map("baja_id")
+  baja   Baja? @relation(fields: [bajaId], references: [id])
+
   /// Fecha del movimiento (la del documento; para el ingreso, su fechaRemision).
   fecha  DateTime @db.Timestamptz(3)
   motivo String?
@@ -702,6 +756,7 @@ model MovimientoKardex {
   @@index([egresoId])
   @@index([egresoDetalleId])
   @@index([traspasoId])
+  @@index([bajaId])
   // La foto del cierre de gestion recorre el kardex de un almacen hasta una fecha.
   @@index([almacenId, fecha])
   @@map("movimientos_kardex")
@@ -985,6 +1040,191 @@ model TraspasoDetalle {
   @@index([traspasoId])
   @@index([loteOrigenId])
   @@map("traspaso_detalles")
+}
+
+/// BAJA DE BIENES (2026-12-14, Capitulo VI del Manual de Administracion de
+/// Almacenes — ver docs/pendientes.md §0.1). El bien NO sale por un Egreso
+/// (no lo retira ningun solicitante) ni por un Traspaso (no va a otro
+/// almacen): se pierde o deja de ser aprovechable, por una de las causales del
+/// Art. 235 NB-SABS / Art. 33 RE-SABS del INIAF (`CausalBaja`).
+///
+/// El sistema registra el resultado de un tramite YA RESUELTO por fuera (una
+/// Resolucion Administrativa, un acta de la comision de destruccion, una
+/// denuncia policial, un aviso a la aseguradora...), igual que un Ingreso
+/// registra una compra ya adjudicada sin tramitar el proceso de compra: por
+/// eso `respaldo` es un campo de texto libre y no un flujo de aprobacion
+/// propio. Version minima, calcada de `Traspaso` (que resuelve el mismo
+/// problema — mover saldo de un lote con su propio documento y su propio
+/// correlativo) salvo que ESTE descuenta sin crear un lote nuevo en ningun
+/// lado: reusa `TipoMovimiento.SALIDA` del Kardex (ver `MovimientoKardex.bajaId`).
+///
+/// Registrar es del `responsable_almacen` del almacen (+ admin/super_admin),
+/// mismo criterio que Ingresos: es una operacion de rutina del almacen, no un
+/// cambio estructural como un Traspaso.
+model Baja {
+  id      Int @id @default(autoincrement())
+  numero  Int
+  gestion Int
+
+  almacenId Int     @map("almacen_id")
+  almacen   Almacen @relation(fields: [almacenId], references: [id])
+
+  causal CausalBaja
+
+  /// Momento del registro: la fecha del movimiento de Kardex. La estampa el
+  /// backend, como en un Traspaso.
+  fecha DateTime @db.Timestamptz(3)
+
+  /// Referencia del tramite YA RESUELTO por fuera del sistema (Nº de
+  /// Resolucion Administrativa, de acta de la comision de destruccion, de
+  /// denuncia, de poliza...). Obligatorio: es el respaldo que exige cada
+  /// causal del manual, aunque el documento en si no viva aca.
+  respaldo String
+
+  /// Narrativo: que paso, con que material, segun que informe. Obligatorio.
+  motivo String
+
+  registradoPorId           Int               @map("registrado_por_id")
+  registradoPor             Usuario           @relation("BajaRegistradaPor", fields: [registradoPorId], references: [id])
+  registradoPorAsignacionId Int               @map("registrado_por_asignacion_id")
+  registradoPorAsignacion   AsignacionUsuario @relation("BajaRegistradaPorAsig", fields: [registradoPorAsignacionId], references: [id])
+
+  detalles    BajaDetalle[]
+  movimientos MovimientoKardex[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([almacenId, gestion, numero])
+  @@index([almacenId])
+  @@map("bajas")
+}
+
+/// Linea de una baja: de que lote y cuanto. El item, el precio y la fuente se
+/// derivan del lote, igual que en `TraspasoDetalle`.
+model BajaDetalle {
+  id     Int  @id @default(autoincrement())
+  bajaId Int  @map("baja_id")
+  baja   Baja @relation(fields: [bajaId], references: [id])
+
+  ingresoDetalleId Int            @map("ingreso_detalle_id")
+  ingresoDetalle   IngresoDetalle @relation(fields: [ingresoDetalleId], references: [id])
+
+  cantidad Decimal @db.Decimal(12, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([bajaId])
+  @@index([ingresoDetalleId])
+  @@map("baja_detalles")
+}
+
+/// CONTEO FISICO de inventario (2026-12-15, Art. 119 D.S. 0181 / 5.1-5.3 del
+/// Manual de Administracion de Almacenes — ver docs/pendientes.md §0.2).
+/// Registra lo que se CONTO a mano en el almacen frente a lo que dice el
+/// sistema, **por ITEM** (no por lote: fisicamente no se puede distinguir de
+/// que ingreso vino cada unidad en el estante). Puede ser PARCIAL —uno, varios
+/// o todos los items con saldo— para que encajen los recuentos "sorpresivos"
+/// del manual, que no necesariamente cubren todo el almacen.
+///
+/// Es puramente diagnostico: NO mueve stock ni Kardex. Una diferencia se
+/// resuelve aparte, en el modulo que corresponda, referenciando este conteo:
+/// un FALTANTE se da de baja (`Baja`, causal segun lo que haya pasado) y un
+/// SOBRANTE se reingresa (`Ingreso.conteoFisicoId`, ver mas abajo).
+model ConteoFisico {
+  id      Int @id @default(autoincrement())
+  numero  Int
+  gestion Int
+
+  almacenId Int     @map("almacen_id")
+  almacen   Almacen @relation(fields: [almacenId], references: [id])
+
+  /// Momento del registro. La estampa el backend, como en una Baja.
+  fecha DateTime @db.Timestamptz(3)
+
+  /// Contexto del conteo (ej. "CONTEO SORPRESIVO TRIMESTRAL" o "REVISIÓN
+  /// PUNTUAL TRAS AVISO DE FALTANTE"). Obligatorio.
+  observacion String
+
+  registradoPorId           Int               @map("registrado_por_id")
+  registradoPor             Usuario           @relation("ConteoFisicoRegistradoPor", fields: [registradoPorId], references: [id])
+  registradoPorAsignacionId Int               @map("registrado_por_asignacion_id")
+  registradoPorAsignacion   AsignacionUsuario @relation("ConteoFisicoRegistradoPorAsig", fields: [registradoPorAsignacionId], references: [id])
+
+  detalles          ConteoFisicoDetalle[]
+  /// Los reingresos de sobrante que salieron de este conteo (ver
+  /// `Ingreso.conteoFisicoId`). Puede haber varios: uno por item sobrante que
+  /// se resolvio.
+  ingresosReingreso Ingreso[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([almacenId, gestion, numero])
+  @@index([almacenId])
+  @@map("conteos_fisicos")
+}
+
+/// Una fila del conteo: un ITEM, cuanto decia el sistema (congelado al
+/// momento del registro, como la foto del cierre de gestion) y cuanto se
+/// conto. La diferencia (`cantidadFisica - cantidadSistema`) se calcula, no se
+/// guarda: es derivada, como el total de un Traspaso.
+model ConteoFisicoDetalle {
+  id       Int          @id @default(autoincrement())
+  conteoId Int          @map("conteo_id")
+  conteo   ConteoFisico @relation(fields: [conteoId], references: [id])
+
+  itemId Int  @map("item_id")
+  item   Item @relation(fields: [itemId], references: [id])
+
+  /// Suma de los saldos de todos los lotes de este item en el almacen, AL
+  /// MOMENTO de registrar el conteo (no al momento de buscarlo en pantalla:
+  /// el backend la vuelve a calcular al guardar).
+  cantidadSistema Decimal @map("cantidad_sistema") @db.Decimal(12, 2)
+  /// Lo que de verdad se encontro al contar.
+  cantidadFisica  Decimal @map("cantidad_fisica") @db.Decimal(12, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([conteoId])
+  @@index([itemId])
+  @@map("conteo_fisico_detalles")
+}
+
+/// Stock MINIMO y MAXIMO de un item, POR ALMACEN (2026-12-15, Art. 5.4 del
+/// Manual de Administracion de Almacenes — ver docs/pendientes.md §0.4). El
+/// stock ya es independiente por almacen (cada uno lleva su propio saldo), asi
+/// que el limite tambien: la Oficina Nacional puede necesitar 500 unidades de
+/// un item y una regional chica, 20.
+///
+/// Los dos campos son OPCIONALES e INDEPENDIENTES: se puede fijar solo un
+/// minimo, solo un maximo, o los dos — el manual exige llevar el control, no
+/// que todo item tenga necesariamente ambos limites. Es puramente
+/// informativo: no bloquea ingresos, egresos, bajas ni nada — solo alimenta el
+/// indicador «bajo minimo» / «sobre maximo» de la pantalla de Stock.
+///
+/// No es un documento (no se "firma", no tiene historial propio): es una
+/// configuracion, mismo criterio simple que `ConfiguracionSistema` o
+/// `Almacen.requiereAutorizacion` — por eso `actualizadoPorId` apunta
+/// directo a la cuenta, sin pasar por `AsignacionUsuario`.
+model LimiteStock {
+  id Int @id @default(autoincrement())
+
+  almacenId Int     @map("almacen_id")
+  almacen   Almacen @relation(fields: [almacenId], references: [id])
+  itemId    Int     @map("item_id")
+  item      Item    @relation(fields: [itemId], references: [id])
+
+  stockMinimo Decimal? @map("stock_minimo") @db.Decimal(12, 2)
+  stockMaximo Decimal? @map("stock_maximo") @db.Decimal(12, 2)
+
+  actualizadoPorId Int?     @map("actualizado_por_id")
+  actualizadoPor   Usuario? @relation("LimiteStockActualizadoPor", fields: [actualizadoPorId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([almacenId, itemId])
+  @@index([itemId])
+  @@map("limites_stock")
 }
 
 /// CIERRE DE GESTION de un almacen (2026-11-16, ver docs/decisiones-ingresos.md

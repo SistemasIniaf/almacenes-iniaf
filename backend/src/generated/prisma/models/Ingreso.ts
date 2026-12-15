@@ -47,6 +47,7 @@ export type IngresoAvgAggregateOutputType = {
   anuladoPorId: number | null
   anuladoPorAsignacionId: number | null
   traspasoId: number | null
+  conteoFisicoId: number | null
 }
 
 export type IngresoSumAggregateOutputType = {
@@ -64,6 +65,7 @@ export type IngresoSumAggregateOutputType = {
   anuladoPorId: number | null
   anuladoPorAsignacionId: number | null
   traspasoId: number | null
+  conteoFisicoId: number | null
 }
 
 export type IngresoMinAggregateOutputType = {
@@ -94,6 +96,7 @@ export type IngresoMinAggregateOutputType = {
   motivoAnulacion: string | null
   traspasoId: number | null
   saldoInicial: boolean | null
+  conteoFisicoId: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -126,6 +129,7 @@ export type IngresoMaxAggregateOutputType = {
   motivoAnulacion: string | null
   traspasoId: number | null
   saldoInicial: boolean | null
+  conteoFisicoId: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -158,6 +162,7 @@ export type IngresoCountAggregateOutputType = {
   motivoAnulacion: number
   traspasoId: number
   saldoInicial: number
+  conteoFisicoId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -179,6 +184,7 @@ export type IngresoAvgAggregateInputType = {
   anuladoPorId?: true
   anuladoPorAsignacionId?: true
   traspasoId?: true
+  conteoFisicoId?: true
 }
 
 export type IngresoSumAggregateInputType = {
@@ -196,6 +202,7 @@ export type IngresoSumAggregateInputType = {
   anuladoPorId?: true
   anuladoPorAsignacionId?: true
   traspasoId?: true
+  conteoFisicoId?: true
 }
 
 export type IngresoMinAggregateInputType = {
@@ -226,6 +233,7 @@ export type IngresoMinAggregateInputType = {
   motivoAnulacion?: true
   traspasoId?: true
   saldoInicial?: true
+  conteoFisicoId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -258,6 +266,7 @@ export type IngresoMaxAggregateInputType = {
   motivoAnulacion?: true
   traspasoId?: true
   saldoInicial?: true
+  conteoFisicoId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -290,6 +299,7 @@ export type IngresoCountAggregateInputType = {
   motivoAnulacion?: true
   traspasoId?: true
   saldoInicial?: true
+  conteoFisicoId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -409,6 +419,7 @@ export type IngresoGroupByOutputType = {
   motivoAnulacion: string | null
   traspasoId: number | null
   saldoInicial: boolean
+  conteoFisicoId: number | null
   createdAt: Date
   updatedAt: Date
   _count: IngresoCountAggregateOutputType | null
@@ -464,6 +475,7 @@ export type IngresoWhereInput = {
   motivoAnulacion?: Prisma.StringNullableFilter<"Ingreso"> | string | null
   traspasoId?: Prisma.IntNullableFilter<"Ingreso"> | number | null
   saldoInicial?: Prisma.BoolFilter<"Ingreso"> | boolean
+  conteoFisicoId?: Prisma.IntNullableFilter<"Ingreso"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Ingreso"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Ingreso"> | Date | string
   almacen?: Prisma.XOR<Prisma.AlmacenScalarRelationFilter, Prisma.AlmacenWhereInput>
@@ -479,6 +491,7 @@ export type IngresoWhereInput = {
   detalles?: Prisma.IngresoDetalleListRelationFilter
   movimientos?: Prisma.MovimientoKardexListRelationFilter
   traspaso?: Prisma.XOR<Prisma.TraspasoNullableScalarRelationFilter, Prisma.TraspasoWhereInput> | null
+  conteoFisico?: Prisma.XOR<Prisma.ConteoFisicoNullableScalarRelationFilter, Prisma.ConteoFisicoWhereInput> | null
 }
 
 export type IngresoOrderByWithRelationInput = {
@@ -509,6 +522,7 @@ export type IngresoOrderByWithRelationInput = {
   motivoAnulacion?: Prisma.SortOrderInput | Prisma.SortOrder
   traspasoId?: Prisma.SortOrderInput | Prisma.SortOrder
   saldoInicial?: Prisma.SortOrder
+  conteoFisicoId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   almacen?: Prisma.AlmacenOrderByWithRelationInput
@@ -524,6 +538,7 @@ export type IngresoOrderByWithRelationInput = {
   detalles?: Prisma.IngresoDetalleOrderByRelationAggregateInput
   movimientos?: Prisma.MovimientoKardexOrderByRelationAggregateInput
   traspaso?: Prisma.TraspasoOrderByWithRelationInput
+  conteoFisico?: Prisma.ConteoFisicoOrderByWithRelationInput
 }
 
 export type IngresoWhereUniqueInput = Prisma.AtLeast<{
@@ -558,6 +573,7 @@ export type IngresoWhereUniqueInput = Prisma.AtLeast<{
   motivoAnulacion?: Prisma.StringNullableFilter<"Ingreso"> | string | null
   traspasoId?: Prisma.IntNullableFilter<"Ingreso"> | number | null
   saldoInicial?: Prisma.BoolFilter<"Ingreso"> | boolean
+  conteoFisicoId?: Prisma.IntNullableFilter<"Ingreso"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Ingreso"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Ingreso"> | Date | string
   almacen?: Prisma.XOR<Prisma.AlmacenScalarRelationFilter, Prisma.AlmacenWhereInput>
@@ -573,6 +589,7 @@ export type IngresoWhereUniqueInput = Prisma.AtLeast<{
   detalles?: Prisma.IngresoDetalleListRelationFilter
   movimientos?: Prisma.MovimientoKardexListRelationFilter
   traspaso?: Prisma.XOR<Prisma.TraspasoNullableScalarRelationFilter, Prisma.TraspasoWhereInput> | null
+  conteoFisico?: Prisma.XOR<Prisma.ConteoFisicoNullableScalarRelationFilter, Prisma.ConteoFisicoWhereInput> | null
 }, "id" | "almacenId_gestion_numero">
 
 export type IngresoOrderByWithAggregationInput = {
@@ -603,6 +620,7 @@ export type IngresoOrderByWithAggregationInput = {
   motivoAnulacion?: Prisma.SortOrderInput | Prisma.SortOrder
   traspasoId?: Prisma.SortOrderInput | Prisma.SortOrder
   saldoInicial?: Prisma.SortOrder
+  conteoFisicoId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.IngresoCountOrderByAggregateInput
@@ -643,6 +661,7 @@ export type IngresoScalarWhereWithAggregatesInput = {
   motivoAnulacion?: Prisma.StringNullableWithAggregatesFilter<"Ingreso"> | string | null
   traspasoId?: Prisma.IntNullableWithAggregatesFilter<"Ingreso"> | number | null
   saldoInicial?: Prisma.BoolWithAggregatesFilter<"Ingreso"> | boolean
+  conteoFisicoId?: Prisma.IntNullableWithAggregatesFilter<"Ingreso"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Ingreso"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Ingreso"> | Date | string
 }
@@ -678,6 +697,7 @@ export type IngresoCreateInput = {
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateInput = {
@@ -708,6 +728,7 @@ export type IngresoUncheckedCreateInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -745,6 +766,7 @@ export type IngresoUpdateInput = {
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateInput = {
@@ -775,6 +797,7 @@ export type IngresoUncheckedUpdateInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -809,6 +832,7 @@ export type IngresoCreateManyInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -861,6 +885,7 @@ export type IngresoUncheckedUpdateManyInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -909,6 +934,7 @@ export type IngresoCountOrderByAggregateInput = {
   motivoAnulacion?: Prisma.SortOrder
   traspasoId?: Prisma.SortOrder
   saldoInicial?: Prisma.SortOrder
+  conteoFisicoId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -928,6 +954,7 @@ export type IngresoAvgOrderByAggregateInput = {
   anuladoPorId?: Prisma.SortOrder
   anuladoPorAsignacionId?: Prisma.SortOrder
   traspasoId?: Prisma.SortOrder
+  conteoFisicoId?: Prisma.SortOrder
 }
 
 export type IngresoMaxOrderByAggregateInput = {
@@ -958,6 +985,7 @@ export type IngresoMaxOrderByAggregateInput = {
   motivoAnulacion?: Prisma.SortOrder
   traspasoId?: Prisma.SortOrder
   saldoInicial?: Prisma.SortOrder
+  conteoFisicoId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -990,6 +1018,7 @@ export type IngresoMinOrderByAggregateInput = {
   motivoAnulacion?: Prisma.SortOrder
   traspasoId?: Prisma.SortOrder
   saldoInicial?: Prisma.SortOrder
+  conteoFisicoId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1009,6 +1038,7 @@ export type IngresoSumOrderByAggregateInput = {
   anuladoPorId?: Prisma.SortOrder
   anuladoPorAsignacionId?: Prisma.SortOrder
   traspasoId?: Prisma.SortOrder
+  conteoFisicoId?: Prisma.SortOrder
 }
 
 export type IngresoScalarRelationFilter = {
@@ -1517,6 +1547,48 @@ export type IngresoUncheckedUpdateManyWithoutTraspasoNestedInput = {
   deleteMany?: Prisma.IngresoScalarWhereInput | Prisma.IngresoScalarWhereInput[]
 }
 
+export type IngresoCreateNestedManyWithoutConteoFisicoInput = {
+  create?: Prisma.XOR<Prisma.IngresoCreateWithoutConteoFisicoInput, Prisma.IngresoUncheckedCreateWithoutConteoFisicoInput> | Prisma.IngresoCreateWithoutConteoFisicoInput[] | Prisma.IngresoUncheckedCreateWithoutConteoFisicoInput[]
+  connectOrCreate?: Prisma.IngresoCreateOrConnectWithoutConteoFisicoInput | Prisma.IngresoCreateOrConnectWithoutConteoFisicoInput[]
+  createMany?: Prisma.IngresoCreateManyConteoFisicoInputEnvelope
+  connect?: Prisma.IngresoWhereUniqueInput | Prisma.IngresoWhereUniqueInput[]
+}
+
+export type IngresoUncheckedCreateNestedManyWithoutConteoFisicoInput = {
+  create?: Prisma.XOR<Prisma.IngresoCreateWithoutConteoFisicoInput, Prisma.IngresoUncheckedCreateWithoutConteoFisicoInput> | Prisma.IngresoCreateWithoutConteoFisicoInput[] | Prisma.IngresoUncheckedCreateWithoutConteoFisicoInput[]
+  connectOrCreate?: Prisma.IngresoCreateOrConnectWithoutConteoFisicoInput | Prisma.IngresoCreateOrConnectWithoutConteoFisicoInput[]
+  createMany?: Prisma.IngresoCreateManyConteoFisicoInputEnvelope
+  connect?: Prisma.IngresoWhereUniqueInput | Prisma.IngresoWhereUniqueInput[]
+}
+
+export type IngresoUpdateManyWithoutConteoFisicoNestedInput = {
+  create?: Prisma.XOR<Prisma.IngresoCreateWithoutConteoFisicoInput, Prisma.IngresoUncheckedCreateWithoutConteoFisicoInput> | Prisma.IngresoCreateWithoutConteoFisicoInput[] | Prisma.IngresoUncheckedCreateWithoutConteoFisicoInput[]
+  connectOrCreate?: Prisma.IngresoCreateOrConnectWithoutConteoFisicoInput | Prisma.IngresoCreateOrConnectWithoutConteoFisicoInput[]
+  upsert?: Prisma.IngresoUpsertWithWhereUniqueWithoutConteoFisicoInput | Prisma.IngresoUpsertWithWhereUniqueWithoutConteoFisicoInput[]
+  createMany?: Prisma.IngresoCreateManyConteoFisicoInputEnvelope
+  set?: Prisma.IngresoWhereUniqueInput | Prisma.IngresoWhereUniqueInput[]
+  disconnect?: Prisma.IngresoWhereUniqueInput | Prisma.IngresoWhereUniqueInput[]
+  delete?: Prisma.IngresoWhereUniqueInput | Prisma.IngresoWhereUniqueInput[]
+  connect?: Prisma.IngresoWhereUniqueInput | Prisma.IngresoWhereUniqueInput[]
+  update?: Prisma.IngresoUpdateWithWhereUniqueWithoutConteoFisicoInput | Prisma.IngresoUpdateWithWhereUniqueWithoutConteoFisicoInput[]
+  updateMany?: Prisma.IngresoUpdateManyWithWhereWithoutConteoFisicoInput | Prisma.IngresoUpdateManyWithWhereWithoutConteoFisicoInput[]
+  deleteMany?: Prisma.IngresoScalarWhereInput | Prisma.IngresoScalarWhereInput[]
+}
+
+export type IngresoUncheckedUpdateManyWithoutConteoFisicoNestedInput = {
+  create?: Prisma.XOR<Prisma.IngresoCreateWithoutConteoFisicoInput, Prisma.IngresoUncheckedCreateWithoutConteoFisicoInput> | Prisma.IngresoCreateWithoutConteoFisicoInput[] | Prisma.IngresoUncheckedCreateWithoutConteoFisicoInput[]
+  connectOrCreate?: Prisma.IngresoCreateOrConnectWithoutConteoFisicoInput | Prisma.IngresoCreateOrConnectWithoutConteoFisicoInput[]
+  upsert?: Prisma.IngresoUpsertWithWhereUniqueWithoutConteoFisicoInput | Prisma.IngresoUpsertWithWhereUniqueWithoutConteoFisicoInput[]
+  createMany?: Prisma.IngresoCreateManyConteoFisicoInputEnvelope
+  set?: Prisma.IngresoWhereUniqueInput | Prisma.IngresoWhereUniqueInput[]
+  disconnect?: Prisma.IngresoWhereUniqueInput | Prisma.IngresoWhereUniqueInput[]
+  delete?: Prisma.IngresoWhereUniqueInput | Prisma.IngresoWhereUniqueInput[]
+  connect?: Prisma.IngresoWhereUniqueInput | Prisma.IngresoWhereUniqueInput[]
+  update?: Prisma.IngresoUpdateWithWhereUniqueWithoutConteoFisicoInput | Prisma.IngresoUpdateWithWhereUniqueWithoutConteoFisicoInput[]
+  updateMany?: Prisma.IngresoUpdateManyWithWhereWithoutConteoFisicoInput | Prisma.IngresoUpdateManyWithWhereWithoutConteoFisicoInput[]
+  deleteMany?: Prisma.IngresoScalarWhereInput | Prisma.IngresoScalarWhereInput[]
+}
+
 export type IngresoCreateWithoutUnidadSolicitanteInput = {
   estado?: $Enums.EstadoIngreso
   numero?: number | null
@@ -1547,6 +1619,7 @@ export type IngresoCreateWithoutUnidadSolicitanteInput = {
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutUnidadSolicitanteInput = {
@@ -1576,6 +1649,7 @@ export type IngresoUncheckedCreateWithoutUnidadSolicitanteInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -1639,6 +1713,7 @@ export type IngresoScalarWhereInput = {
   motivoAnulacion?: Prisma.StringNullableFilter<"Ingreso"> | string | null
   traspasoId?: Prisma.IntNullableFilter<"Ingreso"> | number | null
   saldoInicial?: Prisma.BoolFilter<"Ingreso"> | boolean
+  conteoFisicoId?: Prisma.IntNullableFilter<"Ingreso"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Ingreso"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Ingreso"> | Date | string
 }
@@ -1673,6 +1748,7 @@ export type IngresoCreateWithoutUnidadSolicitanteVersionInput = {
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutUnidadSolicitanteVersionInput = {
@@ -1702,6 +1778,7 @@ export type IngresoUncheckedCreateWithoutUnidadSolicitanteVersionInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -1764,6 +1841,7 @@ export type IngresoCreateWithoutAlmacenInput = {
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutAlmacenInput = {
@@ -1793,6 +1871,7 @@ export type IngresoUncheckedCreateWithoutAlmacenInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -1855,6 +1934,7 @@ export type IngresoCreateWithoutRegistradoPorInput = {
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutRegistradoPorInput = {
@@ -1884,6 +1964,7 @@ export type IngresoUncheckedCreateWithoutRegistradoPorInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -1930,6 +2011,7 @@ export type IngresoCreateWithoutResponsableConformidadInput = {
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutResponsableConformidadInput = {
@@ -1959,6 +2041,7 @@ export type IngresoUncheckedCreateWithoutResponsableConformidadInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -2005,6 +2088,7 @@ export type IngresoCreateWithoutAnuladoPorInput = {
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutAnuladoPorInput = {
@@ -2034,6 +2118,7 @@ export type IngresoUncheckedCreateWithoutAnuladoPorInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -2128,6 +2213,7 @@ export type IngresoCreateWithoutRegistradoPorAsignacionInput = {
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutRegistradoPorAsignacionInput = {
@@ -2157,6 +2243,7 @@ export type IngresoUncheckedCreateWithoutRegistradoPorAsignacionInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -2203,6 +2290,7 @@ export type IngresoCreateWithoutAnuladoPorAsignacionInput = {
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutAnuladoPorAsignacionInput = {
@@ -2232,6 +2320,7 @@ export type IngresoUncheckedCreateWithoutAnuladoPorAsignacionInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -2310,6 +2399,7 @@ export type IngresoCreateWithoutProveedorInput = {
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutProveedorInput = {
@@ -2339,6 +2429,7 @@ export type IngresoUncheckedCreateWithoutProveedorInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -2401,6 +2492,7 @@ export type IngresoCreateWithoutFuenteFinanciamientoInput = {
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutFuenteFinanciamientoInput = {
@@ -2430,6 +2522,7 @@ export type IngresoUncheckedCreateWithoutFuenteFinanciamientoInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -2492,6 +2585,7 @@ export type IngresoCreateWithoutDetallesInput = {
   anuladoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutIngresosAnuladosInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutDetallesInput = {
@@ -2522,6 +2616,7 @@ export type IngresoUncheckedCreateWithoutDetallesInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutIngresoInput
@@ -2573,6 +2668,7 @@ export type IngresoUpdateWithoutDetallesInput = {
   anuladoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutIngresosAnuladosNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutDetallesInput = {
@@ -2603,6 +2699,7 @@ export type IngresoUncheckedUpdateWithoutDetallesInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutIngresoNestedInput
@@ -2638,6 +2735,7 @@ export type IngresoCreateWithoutMovimientosInput = {
   anuladoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutIngresosAnuladosInput
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutMovimientosInput = {
@@ -2668,6 +2766,7 @@ export type IngresoUncheckedCreateWithoutMovimientosInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -2719,6 +2818,7 @@ export type IngresoUpdateWithoutMovimientosInput = {
   anuladoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutIngresosAnuladosNestedInput
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutMovimientosInput = {
@@ -2749,6 +2849,7 @@ export type IngresoUncheckedUpdateWithoutMovimientosInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -2784,6 +2885,7 @@ export type IngresoCreateWithoutTraspasoInput = {
   anuladoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutIngresosAnuladosInput
   detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
+  conteoFisico?: Prisma.ConteoFisicoCreateNestedOneWithoutIngresosReingresoInput
 }
 
 export type IngresoUncheckedCreateWithoutTraspasoInput = {
@@ -2813,6 +2915,7 @@ export type IngresoUncheckedCreateWithoutTraspasoInput = {
   anuladoEn?: Date | string | null
   motivoAnulacion?: string | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
@@ -2845,6 +2948,99 @@ export type IngresoUpdateManyWithWhereWithoutTraspasoInput = {
   data: Prisma.XOR<Prisma.IngresoUpdateManyMutationInput, Prisma.IngresoUncheckedUpdateManyWithoutTraspasoInput>
 }
 
+export type IngresoCreateWithoutConteoFisicoInput = {
+  estado?: $Enums.EstadoIngreso
+  numero?: number | null
+  gestion?: number | null
+  fechaIngreso: Date | string
+  fechaRemision?: Date | string | null
+  notaRemision?: string | null
+  procesoC31?: string | null
+  certificacion?: string | null
+  informeConformidad?: string | null
+  fechaInformeConformidad?: Date | string | null
+  numeroFactura?: string | null
+  observacion?: string | null
+  anuladoEn?: Date | string | null
+  motivoAnulacion?: string | null
+  saldoInicial?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  almacen: Prisma.AlmacenCreateNestedOneWithoutIngresosInput
+  proveedor?: Prisma.ProveedorCreateNestedOneWithoutIngresosInput
+  fuenteFinanciamiento?: Prisma.FuenteFinanciamientoCreateNestedOneWithoutIngresosInput
+  responsableConformidad?: Prisma.UsuarioCreateNestedOneWithoutIngresosConformidadInput
+  unidadSolicitante?: Prisma.UnidadCreateNestedOneWithoutIngresosSolicitadosInput
+  unidadSolicitanteVersion?: Prisma.UnidadVersionCreateNestedOneWithoutIngresosInput
+  registradoPor: Prisma.UsuarioCreateNestedOneWithoutIngresosRegistradosInput
+  registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutIngresosRegistradosInput
+  anuladoPor?: Prisma.UsuarioCreateNestedOneWithoutIngresosAnuladosInput
+  anuladoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutIngresosAnuladosInput
+  detalles?: Prisma.IngresoDetalleCreateNestedManyWithoutIngresoInput
+  movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoInput
+  traspaso?: Prisma.TraspasoCreateNestedOneWithoutIngresosInput
+}
+
+export type IngresoUncheckedCreateWithoutConteoFisicoInput = {
+  id?: number
+  estado?: $Enums.EstadoIngreso
+  numero?: number | null
+  gestion?: number | null
+  almacenId: number
+  fechaIngreso: Date | string
+  fechaRemision?: Date | string | null
+  notaRemision?: string | null
+  procesoC31?: string | null
+  certificacion?: string | null
+  informeConformidad?: string | null
+  fechaInformeConformidad?: Date | string | null
+  numeroFactura?: string | null
+  observacion?: string | null
+  proveedorId?: number | null
+  fuenteFinanciamientoId?: number | null
+  responsableConformidadId?: number | null
+  unidadSolicitanteId?: number | null
+  unidadSolicitanteVersionId?: number | null
+  registradoPorId: number
+  registradoPorAsignacionId: number
+  anuladoPorId?: number | null
+  anuladoPorAsignacionId?: number | null
+  anuladoEn?: Date | string | null
+  motivoAnulacion?: string | null
+  traspasoId?: number | null
+  saldoInicial?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  detalles?: Prisma.IngresoDetalleUncheckedCreateNestedManyWithoutIngresoInput
+  movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutIngresoInput
+}
+
+export type IngresoCreateOrConnectWithoutConteoFisicoInput = {
+  where: Prisma.IngresoWhereUniqueInput
+  create: Prisma.XOR<Prisma.IngresoCreateWithoutConteoFisicoInput, Prisma.IngresoUncheckedCreateWithoutConteoFisicoInput>
+}
+
+export type IngresoCreateManyConteoFisicoInputEnvelope = {
+  data: Prisma.IngresoCreateManyConteoFisicoInput | Prisma.IngresoCreateManyConteoFisicoInput[]
+  skipDuplicates?: boolean
+}
+
+export type IngresoUpsertWithWhereUniqueWithoutConteoFisicoInput = {
+  where: Prisma.IngresoWhereUniqueInput
+  update: Prisma.XOR<Prisma.IngresoUpdateWithoutConteoFisicoInput, Prisma.IngresoUncheckedUpdateWithoutConteoFisicoInput>
+  create: Prisma.XOR<Prisma.IngresoCreateWithoutConteoFisicoInput, Prisma.IngresoUncheckedCreateWithoutConteoFisicoInput>
+}
+
+export type IngresoUpdateWithWhereUniqueWithoutConteoFisicoInput = {
+  where: Prisma.IngresoWhereUniqueInput
+  data: Prisma.XOR<Prisma.IngresoUpdateWithoutConteoFisicoInput, Prisma.IngresoUncheckedUpdateWithoutConteoFisicoInput>
+}
+
+export type IngresoUpdateManyWithWhereWithoutConteoFisicoInput = {
+  where: Prisma.IngresoScalarWhereInput
+  data: Prisma.XOR<Prisma.IngresoUpdateManyMutationInput, Prisma.IngresoUncheckedUpdateManyWithoutConteoFisicoInput>
+}
+
 export type IngresoCreateManyUnidadSolicitanteInput = {
   id?: number
   estado?: $Enums.EstadoIngreso
@@ -2872,6 +3068,7 @@ export type IngresoCreateManyUnidadSolicitanteInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2906,6 +3103,7 @@ export type IngresoUpdateWithoutUnidadSolicitanteInput = {
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutUnidadSolicitanteInput = {
@@ -2935,6 +3133,7 @@ export type IngresoUncheckedUpdateWithoutUnidadSolicitanteInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -2968,6 +3167,7 @@ export type IngresoUncheckedUpdateManyWithoutUnidadSolicitanteInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2999,6 +3199,7 @@ export type IngresoCreateManyUnidadSolicitanteVersionInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3033,6 +3234,7 @@ export type IngresoUpdateWithoutUnidadSolicitanteVersionInput = {
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutUnidadSolicitanteVersionInput = {
@@ -3062,6 +3264,7 @@ export type IngresoUncheckedUpdateWithoutUnidadSolicitanteVersionInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -3095,6 +3298,7 @@ export type IngresoUncheckedUpdateManyWithoutUnidadSolicitanteVersionInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3126,6 +3330,7 @@ export type IngresoCreateManyAlmacenInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3160,6 +3365,7 @@ export type IngresoUpdateWithoutAlmacenInput = {
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutAlmacenInput = {
@@ -3189,6 +3395,7 @@ export type IngresoUncheckedUpdateWithoutAlmacenInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -3222,6 +3429,7 @@ export type IngresoUncheckedUpdateManyWithoutAlmacenInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3253,6 +3461,7 @@ export type IngresoCreateManyRegistradoPorInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3284,6 +3493,7 @@ export type IngresoCreateManyResponsableConformidadInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3315,6 +3525,7 @@ export type IngresoCreateManyAnuladoPorInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3349,6 +3560,7 @@ export type IngresoUpdateWithoutRegistradoPorInput = {
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutRegistradoPorInput = {
@@ -3378,6 +3590,7 @@ export type IngresoUncheckedUpdateWithoutRegistradoPorInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -3411,6 +3624,7 @@ export type IngresoUncheckedUpdateManyWithoutRegistradoPorInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3445,6 +3659,7 @@ export type IngresoUpdateWithoutResponsableConformidadInput = {
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutResponsableConformidadInput = {
@@ -3474,6 +3689,7 @@ export type IngresoUncheckedUpdateWithoutResponsableConformidadInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -3507,6 +3723,7 @@ export type IngresoUncheckedUpdateManyWithoutResponsableConformidadInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3541,6 +3758,7 @@ export type IngresoUpdateWithoutAnuladoPorInput = {
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutAnuladoPorInput = {
@@ -3570,6 +3788,7 @@ export type IngresoUncheckedUpdateWithoutAnuladoPorInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -3603,6 +3822,7 @@ export type IngresoUncheckedUpdateManyWithoutAnuladoPorInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3634,6 +3854,7 @@ export type IngresoCreateManyRegistradoPorAsignacionInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3665,6 +3886,7 @@ export type IngresoCreateManyAnuladoPorAsignacionInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3699,6 +3921,7 @@ export type IngresoUpdateWithoutRegistradoPorAsignacionInput = {
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutRegistradoPorAsignacionInput = {
@@ -3728,6 +3951,7 @@ export type IngresoUncheckedUpdateWithoutRegistradoPorAsignacionInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -3761,6 +3985,7 @@ export type IngresoUncheckedUpdateManyWithoutRegistradoPorAsignacionInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3795,6 +4020,7 @@ export type IngresoUpdateWithoutAnuladoPorAsignacionInput = {
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutAnuladoPorAsignacionInput = {
@@ -3824,6 +4050,7 @@ export type IngresoUncheckedUpdateWithoutAnuladoPorAsignacionInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -3857,6 +4084,7 @@ export type IngresoUncheckedUpdateManyWithoutAnuladoPorAsignacionInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3888,6 +4116,7 @@ export type IngresoCreateManyProveedorInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3922,6 +4151,7 @@ export type IngresoUpdateWithoutProveedorInput = {
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutProveedorInput = {
@@ -3951,6 +4181,7 @@ export type IngresoUncheckedUpdateWithoutProveedorInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -3984,6 +4215,7 @@ export type IngresoUncheckedUpdateManyWithoutProveedorInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -4015,6 +4247,7 @@ export type IngresoCreateManyFuenteFinanciamientoInput = {
   motivoAnulacion?: string | null
   traspasoId?: number | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -4049,6 +4282,7 @@ export type IngresoUpdateWithoutFuenteFinanciamientoInput = {
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
   traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutFuenteFinanciamientoInput = {
@@ -4078,6 +4312,7 @@ export type IngresoUncheckedUpdateWithoutFuenteFinanciamientoInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -4111,6 +4346,7 @@ export type IngresoUncheckedUpdateManyWithoutFuenteFinanciamientoInput = {
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -4142,6 +4378,7 @@ export type IngresoCreateManyTraspasoInput = {
   anuladoEn?: Date | string | null
   motivoAnulacion?: string | null
   saldoInicial?: boolean
+  conteoFisicoId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -4176,6 +4413,7 @@ export type IngresoUpdateWithoutTraspasoInput = {
   anuladoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutIngresosAnuladosNestedInput
   detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
+  conteoFisico?: Prisma.ConteoFisicoUpdateOneWithoutIngresosReingresoNestedInput
 }
 
 export type IngresoUncheckedUpdateWithoutTraspasoInput = {
@@ -4205,6 +4443,7 @@ export type IngresoUncheckedUpdateWithoutTraspasoInput = {
   anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
@@ -4237,6 +4476,138 @@ export type IngresoUncheckedUpdateManyWithoutTraspasoInput = {
   anuladoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conteoFisicoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type IngresoCreateManyConteoFisicoInput = {
+  id?: number
+  estado?: $Enums.EstadoIngreso
+  numero?: number | null
+  gestion?: number | null
+  almacenId: number
+  fechaIngreso: Date | string
+  fechaRemision?: Date | string | null
+  notaRemision?: string | null
+  procesoC31?: string | null
+  certificacion?: string | null
+  informeConformidad?: string | null
+  fechaInformeConformidad?: Date | string | null
+  numeroFactura?: string | null
+  observacion?: string | null
+  proveedorId?: number | null
+  fuenteFinanciamientoId?: number | null
+  responsableConformidadId?: number | null
+  unidadSolicitanteId?: number | null
+  unidadSolicitanteVersionId?: number | null
+  registradoPorId: number
+  registradoPorAsignacionId: number
+  anuladoPorId?: number | null
+  anuladoPorAsignacionId?: number | null
+  anuladoEn?: Date | string | null
+  motivoAnulacion?: string | null
+  traspasoId?: number | null
+  saldoInicial?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type IngresoUpdateWithoutConteoFisicoInput = {
+  estado?: Prisma.EnumEstadoIngresoFieldUpdateOperationsInput | $Enums.EstadoIngreso
+  numero?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fechaIngreso?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fechaRemision?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notaRemision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  procesoC31?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  informeConformidad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fechaInformeConformidad?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  numeroFactura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  almacen?: Prisma.AlmacenUpdateOneRequiredWithoutIngresosNestedInput
+  proveedor?: Prisma.ProveedorUpdateOneWithoutIngresosNestedInput
+  fuenteFinanciamiento?: Prisma.FuenteFinanciamientoUpdateOneWithoutIngresosNestedInput
+  responsableConformidad?: Prisma.UsuarioUpdateOneWithoutIngresosConformidadNestedInput
+  unidadSolicitante?: Prisma.UnidadUpdateOneWithoutIngresosSolicitadosNestedInput
+  unidadSolicitanteVersion?: Prisma.UnidadVersionUpdateOneWithoutIngresosNestedInput
+  registradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutIngresosRegistradosNestedInput
+  registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutIngresosRegistradosNestedInput
+  anuladoPor?: Prisma.UsuarioUpdateOneWithoutIngresosAnuladosNestedInput
+  anuladoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutIngresosAnuladosNestedInput
+  detalles?: Prisma.IngresoDetalleUpdateManyWithoutIngresoNestedInput
+  movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoNestedInput
+  traspaso?: Prisma.TraspasoUpdateOneWithoutIngresosNestedInput
+}
+
+export type IngresoUncheckedUpdateWithoutConteoFisicoInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  estado?: Prisma.EnumEstadoIngresoFieldUpdateOperationsInput | $Enums.EstadoIngreso
+  numero?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  almacenId?: Prisma.IntFieldUpdateOperationsInput | number
+  fechaIngreso?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fechaRemision?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notaRemision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  procesoC31?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  informeConformidad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fechaInformeConformidad?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  numeroFactura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proveedorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fuenteFinanciamientoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  responsableConformidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  unidadSolicitanteId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  unidadSolicitanteVersionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
+  anuladoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anuladoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  detalles?: Prisma.IngresoDetalleUncheckedUpdateManyWithoutIngresoNestedInput
+  movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutIngresoNestedInput
+}
+
+export type IngresoUncheckedUpdateManyWithoutConteoFisicoInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  estado?: Prisma.EnumEstadoIngresoFieldUpdateOperationsInput | $Enums.EstadoIngreso
+  numero?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  gestion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  almacenId?: Prisma.IntFieldUpdateOperationsInput | number
+  fechaIngreso?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fechaRemision?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notaRemision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  procesoC31?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certificacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  informeConformidad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fechaInformeConformidad?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  numeroFactura?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  proveedorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fuenteFinanciamientoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  responsableConformidadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  unidadSolicitanteId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  unidadSolicitanteVersionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
+  anuladoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anuladoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  motivoAnulacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  traspasoId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   saldoInicial?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4310,6 +4681,7 @@ export type IngresoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   motivoAnulacion?: boolean
   traspasoId?: boolean
   saldoInicial?: boolean
+  conteoFisicoId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
@@ -4325,6 +4697,7 @@ export type IngresoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   detalles?: boolean | Prisma.Ingreso$detallesArgs<ExtArgs>
   movimientos?: boolean | Prisma.Ingreso$movimientosArgs<ExtArgs>
   traspaso?: boolean | Prisma.Ingreso$traspasoArgs<ExtArgs>
+  conteoFisico?: boolean | Prisma.Ingreso$conteoFisicoArgs<ExtArgs>
   _count?: boolean | Prisma.IngresoCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["ingreso"]>
 
@@ -4356,6 +4729,7 @@ export type IngresoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   motivoAnulacion?: boolean
   traspasoId?: boolean
   saldoInicial?: boolean
+  conteoFisicoId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
@@ -4369,6 +4743,7 @@ export type IngresoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   anuladoPor?: boolean | Prisma.Ingreso$anuladoPorArgs<ExtArgs>
   anuladoPorAsignacion?: boolean | Prisma.Ingreso$anuladoPorAsignacionArgs<ExtArgs>
   traspaso?: boolean | Prisma.Ingreso$traspasoArgs<ExtArgs>
+  conteoFisico?: boolean | Prisma.Ingreso$conteoFisicoArgs<ExtArgs>
 }, ExtArgs["result"]["ingreso"]>
 
 export type IngresoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -4399,6 +4774,7 @@ export type IngresoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   motivoAnulacion?: boolean
   traspasoId?: boolean
   saldoInicial?: boolean
+  conteoFisicoId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
@@ -4412,6 +4788,7 @@ export type IngresoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   anuladoPor?: boolean | Prisma.Ingreso$anuladoPorArgs<ExtArgs>
   anuladoPorAsignacion?: boolean | Prisma.Ingreso$anuladoPorAsignacionArgs<ExtArgs>
   traspaso?: boolean | Prisma.Ingreso$traspasoArgs<ExtArgs>
+  conteoFisico?: boolean | Prisma.Ingreso$conteoFisicoArgs<ExtArgs>
 }, ExtArgs["result"]["ingreso"]>
 
 export type IngresoSelectScalar = {
@@ -4442,11 +4819,12 @@ export type IngresoSelectScalar = {
   motivoAnulacion?: boolean
   traspasoId?: boolean
   saldoInicial?: boolean
+  conteoFisicoId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type IngresoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "estado" | "numero" | "gestion" | "almacenId" | "fechaIngreso" | "fechaRemision" | "notaRemision" | "procesoC31" | "certificacion" | "informeConformidad" | "fechaInformeConformidad" | "numeroFactura" | "observacion" | "proveedorId" | "fuenteFinanciamientoId" | "responsableConformidadId" | "unidadSolicitanteId" | "unidadSolicitanteVersionId" | "registradoPorId" | "registradoPorAsignacionId" | "anuladoPorId" | "anuladoPorAsignacionId" | "anuladoEn" | "motivoAnulacion" | "traspasoId" | "saldoInicial" | "createdAt" | "updatedAt", ExtArgs["result"]["ingreso"]>
+export type IngresoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "estado" | "numero" | "gestion" | "almacenId" | "fechaIngreso" | "fechaRemision" | "notaRemision" | "procesoC31" | "certificacion" | "informeConformidad" | "fechaInformeConformidad" | "numeroFactura" | "observacion" | "proveedorId" | "fuenteFinanciamientoId" | "responsableConformidadId" | "unidadSolicitanteId" | "unidadSolicitanteVersionId" | "registradoPorId" | "registradoPorAsignacionId" | "anuladoPorId" | "anuladoPorAsignacionId" | "anuladoEn" | "motivoAnulacion" | "traspasoId" | "saldoInicial" | "conteoFisicoId" | "createdAt" | "updatedAt", ExtArgs["result"]["ingreso"]>
 export type IngresoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
   proveedor?: boolean | Prisma.Ingreso$proveedorArgs<ExtArgs>
@@ -4461,6 +4839,7 @@ export type IngresoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   detalles?: boolean | Prisma.Ingreso$detallesArgs<ExtArgs>
   movimientos?: boolean | Prisma.Ingreso$movimientosArgs<ExtArgs>
   traspaso?: boolean | Prisma.Ingreso$traspasoArgs<ExtArgs>
+  conteoFisico?: boolean | Prisma.Ingreso$conteoFisicoArgs<ExtArgs>
   _count?: boolean | Prisma.IngresoCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type IngresoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4475,6 +4854,7 @@ export type IngresoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   anuladoPor?: boolean | Prisma.Ingreso$anuladoPorArgs<ExtArgs>
   anuladoPorAsignacion?: boolean | Prisma.Ingreso$anuladoPorAsignacionArgs<ExtArgs>
   traspaso?: boolean | Prisma.Ingreso$traspasoArgs<ExtArgs>
+  conteoFisico?: boolean | Prisma.Ingreso$conteoFisicoArgs<ExtArgs>
 }
 export type IngresoIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   almacen?: boolean | Prisma.AlmacenDefaultArgs<ExtArgs>
@@ -4488,6 +4868,7 @@ export type IngresoIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   anuladoPor?: boolean | Prisma.Ingreso$anuladoPorArgs<ExtArgs>
   anuladoPorAsignacion?: boolean | Prisma.Ingreso$anuladoPorAsignacionArgs<ExtArgs>
   traspaso?: boolean | Prisma.Ingreso$traspasoArgs<ExtArgs>
+  conteoFisico?: boolean | Prisma.Ingreso$conteoFisicoArgs<ExtArgs>
 }
 
 export type $IngresoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4506,6 +4887,7 @@ export type $IngresoPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     detalles: Prisma.$IngresoDetallePayload<ExtArgs>[]
     movimientos: Prisma.$MovimientoKardexPayload<ExtArgs>[]
     traspaso: Prisma.$TraspasoPayload<ExtArgs> | null
+    conteoFisico: Prisma.$ConteoFisicoPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -4571,6 +4953,17 @@ export type $IngresoPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      * edita ni se anula por la via de ingresos. Ver SaldosInicialesService.
      */
     saldoInicial: boolean
+    /**
+     * No nulo = esta linea NO es una compra: es el REINGRESO de un SOBRANTE
+     * detectado en un Conteo Fisico (2026-12-15, ver docs/pendientes.md §0.2/
+     * 0.3 y el Manual de Administracion de Almacenes, 5.3). A diferencia del
+     * portador de un traspaso o la carga de saldos iniciales, SI tiene numero y
+     * aparece en el listado/reporte: es un hecho real y auditable, solo que sin
+     * respaldos (nadie puede certificar de donde vino) y a precio SIEMPRE
+     * Bs 0,00 (lo exige el manual, para no inventar un costo y no inflar el
+     * valor institucional con algo que "aparecio"). Ver ConteosFisicosService.
+     */
+    conteoFisicoId: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["ingreso"]>
@@ -4980,6 +5373,7 @@ export interface Prisma__IngresoClient<T, Null = never, ExtArgs extends runtime.
   detalles<T extends Prisma.Ingreso$detallesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ingreso$detallesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IngresoDetallePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   movimientos<T extends Prisma.Ingreso$movimientosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ingreso$movimientosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MovimientoKardexPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   traspaso<T extends Prisma.Ingreso$traspasoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ingreso$traspasoArgs<ExtArgs>>): Prisma.Prisma__TraspasoClient<runtime.Types.Result.GetResult<Prisma.$TraspasoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  conteoFisico<T extends Prisma.Ingreso$conteoFisicoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ingreso$conteoFisicoArgs<ExtArgs>>): Prisma.Prisma__ConteoFisicoClient<runtime.Types.Result.GetResult<Prisma.$ConteoFisicoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5036,6 +5430,7 @@ export interface IngresoFieldRefs {
   readonly motivoAnulacion: Prisma.FieldRef<"Ingreso", 'String'>
   readonly traspasoId: Prisma.FieldRef<"Ingreso", 'Int'>
   readonly saldoInicial: Prisma.FieldRef<"Ingreso", 'Boolean'>
+  readonly conteoFisicoId: Prisma.FieldRef<"Ingreso", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Ingreso", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Ingreso", 'DateTime'>
 }
@@ -5636,6 +6031,25 @@ export type Ingreso$traspasoArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   include?: Prisma.TraspasoInclude<ExtArgs> | null
   where?: Prisma.TraspasoWhereInput
+}
+
+/**
+ * Ingreso.conteoFisico
+ */
+export type Ingreso$conteoFisicoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConteoFisico
+   */
+  select?: Prisma.ConteoFisicoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConteoFisico
+   */
+  omit?: Prisma.ConteoFisicoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConteoFisicoInclude<ExtArgs> | null
+  where?: Prisma.ConteoFisicoWhereInput
 }
 
 /**

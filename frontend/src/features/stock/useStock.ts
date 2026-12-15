@@ -1,5 +1,10 @@
 import { useState } from "react"
-import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { useAuth } from "@/features/auth/hooks/useAuth"
@@ -8,9 +13,14 @@ import {
   listarPartidasConStock,
   listarStock,
   obtenerReporteStock,
+  setLimiteStock,
 } from "@/features/stock/stock.api"
+import { getApiErrorMessage } from "@/lib/api"
 
-import type { QueryStock } from "@/features/stock/stock.types"
+import type {
+  LimiteStockPayload,
+  QueryStock,
+} from "@/features/stock/stock.types"
 
 export function useStock(query: QueryStock) {
   return useQuery({
@@ -128,4 +138,17 @@ export function useReporteStock() {
   }
 
   return { abrirReporte, generando }
+}
+
+/** Fija (o limpia) el mínimo/máximo de un ítem en un almacén. */
+export function useSetLimiteStock() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: LimiteStockPayload) => setLimiteStock(payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["stock"] })
+      toast.success("Límites actualizados")
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error)),
+  })
 }

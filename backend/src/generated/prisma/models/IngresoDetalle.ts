@@ -289,6 +289,7 @@ export type IngresoDetalleWhereInput = {
   movimientos?: Prisma.MovimientoKardexListRelationFilter
   egresoDetalles?: Prisma.EgresoDetalleListRelationFilter
   traspasosSalida?: Prisma.TraspasoDetalleListRelationFilter
+  bajas?: Prisma.BajaDetalleListRelationFilter
   traspasoEntrada?: Prisma.XOR<Prisma.TraspasoDetalleNullableScalarRelationFilter, Prisma.TraspasoDetalleWhereInput> | null
   cierreSaldos?: Prisma.CierreSaldoListRelationFilter
 }
@@ -309,6 +310,7 @@ export type IngresoDetalleOrderByWithRelationInput = {
   movimientos?: Prisma.MovimientoKardexOrderByRelationAggregateInput
   egresoDetalles?: Prisma.EgresoDetalleOrderByRelationAggregateInput
   traspasosSalida?: Prisma.TraspasoDetalleOrderByRelationAggregateInput
+  bajas?: Prisma.BajaDetalleOrderByRelationAggregateInput
   traspasoEntrada?: Prisma.TraspasoDetalleOrderByWithRelationInput
   cierreSaldos?: Prisma.CierreSaldoOrderByRelationAggregateInput
 }
@@ -332,6 +334,7 @@ export type IngresoDetalleWhereUniqueInput = Prisma.AtLeast<{
   movimientos?: Prisma.MovimientoKardexListRelationFilter
   egresoDetalles?: Prisma.EgresoDetalleListRelationFilter
   traspasosSalida?: Prisma.TraspasoDetalleListRelationFilter
+  bajas?: Prisma.BajaDetalleListRelationFilter
   traspasoEntrada?: Prisma.XOR<Prisma.TraspasoDetalleNullableScalarRelationFilter, Prisma.TraspasoDetalleWhereInput> | null
   cierreSaldos?: Prisma.CierreSaldoListRelationFilter
 }, "id">
@@ -383,6 +386,7 @@ export type IngresoDetalleCreateInput = {
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoDetalleInput
   egresoDetalles?: Prisma.EgresoDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleCreateNestedOneWithoutLoteDestinoInput
   cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutIngresoDetalleInput
 }
@@ -401,6 +405,7 @@ export type IngresoDetalleUncheckedCreateInput = {
   movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutIngresoDetalleInput
   egresoDetalles?: Prisma.EgresoDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedCreateNestedOneWithoutLoteDestinoInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutIngresoDetalleInput
 }
@@ -418,6 +423,7 @@ export type IngresoDetalleUpdateInput = {
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoDetalleNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutIngresoDetalleNestedInput
 }
@@ -436,6 +442,7 @@ export type IngresoDetalleUncheckedUpdateInput = {
   movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutIngresoDetalleNestedInput
 }
@@ -705,6 +712,20 @@ export type IngresoDetalleUpdateOneRequiredWithoutTraspasoEntradaNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.IngresoDetalleUpdateToOneWithWhereWithoutTraspasoEntradaInput, Prisma.IngresoDetalleUpdateWithoutTraspasoEntradaInput>, Prisma.IngresoDetalleUncheckedUpdateWithoutTraspasoEntradaInput>
 }
 
+export type IngresoDetalleCreateNestedOneWithoutBajasInput = {
+  create?: Prisma.XOR<Prisma.IngresoDetalleCreateWithoutBajasInput, Prisma.IngresoDetalleUncheckedCreateWithoutBajasInput>
+  connectOrCreate?: Prisma.IngresoDetalleCreateOrConnectWithoutBajasInput
+  connect?: Prisma.IngresoDetalleWhereUniqueInput
+}
+
+export type IngresoDetalleUpdateOneRequiredWithoutBajasNestedInput = {
+  create?: Prisma.XOR<Prisma.IngresoDetalleCreateWithoutBajasInput, Prisma.IngresoDetalleUncheckedCreateWithoutBajasInput>
+  connectOrCreate?: Prisma.IngresoDetalleCreateOrConnectWithoutBajasInput
+  upsert?: Prisma.IngresoDetalleUpsertWithoutBajasInput
+  connect?: Prisma.IngresoDetalleWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.IngresoDetalleUpdateToOneWithWhereWithoutBajasInput, Prisma.IngresoDetalleUpdateWithoutBajasInput>, Prisma.IngresoDetalleUncheckedUpdateWithoutBajasInput>
+}
+
 export type IngresoDetalleCreateNestedOneWithoutCierreSaldosInput = {
   create?: Prisma.XOR<Prisma.IngresoDetalleCreateWithoutCierreSaldosInput, Prisma.IngresoDetalleUncheckedCreateWithoutCierreSaldosInput>
   connectOrCreate?: Prisma.IngresoDetalleCreateOrConnectWithoutCierreSaldosInput
@@ -731,6 +752,7 @@ export type IngresoDetalleCreateWithoutItemInput = {
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoDetalleInput
   egresoDetalles?: Prisma.EgresoDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleCreateNestedOneWithoutLoteDestinoInput
   cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutIngresoDetalleInput
 }
@@ -748,6 +770,7 @@ export type IngresoDetalleUncheckedCreateWithoutItemInput = {
   movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutIngresoDetalleInput
   egresoDetalles?: Prisma.EgresoDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedCreateNestedOneWithoutLoteDestinoInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutIngresoDetalleInput
 }
@@ -806,6 +829,7 @@ export type IngresoDetalleCreateWithoutIngresoInput = {
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoDetalleInput
   egresoDetalles?: Prisma.EgresoDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleCreateNestedOneWithoutLoteDestinoInput
   cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutIngresoDetalleInput
 }
@@ -823,6 +847,7 @@ export type IngresoDetalleUncheckedCreateWithoutIngresoInput = {
   movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutIngresoDetalleInput
   egresoDetalles?: Prisma.EgresoDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedCreateNestedOneWithoutLoteDestinoInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutIngresoDetalleInput
 }
@@ -865,6 +890,7 @@ export type IngresoDetalleCreateWithoutMovimientosInput = {
   item: Prisma.ItemCreateNestedOneWithoutIngresoDetallesInput
   egresoDetalles?: Prisma.EgresoDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleCreateNestedOneWithoutLoteDestinoInput
   cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutIngresoDetalleInput
 }
@@ -882,6 +908,7 @@ export type IngresoDetalleUncheckedCreateWithoutMovimientosInput = {
   updatedAt?: Date | string
   egresoDetalles?: Prisma.EgresoDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedCreateNestedOneWithoutLoteDestinoInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutIngresoDetalleInput
 }
@@ -914,6 +941,7 @@ export type IngresoDetalleUpdateWithoutMovimientosInput = {
   item?: Prisma.ItemUpdateOneRequiredWithoutIngresoDetallesNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutIngresoDetalleNestedInput
 }
@@ -931,6 +959,7 @@ export type IngresoDetalleUncheckedUpdateWithoutMovimientosInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   egresoDetalles?: Prisma.EgresoDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutIngresoDetalleNestedInput
 }
@@ -947,6 +976,7 @@ export type IngresoDetalleCreateWithoutEgresoDetallesInput = {
   item: Prisma.ItemCreateNestedOneWithoutIngresoDetallesInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleCreateNestedOneWithoutLoteDestinoInput
   cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutIngresoDetalleInput
 }
@@ -964,6 +994,7 @@ export type IngresoDetalleUncheckedCreateWithoutEgresoDetallesInput = {
   updatedAt?: Date | string
   movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedCreateNestedOneWithoutLoteDestinoInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutIngresoDetalleInput
 }
@@ -996,6 +1027,7 @@ export type IngresoDetalleUpdateWithoutEgresoDetallesInput = {
   item?: Prisma.ItemUpdateOneRequiredWithoutIngresoDetallesNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutIngresoDetalleNestedInput
 }
@@ -1013,6 +1045,7 @@ export type IngresoDetalleUncheckedUpdateWithoutEgresoDetallesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutIngresoDetalleNestedInput
 }
@@ -1029,6 +1062,7 @@ export type IngresoDetalleCreateWithoutTraspasosSalidaInput = {
   item: Prisma.ItemCreateNestedOneWithoutIngresoDetallesInput
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoDetalleInput
   egresoDetalles?: Prisma.EgresoDetalleCreateNestedManyWithoutIngresoDetalleInput
+  bajas?: Prisma.BajaDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleCreateNestedOneWithoutLoteDestinoInput
   cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutIngresoDetalleInput
 }
@@ -1046,6 +1080,7 @@ export type IngresoDetalleUncheckedCreateWithoutTraspasosSalidaInput = {
   updatedAt?: Date | string
   movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutIngresoDetalleInput
   egresoDetalles?: Prisma.EgresoDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
+  bajas?: Prisma.BajaDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedCreateNestedOneWithoutLoteDestinoInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutIngresoDetalleInput
 }
@@ -1068,6 +1103,7 @@ export type IngresoDetalleCreateWithoutTraspasoEntradaInput = {
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoDetalleInput
   egresoDetalles?: Prisma.EgresoDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleCreateNestedManyWithoutIngresoDetalleInput
   cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutIngresoDetalleInput
 }
 
@@ -1085,6 +1121,7 @@ export type IngresoDetalleUncheckedCreateWithoutTraspasoEntradaInput = {
   movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutIngresoDetalleInput
   egresoDetalles?: Prisma.EgresoDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutIngresoDetalleInput
 }
 
@@ -1116,6 +1153,7 @@ export type IngresoDetalleUpdateWithoutTraspasosSalidaInput = {
   item?: Prisma.ItemUpdateOneRequiredWithoutIngresoDetallesNestedInput
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoDetalleNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUpdateManyWithoutIngresoDetalleNestedInput
+  bajas?: Prisma.BajaDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutIngresoDetalleNestedInput
 }
@@ -1133,6 +1171,7 @@ export type IngresoDetalleUncheckedUpdateWithoutTraspasosSalidaInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
+  bajas?: Prisma.BajaDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutIngresoDetalleNestedInput
 }
@@ -1161,6 +1200,7 @@ export type IngresoDetalleUpdateWithoutTraspasoEntradaInput = {
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoDetalleNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUpdateManyWithoutIngresoDetalleNestedInput
   cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutIngresoDetalleNestedInput
 }
 
@@ -1178,6 +1218,93 @@ export type IngresoDetalleUncheckedUpdateWithoutTraspasoEntradaInput = {
   movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
+  cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutIngresoDetalleNestedInput
+}
+
+export type IngresoDetalleCreateWithoutBajasInput = {
+  cantidad: runtime.Decimal | runtime.DecimalJsLike | number | string
+  precioUnitario: runtime.Decimal | runtime.DecimalJsLike | number | string
+  saldoCantidad: runtime.Decimal | runtime.DecimalJsLike | number | string
+  observacion?: string | null
+  loteAnteriorId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ingreso: Prisma.IngresoCreateNestedOneWithoutDetallesInput
+  item: Prisma.ItemCreateNestedOneWithoutIngresoDetallesInput
+  movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoDetalleInput
+  egresoDetalles?: Prisma.EgresoDetalleCreateNestedManyWithoutIngresoDetalleInput
+  traspasosSalida?: Prisma.TraspasoDetalleCreateNestedManyWithoutLoteOrigenInput
+  traspasoEntrada?: Prisma.TraspasoDetalleCreateNestedOneWithoutLoteDestinoInput
+  cierreSaldos?: Prisma.CierreSaldoCreateNestedManyWithoutIngresoDetalleInput
+}
+
+export type IngresoDetalleUncheckedCreateWithoutBajasInput = {
+  id?: number
+  ingresoId: number
+  itemId: number
+  cantidad: runtime.Decimal | runtime.DecimalJsLike | number | string
+  precioUnitario: runtime.Decimal | runtime.DecimalJsLike | number | string
+  saldoCantidad: runtime.Decimal | runtime.DecimalJsLike | number | string
+  observacion?: string | null
+  loteAnteriorId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutIngresoDetalleInput
+  egresoDetalles?: Prisma.EgresoDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
+  traspasosSalida?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutLoteOrigenInput
+  traspasoEntrada?: Prisma.TraspasoDetalleUncheckedCreateNestedOneWithoutLoteDestinoInput
+  cierreSaldos?: Prisma.CierreSaldoUncheckedCreateNestedManyWithoutIngresoDetalleInput
+}
+
+export type IngresoDetalleCreateOrConnectWithoutBajasInput = {
+  where: Prisma.IngresoDetalleWhereUniqueInput
+  create: Prisma.XOR<Prisma.IngresoDetalleCreateWithoutBajasInput, Prisma.IngresoDetalleUncheckedCreateWithoutBajasInput>
+}
+
+export type IngresoDetalleUpsertWithoutBajasInput = {
+  update: Prisma.XOR<Prisma.IngresoDetalleUpdateWithoutBajasInput, Prisma.IngresoDetalleUncheckedUpdateWithoutBajasInput>
+  create: Prisma.XOR<Prisma.IngresoDetalleCreateWithoutBajasInput, Prisma.IngresoDetalleUncheckedCreateWithoutBajasInput>
+  where?: Prisma.IngresoDetalleWhereInput
+}
+
+export type IngresoDetalleUpdateToOneWithWhereWithoutBajasInput = {
+  where?: Prisma.IngresoDetalleWhereInput
+  data: Prisma.XOR<Prisma.IngresoDetalleUpdateWithoutBajasInput, Prisma.IngresoDetalleUncheckedUpdateWithoutBajasInput>
+}
+
+export type IngresoDetalleUpdateWithoutBajasInput = {
+  cantidad?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  precioUnitario?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  saldoCantidad?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  observacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loteAnteriorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingreso?: Prisma.IngresoUpdateOneRequiredWithoutDetallesNestedInput
+  item?: Prisma.ItemUpdateOneRequiredWithoutIngresoDetallesNestedInput
+  movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoDetalleNestedInput
+  egresoDetalles?: Prisma.EgresoDetalleUpdateManyWithoutIngresoDetalleNestedInput
+  traspasosSalida?: Prisma.TraspasoDetalleUpdateManyWithoutLoteOrigenNestedInput
+  traspasoEntrada?: Prisma.TraspasoDetalleUpdateOneWithoutLoteDestinoNestedInput
+  cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutIngresoDetalleNestedInput
+}
+
+export type IngresoDetalleUncheckedUpdateWithoutBajasInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  ingresoId?: Prisma.IntFieldUpdateOperationsInput | number
+  itemId?: Prisma.IntFieldUpdateOperationsInput | number
+  cantidad?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  precioUnitario?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  saldoCantidad?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  observacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loteAnteriorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutIngresoDetalleNestedInput
+  egresoDetalles?: Prisma.EgresoDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
+  traspasosSalida?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutLoteOrigenNestedInput
+  traspasoEntrada?: Prisma.TraspasoDetalleUncheckedUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutIngresoDetalleNestedInput
 }
 
@@ -1194,6 +1321,7 @@ export type IngresoDetalleCreateWithoutCierreSaldosInput = {
   movimientos?: Prisma.MovimientoKardexCreateNestedManyWithoutIngresoDetalleInput
   egresoDetalles?: Prisma.EgresoDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleCreateNestedOneWithoutLoteDestinoInput
 }
 
@@ -1211,6 +1339,7 @@ export type IngresoDetalleUncheckedCreateWithoutCierreSaldosInput = {
   movimientos?: Prisma.MovimientoKardexUncheckedCreateNestedManyWithoutIngresoDetalleInput
   egresoDetalles?: Prisma.EgresoDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedCreateNestedManyWithoutLoteOrigenInput
+  bajas?: Prisma.BajaDetalleUncheckedCreateNestedManyWithoutIngresoDetalleInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedCreateNestedOneWithoutLoteDestinoInput
 }
 
@@ -1243,6 +1372,7 @@ export type IngresoDetalleUpdateWithoutCierreSaldosInput = {
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoDetalleNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUpdateOneWithoutLoteDestinoNestedInput
 }
 
@@ -1260,6 +1390,7 @@ export type IngresoDetalleUncheckedUpdateWithoutCierreSaldosInput = {
   movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedUpdateOneWithoutLoteDestinoNestedInput
 }
 
@@ -1287,6 +1418,7 @@ export type IngresoDetalleUpdateWithoutItemInput = {
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoDetalleNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutIngresoDetalleNestedInput
 }
@@ -1304,6 +1436,7 @@ export type IngresoDetalleUncheckedUpdateWithoutItemInput = {
   movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutIngresoDetalleNestedInput
 }
@@ -1344,6 +1477,7 @@ export type IngresoDetalleUpdateWithoutIngresoInput = {
   movimientos?: Prisma.MovimientoKardexUpdateManyWithoutIngresoDetalleNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUpdateManyWithoutIngresoDetalleNestedInput
 }
@@ -1361,6 +1495,7 @@ export type IngresoDetalleUncheckedUpdateWithoutIngresoInput = {
   movimientos?: Prisma.MovimientoKardexUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   egresoDetalles?: Prisma.EgresoDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasosSalida?: Prisma.TraspasoDetalleUncheckedUpdateManyWithoutLoteOrigenNestedInput
+  bajas?: Prisma.BajaDetalleUncheckedUpdateManyWithoutIngresoDetalleNestedInput
   traspasoEntrada?: Prisma.TraspasoDetalleUncheckedUpdateOneWithoutLoteDestinoNestedInput
   cierreSaldos?: Prisma.CierreSaldoUncheckedUpdateManyWithoutIngresoDetalleNestedInput
 }
@@ -1386,6 +1521,7 @@ export type IngresoDetalleCountOutputType = {
   movimientos: number
   egresoDetalles: number
   traspasosSalida: number
+  bajas: number
   cierreSaldos: number
 }
 
@@ -1393,6 +1529,7 @@ export type IngresoDetalleCountOutputTypeSelect<ExtArgs extends runtime.Types.Ex
   movimientos?: boolean | IngresoDetalleCountOutputTypeCountMovimientosArgs
   egresoDetalles?: boolean | IngresoDetalleCountOutputTypeCountEgresoDetallesArgs
   traspasosSalida?: boolean | IngresoDetalleCountOutputTypeCountTraspasosSalidaArgs
+  bajas?: boolean | IngresoDetalleCountOutputTypeCountBajasArgs
   cierreSaldos?: boolean | IngresoDetalleCountOutputTypeCountCierreSaldosArgs
 }
 
@@ -1430,6 +1567,13 @@ export type IngresoDetalleCountOutputTypeCountTraspasosSalidaArgs<ExtArgs extend
 /**
  * IngresoDetalleCountOutputType without action
  */
+export type IngresoDetalleCountOutputTypeCountBajasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BajaDetalleWhereInput
+}
+
+/**
+ * IngresoDetalleCountOutputType without action
+ */
 export type IngresoDetalleCountOutputTypeCountCierreSaldosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.CierreSaldoWhereInput
 }
@@ -1451,6 +1595,7 @@ export type IngresoDetalleSelect<ExtArgs extends runtime.Types.Extensions.Intern
   movimientos?: boolean | Prisma.IngresoDetalle$movimientosArgs<ExtArgs>
   egresoDetalles?: boolean | Prisma.IngresoDetalle$egresoDetallesArgs<ExtArgs>
   traspasosSalida?: boolean | Prisma.IngresoDetalle$traspasosSalidaArgs<ExtArgs>
+  bajas?: boolean | Prisma.IngresoDetalle$bajasArgs<ExtArgs>
   traspasoEntrada?: boolean | Prisma.IngresoDetalle$traspasoEntradaArgs<ExtArgs>
   cierreSaldos?: boolean | Prisma.IngresoDetalle$cierreSaldosArgs<ExtArgs>
   _count?: boolean | Prisma.IngresoDetalleCountOutputTypeDefaultArgs<ExtArgs>
@@ -1506,6 +1651,7 @@ export type IngresoDetalleInclude<ExtArgs extends runtime.Types.Extensions.Inter
   movimientos?: boolean | Prisma.IngresoDetalle$movimientosArgs<ExtArgs>
   egresoDetalles?: boolean | Prisma.IngresoDetalle$egresoDetallesArgs<ExtArgs>
   traspasosSalida?: boolean | Prisma.IngresoDetalle$traspasosSalidaArgs<ExtArgs>
+  bajas?: boolean | Prisma.IngresoDetalle$bajasArgs<ExtArgs>
   traspasoEntrada?: boolean | Prisma.IngresoDetalle$traspasoEntradaArgs<ExtArgs>
   cierreSaldos?: boolean | Prisma.IngresoDetalle$cierreSaldosArgs<ExtArgs>
   _count?: boolean | Prisma.IngresoDetalleCountOutputTypeDefaultArgs<ExtArgs>
@@ -1535,6 +1681,10 @@ export type $IngresoDetallePayload<ExtArgs extends runtime.Types.Extensions.Inte
      * Traspasos que SACARON material de este lote (hacia otro almacen).
      */
     traspasosSalida: Prisma.$TraspasoDetallePayload<ExtArgs>[]
+    /**
+     * Bajas de bienes que redujeron el saldo de este lote (merma, perdida...).
+     */
+    bajas: Prisma.$BajaDetallePayload<ExtArgs>[]
     /**
      * Si el lote nacio de un traspaso, la linea que lo creo (de ahi sale el
      * lote de origen: misma compra, mismo precio, misma fuente).
@@ -1964,6 +2114,7 @@ export interface Prisma__IngresoDetalleClient<T, Null = never, ExtArgs extends r
   movimientos<T extends Prisma.IngresoDetalle$movimientosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngresoDetalle$movimientosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MovimientoKardexPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   egresoDetalles<T extends Prisma.IngresoDetalle$egresoDetallesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngresoDetalle$egresoDetallesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EgresoDetallePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   traspasosSalida<T extends Prisma.IngresoDetalle$traspasosSalidaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngresoDetalle$traspasosSalidaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TraspasoDetallePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bajas<T extends Prisma.IngresoDetalle$bajasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngresoDetalle$bajasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BajaDetallePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   traspasoEntrada<T extends Prisma.IngresoDetalle$traspasoEntradaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngresoDetalle$traspasoEntradaArgs<ExtArgs>>): Prisma.Prisma__TraspasoDetalleClient<runtime.Types.Result.GetResult<Prisma.$TraspasoDetallePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   cierreSaldos<T extends Prisma.IngresoDetalle$cierreSaldosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.IngresoDetalle$cierreSaldosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CierreSaldoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2475,6 +2626,30 @@ export type IngresoDetalle$traspasosSalidaArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.TraspasoDetalleScalarFieldEnum | Prisma.TraspasoDetalleScalarFieldEnum[]
+}
+
+/**
+ * IngresoDetalle.bajas
+ */
+export type IngresoDetalle$bajasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BajaDetalle
+   */
+  select?: Prisma.BajaDetalleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BajaDetalle
+   */
+  omit?: Prisma.BajaDetalleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BajaDetalleInclude<ExtArgs> | null
+  where?: Prisma.BajaDetalleWhereInput
+  orderBy?: Prisma.BajaDetalleOrderByWithRelationInput | Prisma.BajaDetalleOrderByWithRelationInput[]
+  cursor?: Prisma.BajaDetalleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BajaDetalleScalarFieldEnum | Prisma.BajaDetalleScalarFieldEnum[]
 }
 
 /**
