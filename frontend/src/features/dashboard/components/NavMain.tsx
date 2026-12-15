@@ -146,41 +146,6 @@ const GRUPOS: GrupoMenu[] = [
     ],
   },
   {
-    // Catálogos = las listas de las que se ELIGE al cargar un documento
-    // (2026-12-14, pedido del usuario: Partidas y Fuentes estaban en
-    // Administración, y al encargado le quedaba ese grupo con un solo ítem que
-    // no administra). Almacenes sigue en Administración: es la estructura de la
-    // institución, junto a Usuarios y Unidades.
-    // Orden de los grupos elegido por el usuario (2026-12-14): Administración,
-    // Catálogos, Movimientos, Consultas — de la configuración a la operación.
-    titulo: "Catálogos",
-    icono: Library,
-    items: [
-      { titulo: "Ítems", url: "/items", icono: Package, permiso: "itemsLeer" },
-      {
-        titulo: "Partidas",
-        url: "/partidas",
-        icono: ListTree,
-        permiso: "partidasLeer",
-      },
-      {
-        titulo: "Proveedores",
-        url: "/proveedores",
-        icono: Truck,
-        permiso: "proveedoresLeer",
-      },
-      {
-        // Abreviado (elección del usuario): el nombre completo partía en dos
-        // renglones y era el único ítem del menú que lo hacía. El nombre entero
-        // sigue en el breadcrumb y en el título de la página.
-        titulo: "Fuentes de financ.",
-        url: "/fuentes-financiamiento",
-        icono: Landmark,
-        permiso: "fuentesLeer",
-      },
-    ],
-  },
-  {
     titulo: "Movimientos",
     icono: ArrowDownUp,
     items: [
@@ -218,6 +183,41 @@ const GRUPOS: GrupoMenu[] = [
     ],
   },
   {
+    // Catálogos = las listas de las que se ELIGE al cargar un documento
+    // (2026-12-14, pedido del usuario: Partidas y Fuentes estaban en
+    // Administración, y al encargado le quedaba ese grupo con un solo ítem que
+    // no administra). Almacenes sigue en Administración: es la estructura de la
+    // institución, junto a Usuarios y Unidades.
+    // Orden de los grupos (usuario, 2026-12-15): Administración, Movimientos,
+    // Catálogos, Consultas — lo diario (movimientos) antes que las listas.
+    titulo: "Catálogos",
+    icono: Library,
+    items: [
+      { titulo: "Ítems", url: "/items", icono: Package, permiso: "itemsLeer" },
+      {
+        titulo: "Partidas",
+        url: "/partidas",
+        icono: ListTree,
+        permiso: "partidasLeer",
+      },
+      {
+        titulo: "Proveedores",
+        url: "/proveedores",
+        icono: Truck,
+        permiso: "proveedoresLeer",
+      },
+      {
+        // Abreviado (elección del usuario): el nombre completo partía en dos
+        // renglones y era el único ítem del menú que lo hacía. El nombre entero
+        // sigue en el breadcrumb y en el título de la página.
+        titulo: "Fuentes de financ.",
+        url: "/fuentes-financiamiento",
+        icono: Landmark,
+        permiso: "fuentesLeer",
+      },
+    ],
+  },
+  {
     titulo: "Consultas",
     icono: FileSearch,
     items: [
@@ -250,15 +250,30 @@ const GRUPOS: GrupoMenu[] = [
 /**
  * Grupos plegados por el usuario (2026-12-15, pedido del usuario: el menú del
  * admin y del super_admin tenía 20 opciones). Se guardan los CERRADOS, no los
- * abiertos: así un grupo nuevo, o uno que un rol ve por primera vez, arranca
- * abierto. En localStorage, para que sobreviva a cerrar el navegador.
+ * abiertos: así todo arranca DESPLEGADO para cualquier rol, y un grupo nuevo
+ * también. En localStorage, para que sobreviva a cerrar el navegador, y POR
+ * CUENTA: en una PC compartida, lo que plegó el admin no le esconde el menú al
+ * solicitante que entra después.
  */
-const CLAVE_PLEGADOS = "almacenes.menuPlegado"
+const clavePlegados = (usuarioId?: number) =>
+  `almacenes.menuPlegado.${usuarioId ?? "anonimo"}`
 
-function leerPlegados(): Set<string> {
+/**
+ * Plegados de entrada, mientras la cuenta no haya tocado nada. Admin y
+ * super_admin arrancan solo con Administración y Movimientos abiertos (2026-12-15,
+ * pedido del usuario): son 20 opciones. El resto de los roles, todo abierto.
+ */
+const PLEGADOS_INICIALES: Partial<Record<string, string[]>> = {
+  admin: ["Catálogos", "Consultas"],
+  super_admin: ["Catálogos", "Consultas"],
+}
+
+function leerPlegados(usuarioId?: number, rol?: string): Set<string> {
   try {
-    const crudo = localStorage.getItem(CLAVE_PLEGADOS)
-    const lista: unknown = crudo ? JSON.parse(crudo) : []
+    const crudo = localStorage.getItem(clavePlegados(usuarioId))
+    const lista: unknown = crudo
+      ? JSON.parse(crudo)
+      : (PLEGADOS_INICIALES[rol ?? ""] ?? [])
     return new Set(Array.isArray(lista) ? lista.map(String) : [])
   } catch {
     return new Set()
@@ -268,20 +283,22 @@ function leerPlegados(): Set<string> {
 export function NavMain() {
   const { user } = useAuth()
   const { pathname } = useLocation()
-  const [plegados, setPlegados] = useState(leerPlegados)
+  // Se lee del storage en cada render (es una lectura chica): así sigue a la
+  // cuenta que esté logueada sin sincronizar estados. El contador solo fuerza
+  // el render después de guardar.
+  const [, setVersion] = useState(0)
+  const plegados = leerPlegados(user?.id, user?.rol)
 
   function alternar(titulo: string) {
-    setPlegados((previo) => {
-      const nuevo = new Set(previo)
-      if (nuevo.has(titulo)) nuevo.delete(titulo)
-      else nuevo.add(titulo)
-      try {
-        localStorage.setItem(CLAVE_PLEGADOS, JSON.stringify([...nuevo]))
-      } catch {
-        /* sin storage (modo privado estricto): rige solo en esta sesión */
-      }
-      return nuevo
-    })
+    const nuevo = new Set(plegados)
+    if (nuevo.has(titulo)) nuevo.delete(titulo)
+    else nuevo.add(titulo)
+    try {
+      localStorage.setItem(clavePlegados(user?.id), JSON.stringify([...nuevo]))
+    } catch {
+      /* sin storage (modo privado estricto): no se recuerda */
+    }
+    setVersion((v) => v + 1)
   }
 
   // Se filtran los ítems y recién después se descartan los grupos que quedaron
@@ -389,8 +406,11 @@ export function NavMain() {
                 onClick={() => alternar(titulo)}
                 aria-expanded={abierto}
                 tooltip={titulo}
+                // El título del grupo es una SECCIÓN, no una pantalla: va en
+                // mayúsculas chicas y apagado, para que no se confunda con las
+                // opciones que cuelgan de él (2026-12-15, pedido del usuario).
                 className={cn(
-                  "font-medium",
+                  "h-7 text-xs font-semibold tracking-wider text-(--titulo-grupo) uppercase [--titulo-grupo:oklch(from_var(--primary)_0.74_0.15_h)] hover:text-(--titulo-grupo) [&>svg]:size-3.5",
                   !abierto && conActivo && "bg-sidebar-accent"
                 )}
               >
@@ -420,7 +440,7 @@ export function NavMain() {
                           to={item.url}
                           aria-current={activo ? "page" : undefined}
                           className={cn(
-                            "flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-sm text-sidebar-foreground/85 ring-sidebar-ring outline-hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2",
+                            "flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-sm text-sidebar-foreground ring-sidebar-ring outline-hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2",
                             activo &&
                               "bg-primary font-medium text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
                           )}
