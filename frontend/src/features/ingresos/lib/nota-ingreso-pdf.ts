@@ -1,4 +1,9 @@
-import { etiquetaNumero } from "@/features/ingresos/ingresos.types"
+import {
+  conProveedor,
+  etiquetaNumero,
+  ROTULO_ENTIDAD_ORIGEN,
+  TIPO_INGRESO_LABEL,
+} from "@/features/ingresos/ingresos.types"
 import { cantidad, moneda, precio } from "@/lib/formato"
 import { montoALiteral } from "@/lib/numero-literal"
 import {
@@ -114,6 +119,11 @@ export async function definicionNotaIngreso(
 
   const numero = etiquetaNumero(ingreso)
   const anulado = ingreso.estado === "ANULADO"
+  // Compra / donación / transferencia: cambia el bloque de respaldos (no hay
+  // proceso de compra en las dos últimas, sino quién entrega).
+  const tipo = ingreso.tipo ?? "COMPRA"
+  // Compra y reposición de gastos llevan proveedor y respaldos de compra.
+  const esCompra = conProveedor(tipo)
 
   const lineas = ingreso.detalles.map((d) => {
     const cantidad = Number(d.cantidad)
@@ -149,6 +159,19 @@ export async function definicionNotaIngreso(
             fontSize: 8.5,
             margin: [0, 2, 0, 0],
           },
+          // Una donación o transferencia lo dice bajo el número: el bloque de
+          // respaldos ya no tiene proveedor ni C31 que lo delaten.
+          ...(tipo === "COMPRA"
+            ? []
+            : [
+                {
+                  text: TIPO_INGRESO_LABEL[ingreso.tipo].toUpperCase(),
+                  bold: true,
+                  fontSize: 9,
+                  characterSpacing: 1,
+                  margin: [0, 2, 0, 0] as [number, number, number, number],
+                },
+              ]),
           // Además de la marca de agua: en una fotocopia en blanco y negro el
           // gris claro puede perderse, este renglón no.
           ...(anulado
@@ -187,14 +210,27 @@ export async function definicionNotaIngreso(
         // 3+3). En pantalla los recuadros de los inputs marcan las columnas y
         // anchos distintos por fila se ven bien; acá son rótulos sueltos, y si
         // cada fila empieza en otro punto el bloque queda desalineado.
-        [
-          fila([
-            [3, "Fecha de remisión", fecha(ingreso.fechaRemision)],
-            [3, "Nota de remisión", ingreso.notaRemision ?? ""],
-            [3, "Nº de factura", ingreso.numeroFactura ?? ""],
-            [3, "Proveedor", proveedor],
-          ]),
-        ],
+        esCompra
+          ? [
+              fila([
+                [3, "Fecha de remisión", fecha(ingreso.fechaRemision)],
+                [3, "Nota de remisión", ingreso.notaRemision ?? ""],
+                [3, "Nº de factura", ingreso.numeroFactura ?? ""],
+                [3, "Proveedor", proveedor],
+              ]),
+            ]
+          : [
+              fila([
+                [3, "Tipo de ingreso", TIPO_INGRESO_LABEL[ingreso.tipo]],
+                [
+                  9,
+                  ROTULO_ENTIDAD_ORIGEN[
+                    ingreso.tipo as "DONACION" | "TRANSFERENCIA"
+                  ],
+                  ingreso.entidadOrigen ?? "",
+                ],
+              ]),
+            ],
         [
           fila([
             [
@@ -204,7 +240,9 @@ export async function definicionNotaIngreso(
             ],
             [
               3,
-              "Informe/acta de conformidad",
+              esCompra
+                ? "Informe/acta de conformidad"
+                : "Acta de entrega/recepción",
               ingreso.informeConformidad ?? "",
             ],
             [
@@ -217,11 +255,19 @@ export async function definicionNotaIngreso(
         [
           fila([
             // Sin la sigla: el nombre solo.
-            [3, "Unidad solicitante", ingreso.unidadSolicitante?.nombre ?? ""],
-            [3, "Proceso Nº / C31", ingreso.procesoC31 ?? ""],
-            [3, "Certificación", ingreso.certificacion ?? ""],
             [
-              3,
+              esCompra ? 3 : 6,
+              "Unidad solicitante",
+              ingreso.unidadSolicitante?.nombre ?? "",
+            ],
+            ...(esCompra
+              ? ([
+                  [3, "Proceso Nº / C31", ingreso.procesoC31 ?? ""],
+                  [3, "Certificación", ingreso.certificacion ?? ""],
+                ] as [number, string, string][])
+              : []),
+            [
+              esCompra ? 3 : 6,
               "Fuente de financiamiento",
               ingreso.fuenteFinanciamiento?.nombre ?? "",
             ],

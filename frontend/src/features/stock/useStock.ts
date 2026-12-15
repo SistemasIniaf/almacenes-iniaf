@@ -17,6 +17,11 @@ import {
 } from "@/features/stock/stock.api"
 import { getApiErrorMessage } from "@/lib/api"
 
+const diaLocal = (iso: string) => {
+  const [anio, mes, dia] = iso.split("-").map(Number)
+  return new Date(anio, mes - 1, dia)
+}
+
 import type {
   LimiteStockPayload,
   QueryStock,
@@ -80,6 +85,10 @@ export function useReporteStock() {
         almacen,
         emitidoEn: new Date(),
         usuario: user?.nombre ?? "—",
+        // A una fecha: el «AL:» es ese día, no el de emisión. Se arma en hora
+        // local (un `new Date("AAAA-MM-DD")` sería la medianoche UTC = el día
+        // anterior en Bolivia).
+        corte: query.fecha ? diaLocal(query.fecha) : undefined,
       }
 
       if (tipo === "disponibles") {

@@ -88,6 +88,9 @@ export interface QueryStock extends PaginationQuery {
   /** Solo ítems con mínimo fijado y saldo por debajo. Ídem: solo tiene efecto
    * con un almacén único resuelto; si no, el backend lo ignora en silencio. */
   soloBajoMinimo?: boolean
+  /** Solo `GET /stock/reporte`: estado AL CIERRE de ese día (AAAA-MM-DD),
+   * reconstruido desde el kardex. Sin ella, el de hoy. */
+  fecha?: string
 }
 
 export interface LimiteStockPayload {

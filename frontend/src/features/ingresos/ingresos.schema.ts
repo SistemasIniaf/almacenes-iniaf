@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { conProveedor } from "@/features/ingresos/ingresos.types"
+
 import { conDecimalesMinimos, decimalesEscritos } from "@/lib/formato"
 
 import type {
@@ -51,6 +53,11 @@ export const ingresoSchema = z
     // El almacén siempre está resuelto (el responsable usa el suyo, el admin lo
     // elige); igual se exige para que el admin no lo deje vacío.
     almacenId: z.string().min(1, "Elegí el almacén"),
+    // Compra / donación / transferencia (2026-12-15): decide qué respaldos se
+    // exigen (ver el superRefine). Se elige al registrar y después queda fijo.
+    tipo: z.enum(["COMPRA", "REPOSICION", "DONACION", "TRANSFERENCIA"]),
+    // Quién dona o transfiere. Solo se pide si no es una compra.
+    entidadOrigen: z.string().trim().max(200),
     // Las fechas se validan abajo con superRefine (el DatePicker arranca en
     // `undefined` y `z.date()` sin optional rompería el tipo del valor inicial).
     //
@@ -59,21 +66,10 @@ export const ingresoSchema = z
     // para todos los demás el campo es de solo lectura y no viaja en el PATCH.
     fechaIngreso: z.date().optional(),
     fechaRemision: z.date().optional(),
-    notaRemision: z
-      .string()
-      .trim()
-      .min(1, "Ingresá la nota de remisión")
-      .max(100),
-    procesoC31: z
-      .string()
-      .trim()
-      .min(1, "Ingresá el proceso Nº / C31")
-      .max(100),
-    certificacion: z
-      .string()
-      .trim()
-      .min(1, "Ingresá la certificación")
-      .max(150),
+    // Los respaldos de una COMPRA: obligatorios solo en ese tipo (superRefine).
+    notaRemision: z.string().trim().max(100),
+    procesoC31: z.string().trim().max(100),
+    certificacion: z.string().trim().max(150),
     informeConformidad: z
       .string()
       .trim()
@@ -85,7 +81,7 @@ export const ingresoSchema = z
     numeroFactura: z.string().trim().max(50),
     // Obligatoria (2026-10-30): dice de qué fue la compra en el listado y el reporte.
     observacion: z.string().trim().min(1, "Ingresá la observación").max(500),
-    proveedorId: z.string().min(1, "Elegí un proveedor"),
+    proveedorId: z.string(),
     fuenteFinanciamientoId: z
       .string()
       .min(1, "Elegí una fuente de financiamiento"),
@@ -96,12 +92,25 @@ export const ingresoSchema = z
     detalles: z.array(lineaSchema).min(1, "Agregá al menos un ítem"),
   })
   .superRefine((v, ctx) => {
-    if (!v.fechaRemision) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["fechaRemision"],
-        message: "Elegí la fecha de remisión",
-      })
+    const falta = (path: keyof typeof v, message: string) =>
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message })
+    if (v.tipo === "REPOSICION") {
+      if (!v.numeroFactura) falta("numeroFactura", "Ingresá el Nº de factura")
+      if (!v.certificacion) falta("certificacion", "Ingresá la certificación")
+      if (!v.proveedorId) falta("proveedorId", "Elegí un proveedor")
+    } else if (v.tipo === "COMPRA") {
+      if (!v.fechaRemision) falta("fechaRemision", "Elegí la fecha de remisión")
+      if (!v.notaRemision) falta("notaRemision", "Ingresá la nota de remisión")
+      if (!v.procesoC31) falta("procesoC31", "Ingresá el proceso Nº / C31")
+      if (!v.certificacion) falta("certificacion", "Ingresá la certificación")
+      if (!v.proveedorId) falta("proveedorId", "Elegí un proveedor")
+    } else if (!v.entidadOrigen) {
+      falta(
+        "entidadOrigen",
+        v.tipo === "DONACION"
+          ? "Ingresá quién dona"
+          : "Ingresá la entidad que transfiere"
+      )
     }
     if (!v.fechaInformeConformidad) {
       ctx.addIssue({
@@ -116,6 +125,8 @@ export type IngresoFormValues = z.infer<typeof ingresoSchema>
 
 export const VALORES_INICIALES: IngresoFormValues = {
   almacenId: "",
+  tipo: "COMPRA",
+  entidadOrigen: "",
   fechaIngreso: undefined,
   fechaRemision: undefined,
   notaRemision: "",
@@ -152,6 +163,10 @@ export function aPayload(
     ...(opciones.incluirAlmacen && v.almacenId
       ? { almacenId: Number(v.almacenId) }
       : {}),
+    tipo: v.tipo,
+    // Lo que no corresponde al tipo no viaja: si el usuario empezó como compra
+    // y cambió a donación, el proveedor elegido no se guarda.
+    ...(conProveedor(v.tipo) ? {} : { entidadOrigen: v.entidadOrigen }),
     fechaRemision: aIso(v.fechaRemision),
     notaRemision: v.notaRemision,
     procesoC31: v.procesoC31,
@@ -160,7 +175,7 @@ export function aPayload(
     fechaInformeConformidad: aIso(v.fechaInformeConformidad),
     numeroFactura: v.numeroFactura,
     observacion: v.observacion,
-    proveedorId: idOnull(v.proveedorId),
+    proveedorId: conProveedor(v.tipo) ? idOnull(v.proveedorId) : null,
     fuenteFinanciamientoId: idOnull(v.fuenteFinanciamientoId),
     responsableConformidadId: idOnull(v.responsableConformidadId),
     unidadSolicitanteId: idOnull(v.unidadSolicitanteId),
@@ -201,7 +216,11 @@ export function aPayloadEdicion(
     fechaInformeConformidad: aIso(v.fechaInformeConformidad),
     numeroFactura: v.numeroFactura,
     observacion: v.observacion,
-    proveedorId: idOnull(v.proveedorId),
+    ...(conProveedor(v.tipo) ? {} : { entidadOrigen: v.entidadOrigen }),
+    // En una donación/transferencia el proveedor es opcional: vacío no viaja.
+    ...(conProveedor(v.tipo) || v.proveedorId
+      ? { proveedorId: idOnull(v.proveedorId) }
+      : {}),
     responsableConformidadId: idOnull(v.responsableConformidadId),
     unidadSolicitanteId: idOnull(v.unidadSolicitanteId),
   }
@@ -214,6 +233,8 @@ export function desdeIngreso(ing: Ingreso): IngresoFormValues {
   const str = (n: number | null): string => (n == null ? "" : String(n))
   return {
     almacenId: String(ing.almacenId),
+    tipo: ing.tipo ?? "COMPRA",
+    entidadOrigen: ing.entidadOrigen ?? "",
     fechaIngreso: fecha(ing.fechaIngreso),
     fechaRemision: fecha(ing.fechaRemision),
     notaRemision: ing.notaRemision ?? "",

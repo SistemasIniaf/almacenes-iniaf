@@ -37,12 +37,13 @@ const descripcion = (fila: FilaReporteStock) =>
 export function nombreArchivoExcelEstadoAlmacenes(
   datos: DatosReporteStock
 ): string {
-  return `estado-almacenes-por-item-${aIsoLocal(datos.emitidoEn)}.xlsx`
+  return `estado-almacenes-por-item-${aIsoLocal(datos.corte ?? datos.emitidoEn)}.xlsx`
 }
 
 export async function crearEstadoAlmacenesExcel(datos: DatosReporteStock) {
   const ExcelJS = await cargarExcelJs()
   const { filas, almacen, emitidoEn, usuario } = datos
+  const al = datos.corte ?? emitidoEn
 
   const workbook = new ExcelJS.Workbook()
   workbook.creator = "Sistema de almacenes INIAF"
@@ -80,13 +81,13 @@ export async function crearEstadoAlmacenesExcel(datos: DatosReporteStock) {
 
   const filaDatos = await membreteExcel(workbook, hoja, {
     titulo: "ESTADO DE ALMACENES CONSOLIDADO POR ÍTEM",
-    leyenda: `AL: ${fechaCorta(emitidoEn)}`,
+    leyenda: `AL: ${fechaCorta(al)}`,
     anchos: columnas.map((c) => c.width),
   })
 
   const filaEncabezado = datosCabeceraExcel(hoja, filaDatos, [
     { rotulo: "OFICINA:", valor: almacen ?? "NACIONAL (todos los almacenes)" },
-    { rotulo: "GESTIÓN:", valor: emitidoEn.getFullYear() },
+    { rotulo: "GESTIÓN:", valor: al.getFullYear() },
   ])
 
   const tabla = crearTabla(hoja, columnas, filaEncabezado)

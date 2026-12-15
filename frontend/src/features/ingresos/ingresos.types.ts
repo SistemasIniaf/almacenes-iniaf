@@ -44,6 +44,39 @@ export interface IngresoDetalle {
   }
 }
 
+/**
+ * De dónde viene el material (2026-12-15, Manual de Administración de
+ * Almacenes). Decide qué respaldos se piden: una donación o transferencia no
+ * tiene proceso de compra, sino un acta de entrega y quién entrega.
+ */
+export type TipoIngreso = "COMPRA" | "REPOSICION" | "DONACION" | "TRANSFERENCIA"
+
+export const TIPO_INGRESO_LABEL: Record<TipoIngreso, string> = {
+  COMPRA: "Compra",
+  REPOSICION: "Reposición de gastos",
+  DONACION: "Donación",
+  TRANSFERENCIA: "Transferencia",
+}
+
+/**
+ * Compra y reposición de gastos (reembolso) llevan proveedor y factura; la
+ * reposición no tiene proceso de compra, así que C31 y remisión son opcionales
+ * y la factura es obligatoria. Donación y transferencia, en cambio, no tienen
+ * proveedor: piden quién entrega.
+ */
+export function conProveedor(tipo: TipoIngreso | undefined) {
+  return (tipo ?? "COMPRA") === "COMPRA" || tipo === "REPOSICION"
+}
+
+/** Rótulo del campo «quién entrega» según el tipo. */
+export const ROTULO_ENTIDAD_ORIGEN: Record<
+  "DONACION" | "TRANSFERENCIA",
+  string
+> = {
+  DONACION: "Entidad donante",
+  TRANSFERENCIA: "Entidad que transfiere",
+}
+
 /** Forma completa (GET /ingresos/:id). */
 export interface Ingreso {
   id: number
@@ -51,6 +84,9 @@ export interface Ingreso {
   numero: number | null
   gestion: number | null
   almacenId: number
+  tipo: TipoIngreso
+  /** Quién dona o transfiere; null en una compra. */
+  entidadOrigen: string | null
   /**
    * Fecha con efecto contable: de ella salen la gestión (y con ella el
    * correlativo), la fecha del Kardex y el orden de consumo de los lotes. La
@@ -93,6 +129,9 @@ export interface IngresoListItem {
   numero: number | null
   gestion: number | null
   almacenId: number
+  tipo: TipoIngreso
+  /** Quién dona o transfiere; null en una compra. */
+  entidadOrigen: string | null
   /**
    * Fecha con efecto contable: de ella salen la gestión (y con ella el
    * correlativo), la fecha del Kardex y el orden de consumo de los lotes. La
@@ -165,6 +204,8 @@ export interface DetallePayload {
 export interface CreateIngresoPayload {
   /** Solo lo mandan super_admin/admin. */
   almacenId?: number
+  tipo?: TipoIngreso
+  entidadOrigen?: string
   fechaRemision?: string | null
   notaRemision?: string
   procesoC31?: string
@@ -200,6 +241,7 @@ export interface UpdateIngresoPayload {
   fechaInformeConformidad?: string | null
   numeroFactura?: string
   observacion?: string
+  entidadOrigen?: string
   proveedorId?: number | null
   responsableConformidadId?: number | null
   unidadSolicitanteId?: number | null

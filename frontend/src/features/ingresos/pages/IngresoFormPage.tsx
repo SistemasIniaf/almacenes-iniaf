@@ -49,10 +49,14 @@ import {
 import {
   ESTADO_LABEL,
   ESTADO_PUNTO,
+  conProveedor,
   etiquetaNumero,
+  ROTULO_ENTIDAD_ORIGEN,
+  TIPO_INGRESO_LABEL,
 } from "@/features/ingresos/ingresos.types"
 
 import type { ComboboxOption } from "@/components/form/ComboboxField"
+import type { TipoIngreso } from "@/features/ingresos/ingresos.types"
 import type { IngresoFormValues } from "@/features/ingresos/ingresos.schema"
 
 /**
@@ -135,6 +139,12 @@ export function IngresoFormPage() {
   const guardando = crear.isPending || actualizar.isPending
 
   const almacenIdSel = useWatch({ control, name: "almacenId" })
+  // Compra / donación / transferencia: decide qué respaldos se piden.
+  const tipo = useWatch({ control, name: "tipo" })
+  // Compra y reposición de gastos muestran los respaldos de compra; en la
+  // reposición (reembolso) C31 y remisión son opcionales y la factura no.
+  const esCompra = conProveedor(tipo)
+  const esReposicion = tipo === "REPOSICION"
   const almacenNum = almacenIdSel ? Number(almacenIdSel) : undefined
 
   const { data: almacenes = [] } = useAlmacenesActivos()
@@ -343,60 +353,104 @@ export function IngresoFormPage() {
               </>
             )}
 
-            {/* 2. Fecha de remisión (¼) */}
+            {/*
+              1-ter. Tipo de ingreso (2026-12-15, Manual de Administración de
+              Almacenes). Se elige al registrar y después queda fijo: cambia
+              qué respaldos se exigen. En una donación o transferencia no hay
+              proceso de compra (remisión, C31, certificación, proveedor,
+              factura): en su lugar va quién entrega.
+            */}
             <div className="lg:col-span-3">
-              <DatePickerField
-                name="fechaRemision"
-                label="Fecha de remisión"
+              <SelectField
+                name="tipo"
+                label="Tipo de ingreso"
                 control={control}
-                required
-                placeholder="Elija la fecha"
-                // Editable aun confirmado: no gobierna stock ni correlativo.
-                disabled={bloqueoCabecera}
-              />
-            </div>
-
-            {/* 3. Nota de remisión (¼) */}
-            <div className="lg:col-span-2">
-              <InputField
-                name="notaRemision"
-                label="Nota de remisión"
-                control={control}
-                required
-                disabled={bloqueoCabecera}
-              />
-            </div>
-
-            {/* 4. Nº de factura (¼) */}
-            <div className="lg:col-span-2">
-              <InputField
-                name="numeroFactura"
-                label="Nº de factura"
-                control={control}
-                required={false}
-                disabled={bloqueoCabecera}
-              />
-            </div>
-
-            {/* 5. Proveedor — cierra la fila: 3+2+2+5 = 12. */}
-            <div className="lg:col-span-5">
-              <ComboboxField
-                name="proveedorId"
-                label="Proveedor"
-                control={control}
-                required
-                options={conReferenciaActual(
-                  proveedores.map((p) => ({
-                    value: String(p.id),
-                    label: p.nombre,
-                  })),
-                  ingreso?.proveedor
+                options={(Object.keys(TIPO_INGRESO_LABEL) as TipoIngreso[]).map(
+                  (t) => ({ value: t, label: TIPO_INGRESO_LABEL[t] })
                 )}
-                placeholder="Elegí un proveedor"
-                vacio="Ningún proveedor coincide."
-                disabled={bloqueoCabecera}
+                disabled={!esNuevo || bloqueoCabecera}
               />
             </div>
+            {esCompra ? (
+              <div className="hidden lg:col-span-9 lg:block" aria-hidden />
+            ) : (
+              <div className="lg:col-span-9">
+                <InputField
+                  name="entidadOrigen"
+                  label={
+                    ROTULO_ENTIDAD_ORIGEN[tipo as "DONACION" | "TRANSFERENCIA"]
+                  }
+                  control={control}
+                  required
+                  placeholder={
+                    tipo === "DONACION"
+                      ? "Ej. FAO, GOBIERNO AUTÓNOMO MUNICIPAL DE…"
+                      : "Ej. MINISTERIO DE DESARROLLO RURAL Y TIERRAS"
+                  }
+                  disabled={bloqueoCabecera}
+                />
+              </div>
+            )}
+
+            {esCompra && (
+              <>
+                {/* 2. Fecha de remisión (¼) */}
+                <div className="lg:col-span-3">
+                  <DatePickerField
+                    name="fechaRemision"
+                    label="Fecha de remisión"
+                    control={control}
+                    required={!esReposicion}
+                    placeholder="Elija la fecha"
+                    // Editable aun confirmado: no gobierna stock ni correlativo.
+                    disabled={bloqueoCabecera}
+                  />
+                </div>
+
+                {/* 3. Nota de remisión (¼) */}
+                <div className="lg:col-span-2">
+                  <InputField
+                    name="notaRemision"
+                    label="Nota de remisión"
+                    control={control}
+                    required={!esReposicion}
+                    disabled={bloqueoCabecera}
+                  />
+                </div>
+
+                {/* 4. Nº de factura (¼) */}
+                <div className="lg:col-span-2">
+                  <InputField
+                    name="numeroFactura"
+                    label="Nº de factura"
+                    control={control}
+                    // En una reposición de gastos la factura ES el respaldo.
+                    required={esReposicion}
+                    disabled={bloqueoCabecera}
+                  />
+                </div>
+
+                {/* 5. Proveedor — cierra la fila: 3+2+2+5 = 12. */}
+                <div className="lg:col-span-5">
+                  <ComboboxField
+                    name="proveedorId"
+                    label="Proveedor"
+                    control={control}
+                    required
+                    options={conReferenciaActual(
+                      proveedores.map((p) => ({
+                        value: String(p.id),
+                        label: p.nombre,
+                      })),
+                      ingreso?.proveedor
+                    )}
+                    placeholder="Elegí un proveedor"
+                    vacio="Ningún proveedor coincide."
+                    disabled={bloqueoCabecera}
+                  />
+                </div>
+              </>
+            )}
 
             {/* 10. Fecha del informe / acta (¼) */}
             <div className="lg:col-span-3">
@@ -414,7 +468,11 @@ export function IngresoFormPage() {
             <div className="lg:col-span-3">
               <InputField
                 name="informeConformidad"
-                label="Informe/acta de conformidad"
+                label={
+                  esCompra
+                    ? "Informe/acta de conformidad"
+                    : "Acta de entrega/recepción"
+                }
                 control={control}
                 required
                 disabled={bloqueoCabecera}
@@ -443,7 +501,7 @@ export function IngresoFormPage() {
             </div>
 
             {/* 12. Unidad solicitante (½) */}
-            <div className="lg:col-span-4">
+            <div className={esCompra ? "lg:col-span-4" : "lg:col-span-6"}>
               <ComboboxField
                 name="unidadSolicitanteId"
                 label="Unidad solicitante"
@@ -462,30 +520,34 @@ export function IngresoFormPage() {
               />
             </div>
 
-            {/* 6. Proceso Nº / C31 (¼) */}
-            <div className="lg:col-span-2">
-              <InputField
-                name="procesoC31"
-                label="Proceso Nº / C31"
-                control={control}
-                required
-                disabled={bloqueoCabecera}
-              />
-            </div>
+            {esCompra && (
+              <>
+                {/* 6. Proceso Nº / C31 (¼) */}
+                <div className="lg:col-span-2">
+                  <InputField
+                    name="procesoC31"
+                    label="Proceso Nº / C31"
+                    control={control}
+                    required={!esReposicion}
+                    disabled={bloqueoCabecera}
+                  />
+                </div>
 
-            {/* 7. Certificación (¼) — la puse junto a los otros nº de documento. Decime si va en otro lado. */}
-            <div className="lg:col-span-2">
-              <InputField
-                name="certificacion"
-                label="Certificación"
-                control={control}
-                required
-                disabled={bloqueoCabecera}
-              />
-            </div>
+                {/* 7. Certificación (¼) — junto a los otros nº de documento. */}
+                <div className="lg:col-span-2">
+                  <InputField
+                    name="certificacion"
+                    label="Certificación"
+                    control={control}
+                    required
+                    disabled={bloqueoCabecera}
+                  />
+                </div>
+              </>
+            )}
 
             {/* 8. Fuente de financiamiento (½) */}
-            <div className="lg:col-span-4">
+            <div className={esCompra ? "lg:col-span-4" : "lg:col-span-6"}>
               <ComboboxField
                 name="fuenteFinanciamientoId"
                 label="Fuente de financiamiento"

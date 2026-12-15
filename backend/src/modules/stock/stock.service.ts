@@ -12,7 +12,10 @@ import {
   filtroAlmacen,
 } from '../../common/scope/almacenes-permitidos';
 import { buscarIdsPorTexto } from '../../common/search/busqueda-texto';
+import { inicioDelDia } from '../../common/fechas/zona-horaria';
 import { disponibleDe, reservadoPorLote } from '../../common/stock/reserva';
+import { SIGNO_KARDEX } from '../../common/stock/signo-kardex';
+import { Prisma } from '../../generated/prisma/client';
 import { EstadoIngreso, Rol } from '../../generated/prisma/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/interfaces/jwt-payload.interface';
@@ -39,8 +42,13 @@ export class StockService {
    * consulta ya aplicados. La comparten el listado y el selector de partidas:
    * si se separan, el selector termina ofreciendo partidas sin resultados.
    */
-  private async where(query: QueryStockDto, user: AuthenticatedUser) {
-    const conSaldo = query.conSaldo ?? true;
+  private async where(
+    query: QueryStockDto,
+    user: AuthenticatedUser,
+    /** Estado a una fecha pasada: el saldo de hoy no dice nada, ver `reporte`. */
+    hasta?: Date,
+  ) {
+    const conSaldo = hasta ? false : (query.conSaldo ?? true);
 
     const idsBusqueda = query.q
       ? await buscarIdsPorTexto(
@@ -57,7 +65,12 @@ export class StockService {
       // Un ingreso anulado ya devolvio su saldo a cero, pero se excluye
       // explicitamente para que `conSaldo=false` tampoco lo muestre.
       ingreso: {
-        estado: EstadoIngreso.CONFIRMADO,
+        // A una fecha pasada también cuentan los ingresos anulados DESPUÉS:
+        // ese día el material estaba. Su REVERSION en el kardex lo descuenta
+        // solo si cae antes del corte.
+        ...(hasta
+          ? { fechaIngreso: { lt: hasta } }
+          : { estado: EstadoIngreso.CONFIRMADO }),
         ...filtroAlmacen(scope, query.almacenId),
         ...(query.fuenteFinanciamientoId
           ? { fuenteFinanciamientoId: query.fuenteFinanciamientoId }
@@ -290,9 +303,13 @@ export class StockService {
    * pagina, y el catalogo real puede dar miles de lotes.
    */
   async reporte(query: QueryStockDto, user: AuthenticatedUser) {
-    const whereLote = await this.where(query, user);
+    // «Estado de almacenes» A UNA FECHA (2026-12-15, Manual de Administración
+    // de Almacenes): el saldo de cada lote al cierre de ese día se reconstruye
+    // desde el KARDEX, igual que la foto del cierre de gestión.
+    const hasta = query.fecha ? inicioDelDia(query.fecha, 1) : undefined;
+    const whereLote = await this.where(query, user, hasta);
 
-    const lotes = await this.prisma.ingresoDetalle.findMany({
+    const candidatos = await this.prisma.ingresoDetalle.findMany({
       where: whereLote,
       select: {
         id: true,
@@ -318,13 +335,18 @@ export class StockService {
       },
     });
 
+    const lotes = hasta ? await this.conSaldoAl(candidatos, hasta) : candidatos;
+
     // Lo comprometido por pedidos vivos, por lote. Los «Estado de almacenes»
     // no lo usan (lo oficial es el SALDO); lo usa «Existencias disponibles»,
-    // que replica la pantalla (2026-12-14).
-    const reservado = await reservadoPorLote(
-      this.prisma,
-      lotes.map((l) => l.id),
-    );
+    // que replica la pantalla (2026-12-14). A una fecha pasada no aplica: la
+    // reserva es de hoy.
+    const reservado = hasta
+      ? new Map<number, number>()
+      : await reservadoPorLote(
+          this.prisma,
+          lotes.map((l) => l.id),
+        );
 
     const filas = new Map<
       string,
@@ -385,6 +407,35 @@ export class StockService {
           a.precioUnitario - b.precioUnitario ||
           (a.observacion ?? '').localeCompare(b.observacion ?? ''),
       );
+  }
+
+  /**
+   * Reemplaza el `saldoCantidad` (el de HOY) de cada lote por su saldo antes
+   * de `hasta`, sumando sus movimientos de kardex con el mismo signo que la
+   * foto del cierre, y descarta los que ese día estaban en cero.
+   */
+  private async conSaldoAl<T extends { id: number }>(
+    lotes: T[],
+    hasta: Date,
+  ): Promise<(T & { saldoCantidad: number })[]> {
+    if (lotes.length === 0) return [];
+    const saldos = await this.prisma.$queryRaw<
+      { lote: number; saldo: string }[]
+    >(Prisma.sql`
+      SELECT m.ingreso_detalle_id AS lote,
+             SUM(${SIGNO_KARDEX} * m.cantidad)::text AS saldo
+      FROM movimientos_kardex m
+      WHERE m.ingreso_detalle_id IN (${Prisma.join(lotes.map((l) => l.id))})
+        AND m.fecha < ${hasta}
+      GROUP BY m.ingreso_detalle_id
+    `);
+    const porLote = new Map(saldos.map((s) => [s.lote, Number(s.saldo)]));
+    return lotes
+      .map((l) => ({
+        ...l,
+        saldoCantidad: Math.round((porLote.get(l.id) ?? 0) * 100) / 100,
+      }))
+      .filter((l) => l.saldoCantidad > 0);
   }
 
   /**

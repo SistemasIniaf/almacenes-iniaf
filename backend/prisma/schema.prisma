@@ -81,6 +81,24 @@ enum CausalBaja {
   SINIESTRO
 }
 
+/// De dónde viene el material de un Ingreso (2026-12-15, Manual de
+/// Administración de Almacenes: compras, donaciones y transferencias). Decide
+/// qué respaldos se exigen: una donación o una transferencia no tienen proceso
+/// de compra (C31, certificación, proveedor) sino un acta de entrega y quien
+/// entrega (`Ingreso.entidadOrigen`). Lo demás —lotes, fuente, kardex,
+/// número— es igual para los tres.
+enum TipoIngreso {
+  COMPRA
+  DONACION
+  TRANSFERENCIA
+  /// Reposición de gastos (reembolso): alguien compró con fondos en avance o
+  /// propios y se le repone el gasto. Hay proveedor y FACTURA, pero no proceso
+  /// de compra: el C31 y la nota de remisión son opcionales. En el sistema
+  /// anterior eran «compras» con «REPOSICIÓN» en la observación (359 en
+  /// 2022-2026, solo ~21% con C31).
+  REPOSICION
+}
+
 /// Cómo se resolvió un FALTANTE de un Conteo Físico (2026-12-15, Manual de
 /// Administración de Almacenes 5.3): el encargado repone el material en 48 h
 /// o presenta descargos. Ver `ConteoFisicoDetalle.resolucion`.
@@ -347,13 +365,13 @@ model Usuario {
 
   configuracionesActualizadas ConfiguracionSistema[] @relation("ConfiguracionActualizadaPor")
 
-  traspasosRegistrados      Traspaso[]     @relation("TraspasoRegistradoPor")
-  bajasRegistradas          Baja[]         @relation("BajaRegistradaPor")
-  conteosFisicosRegistrados ConteoFisico[] @relation("ConteoFisicoRegistradoPor")
+  traspasosRegistrados      Traspaso[]            @relation("TraspasoRegistradoPor")
+  bajasRegistradas          Baja[]                @relation("BajaRegistradaPor")
+  conteosFisicosRegistrados ConteoFisico[]        @relation("ConteoFisicoRegistradoPor")
   faltantesResueltos        ConteoFisicoDetalle[] @relation("ConteoDetalleResueltoPor")
   /// Quien puso o cambió por última vez un límite (no es un documento firmado,
   /// es una configuración — mismo criterio simple que `ConfiguracionSistema`).
-  limitesStockActualizados  LimiteStock[]  @relation("LimiteStockActualizadoPor")
+  limitesStockActualizados  LimiteStock[]         @relation("LimiteStockActualizadoPor")
 
   cierresEjecutados CierreGestion[] @relation("CierreGestionCerradoPor")
 
@@ -412,17 +430,17 @@ model AsignacionUsuario {
   asignacionesHechas      AsignacionUsuario[] @relation("AsignacionAsignadaPor")
 
   // Documentos firmados durante esta asignacion.
-  ingresosRegistrados       Ingreso[]         @relation("IngresoRegistradoPorAsig")
-  ingresosAnulados          Ingreso[]         @relation("IngresoAnuladoPorAsig")
-  egresosEntregados         Egreso[]          @relation("EgresoEntregadoPorAsig")
-  egresosAnulados           Egreso[]          @relation("EgresoAnuladoPorAsig")
-  decisionesEgreso          EgresoHistorial[] @relation("EgresoHistorialAsig")
-  traspasosRegistrados      Traspaso[]        @relation("TraspasoRegistradoPorAsig")
-  bajasRegistradas          Baja[]            @relation("BajaRegistradaPorAsig")
-  conteosFisicosRegistrados ConteoFisico[]    @relation("ConteoFisicoRegistradoPorAsig")
+  ingresosRegistrados       Ingreso[]             @relation("IngresoRegistradoPorAsig")
+  ingresosAnulados          Ingreso[]             @relation("IngresoAnuladoPorAsig")
+  egresosEntregados         Egreso[]              @relation("EgresoEntregadoPorAsig")
+  egresosAnulados           Egreso[]              @relation("EgresoAnuladoPorAsig")
+  decisionesEgreso          EgresoHistorial[]     @relation("EgresoHistorialAsig")
+  traspasosRegistrados      Traspaso[]            @relation("TraspasoRegistradoPorAsig")
+  bajasRegistradas          Baja[]                @relation("BajaRegistradaPorAsig")
+  conteosFisicosRegistrados ConteoFisico[]        @relation("ConteoFisicoRegistradoPorAsig")
   faltantesResueltos        ConteoFisicoDetalle[] @relation("ConteoDetalleResueltoPorAsig")
-  cierresEjecutados         CierreGestion[]   @relation("CierreGestionCerradoPorAsig")
-  versionesUnidad           UnidadVersion[]   @relation("UnidadVersionRegistradaPorAsig")
+  cierresEjecutados         CierreGestion[]       @relation("CierreGestionCerradoPorAsig")
+  versionesUnidad           UnidadVersion[]       @relation("UnidadVersionRegistradaPorAsig")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
@@ -577,6 +595,13 @@ model Ingreso {
   ///     y un error de tipeo mandaba el ingreso a otra gestion.
   ///   - `createdAt`: cuando se registro. Auditoria, nunca se corrige.
   fechaIngreso DateTime @map("fecha_ingreso") @db.Timestamptz(3)
+
+  /// Compra (lo de siempre), donación o transferencia: decide qué respaldos se
+  /// exigen. Se elige al registrar y no se cambia.
+  tipo          TipoIngreso @default(COMPRA)
+  /// Quién dona o transfiere (organismo, institución). Obligatorio en
+  /// DONACION/TRANSFERENCIA; en una compra el que entrega es el proveedor.
+  entidadOrigen String?     @map("entidad_origen")
 
   // Respaldos del documento (obligatorios; los valida el service al crear).
   fechaRemision           DateTime? @map("fecha_remision") @db.Timestamptz(3)

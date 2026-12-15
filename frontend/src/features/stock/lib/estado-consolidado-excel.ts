@@ -58,12 +58,13 @@ function agrupar(filas: FilaReporteStock[]): GrupoConsolidado[] {
 export function nombreArchivoExcelConsolidado(
   datos: DatosReporteStock
 ): string {
-  return `estado-almacenes-por-partida-${aIsoLocal(datos.emitidoEn)}.xlsx`
+  return `estado-almacenes-por-partida-${aIsoLocal(datos.corte ?? datos.emitidoEn)}.xlsx`
 }
 
 export async function crearEstadoConsolidadoExcel(datos: DatosReporteStock) {
   const ExcelJS = await cargarExcelJs()
   const { filas, almacen, emitidoEn, usuario } = datos
+  const al = datos.corte ?? emitidoEn
   const grupos = agrupar(filas)
 
   const workbook = new ExcelJS.Workbook()
@@ -92,14 +93,14 @@ export async function crearEstadoConsolidadoExcel(datos: DatosReporteStock) {
     titulo: esNacional(almacen)
       ? "ESTADO DE ALMACENES CONSOLIDADO POR PARTIDA — NACIONAL"
       : "ESTADO DE ALMACENES CONSOLIDADO POR PARTIDA",
-    leyenda: `AL: ${fechaCorta(emitidoEn)}`,
+    leyenda: `AL: ${fechaCorta(al)}`,
     anchos: columnas.map((c) => c.width),
   })
 
   // Sin almacén filtrado no va la línea de OFICINA: el título ya dice NACIONAL.
   const filaEncabezado = datosCabeceraExcel(hoja, filaDatos, [
     ...(esNacional(almacen) ? [] : [{ rotulo: "OFICINA:", valor: almacen! }]),
-    { rotulo: "GESTIÓN:", valor: emitidoEn.getFullYear() },
+    { rotulo: "GESTIÓN:", valor: al.getFullYear() },
   ])
 
   const tabla = crearTabla(hoja, columnas, filaEncabezado)

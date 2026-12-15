@@ -1,4 +1,5 @@
 import { ESTADOS_EN_CIRCUITO } from '../../common/stock/reserva';
+import { SIGNO_KARDEX } from '../../common/stock/signo-kardex';
 import {
   BadRequestException,
   ConflictException,
@@ -40,13 +41,8 @@ const ESTADOS_ABIERTOS: EstadoEgreso[] = [
 /** Cerrar un almacen grande son miles de filas de foto. */
 const TIMEOUT_TRANSACCION_MS = 5 * 60 * 1000;
 
-/**
- * Signo de un movimiento en SQL. Es `KardexService.signo` traducido: ENTRADA
- * suma, SALIDA resta, y una REVERSION depende de que revierte — la de un
- * ingreso resta (deshace una entrada) y la de un egreso suma. Si cambia alla,
- * cambia aca.
- */
-const SIGNO = Prisma.sql`(CASE WHEN m.tipo = 'ENTRADA' THEN 1 WHEN m.tipo = 'SALIDA' THEN -1 WHEN m.ingreso_id IS NOT NULL THEN -1 ELSE 1 END)`;
+/** Signo de un movimiento en SQL (ver `common/stock/signo-kardex.ts`). */
+const SIGNO = SIGNO_KARDEX;
 
 type Db = Prisma.TransactionClient | PrismaService;
 

@@ -48,7 +48,11 @@ import { tienePermiso } from "@/features/auth/lib/permisos"
 import { useIngresos } from "@/features/ingresos/hooks/useIngresos"
 import { useNotaIngreso } from "@/features/ingresos/hooks/useNotaIngreso"
 import { useReporteIngresos } from "@/features/ingresos/hooks/useReporteIngresos"
-import { ESTADO_LABEL, ESTADO_PUNTO } from "@/features/ingresos/ingresos.types"
+import {
+  ESTADO_LABEL,
+  ESTADO_PUNTO,
+  TIPO_INGRESO_LABEL,
+} from "@/features/ingresos/ingresos.types"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { getApiErrorMessage } from "@/lib/api"
 import { aIsoLocal } from "@/lib/fechas"
@@ -381,6 +385,13 @@ export function IngresosPage() {
                     sobrante y las demás se ajusten a su contenido.
                   */}
                   <TableCell className="w-full max-w-0 text-xs leading-snug whitespace-normal text-muted-foreground">
+                    {ingreso.tipo && ingreso.tipo !== "COMPRA" && (
+                      // Donación / transferencia: no salen de una compra, y el
+                      // listado no muestra proveedor que lo delate.
+                      <span className="mr-1.5 rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-foreground">
+                        {TIPO_INGRESO_LABEL[ingreso.tipo]}
+                      </span>
+                    )}
                     {ingreso.observacion || "—"}
                   </TableCell>
                   <TableCell className="text-right font-medium whitespace-nowrap tabular-nums">

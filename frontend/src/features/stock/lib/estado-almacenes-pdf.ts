@@ -41,7 +41,7 @@ export interface DatosReporteStock extends DatosReporte {
 }
 
 export function nombreArchivoReporte(datos: DatosReporteStock): string {
-  return `estado-almacenes-por-item-${aIsoLocal(datos.emitidoEn)}.pdf`
+  return `estado-almacenes-por-item-${aIsoLocal(datos.corte ?? datos.emitidoEn)}.pdf`
 }
 
 export async function crearEstadoAlmacenesPdf(datos: DatosReporteStock) {
@@ -54,6 +54,7 @@ export async function definicionEstadoAlmacenes(
 ): Promise<TDocumentDefinitions> {
   const logos = await logosMembrete()
   const { filas, almacen, emitidoEn, usuario } = datos
+  const al = datos.corte ?? emitidoEn
 
   // CÓDIGO · DETALLE · FUENTE · UNIDAD · CANTIDAD · P/U · VALOR
   const COLUMNAS = 7
@@ -178,14 +179,14 @@ export async function definicionEstadoAlmacenes(
       MARGEN_PDF,
     ],
     info: {
-      title: `Estado de almacenes por ítem ${fechaCorta(emitidoEn)}`,
+      title: `Estado de almacenes por ítem ${fechaCorta(al)}`,
       creator: "Sistema de almacenes INIAF",
     },
     defaultStyle: { font: "Helvetica", fontSize: 7, lineHeight: 1.05 },
     styles: { th: { bold: true, fontSize: 7 } },
-    header: membreteRepetido(TITULO, logos, emitidoEn),
+    header: membreteRepetido(TITULO, logos, al),
     content: [
-      ...datosCabecera(almacen, emitidoEn),
+      ...datosCabecera(almacen, al),
       filas.length === 0
         ? { text: "Sin existencias para los filtros elegidos.", italics: true }
         : {

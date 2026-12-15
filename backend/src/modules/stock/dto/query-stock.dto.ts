@@ -3,6 +3,7 @@ import { IsBoolean, IsInt, IsOptional, IsString, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
 import { toBoolean } from '../../../common/dto/transforms';
+import { EsDia } from '../../../common/dto/validadores';
 
 /** Filtros de la consulta de stock. */
 export class QueryStockDto extends PaginationQueryDto {
@@ -62,4 +63,12 @@ export class QueryStockDto extends PaginationQueryDto {
   @Transform(toBoolean)
   @IsBoolean()
   soloBajoMinimo?: boolean;
+
+  /**
+   * Solo para `GET /stock/reporte`: el «Estado de almacenes» AL CIERRE de ese
+   * día (hora de Bolivia), reconstruido desde el kardex. Sin ella, el de hoy.
+   */
+  @IsOptional()
+  @EsDia('La fecha tiene que ser un día válido (AAAA-MM-DD)')
+  fecha?: string;
 }

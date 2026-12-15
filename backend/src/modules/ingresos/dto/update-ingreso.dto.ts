@@ -60,6 +60,12 @@ export class UpdateIngresoDto {
   @MaxLength(500)
   observacion?: string;
 
+  /** Quién dona o transfiere. Obligatorio si no es una compra. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  entidadOrigen?: string;
+
   @IsOptional()
   @IsInt()
   proveedorId?: number | null;

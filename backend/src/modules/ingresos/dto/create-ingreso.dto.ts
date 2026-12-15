@@ -2,6 +2,7 @@ import { EsDia } from '../../../common/dto/validadores';
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsEnum,
   IsInt,
   IsOptional,
   IsString,
@@ -9,6 +10,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+import { TipoIngreso } from '../../../generated/prisma/enums';
 import { IngresoDetalleDto } from './ingreso-detalle.dto';
 
 /**
@@ -24,6 +26,20 @@ export class CreateIngresoDto {
   @IsOptional()
   @IsInt({ message: 'almacenId debe ser un entero' })
   almacenId?: number;
+
+  /**
+   * Compra (por defecto), donación o transferencia: decide qué respaldos exige
+   * el service. Se elige al registrar y no se cambia.
+   */
+  @IsOptional()
+  @IsEnum(TipoIngreso, { message: 'Tipo de ingreso no válido' })
+  tipo?: TipoIngreso;
+
+  /** Quién dona o transfiere. Obligatorio si no es una compra. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  entidadOrigen?: string;
 
   @IsOptional()
   @EsDia('La fecha de remision no es valida')

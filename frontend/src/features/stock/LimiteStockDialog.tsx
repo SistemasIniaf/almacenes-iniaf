@@ -84,8 +84,8 @@ export function LimiteStockDialog({
         <DialogHeader>
           <DialogTitle>Configurar límites</DialogTitle>
           <DialogDescription>
-            {item.descripcion} ({item.codigo}) — solo rigen para este
-            almacén. Dejar un campo vacío borra ese límite.
+            {item.descripcion} ({item.codigo}) — solo rigen para este almacén.
+            Dejar un campo vacío borra ese límite.
           </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-4">
@@ -134,10 +134,17 @@ export function LimiteStockDialog({
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={setLimite.isPending}>
+          <Button
+            variant="outline"
+            onClick={onClose}
+            disabled={setLimite.isPending}
+          >
             Cancelar
           </Button>
-          <Button disabled={faltante != null || setLimite.isPending} onClick={guardar}>
+          <Button
+            disabled={faltante != null || setLimite.isPending}
+            onClick={guardar}
+          >
             {setLimite.isPending && <Loader2 className="size-4 animate-spin" />}
             Guardar
           </Button>

@@ -33,6 +33,7 @@ import {
   EstadoEgreso,
   EstadoIngreso,
   Rol,
+  TipoIngreso,
   TipoMovimiento,
 } from '../../generated/prisma/enums';
 import {
@@ -122,6 +123,7 @@ type DatosCabecera = {
   fechaInformeConformidad?: string;
   numeroFactura?: string;
   observacion?: string;
+  entidadOrigen?: string;
   proveedorId?: number | null;
   fuenteFinanciamientoId?: number | null;
   responsableConformidadId?: number | null;
@@ -141,6 +143,8 @@ const ingresoListSelect = {
   numeroFactura: true,
   // La observacion es columna del listado (dice de que fue la compra).
   observacion: true,
+  tipo: true,
+  entidadOrigen: true,
   createdAt: true,
   updatedAt: true,
   almacen: { select: { id: true, nombre: true, abreviatura: true } },
@@ -167,6 +171,8 @@ const ingresoFullSelect = {
   fechaInformeConformidad: true,
   numeroFactura: true,
   observacion: true,
+  tipo: true,
+  entidadOrigen: true,
   proveedorId: true,
   fuenteFinanciamientoId: true,
   responsableConformidadId: true,
@@ -392,6 +398,7 @@ export class IngresosService {
           almacenId,
           registradoPorId: user.id,
           registradoPorAsignacionId: await asignacionVigente(tx, user.id),
+          tipo: dto.tipo ?? TipoIngreso.COMPRA,
           ...this.datosDesdeDto(dto),
           unidadSolicitanteVersionId:
             dto.unidadSolicitanteId != null
@@ -476,7 +483,7 @@ export class IngresosService {
       );
     }
 
-    this.validarNoVaciarObligatorios(dto);
+    this.validarNoVaciarObligatorios(dto, existente.tipo);
     const nuevaFecha = this.resolverCorreccionDeFecha(dto, existente, user);
 
     await this.prisma.$transaction(async (tx) => {
@@ -822,6 +829,8 @@ export class IngresosService {
         gestion: true,
         traspasoId: true,
         saldoInicial: true,
+        // Decide qué respaldos no se pueden vaciar al editar.
+        tipo: true,
       },
     });
     if (!ingreso) {
@@ -929,20 +938,41 @@ export class IngresosService {
     }
   }
 
-  /** Antes de registrar: todos los respaldos obligatorios + al menos un ítem. */
+  /**
+   * Antes de registrar: los respaldos obligatorios + al menos un ítem. Cuáles
+   * son depende del TIPO (2026-12-15): una compra trae su proceso (remisión,
+   * C31, certificación, proveedor); una donación o transferencia no lo tiene,
+   * y en su lugar pide QUIÉN entrega. El acta de conformidad/recepción, la
+   * fuente, el responsable, la unidad y la observación valen para los tres.
+   * Una REPOSICIÓN de gastos (reembolso) tiene proveedor, FACTURA y
+   * certificación, pero no proceso de compra: C31 y remisión son opcionales.
+   */
   private validarObligatorios(dto: CreateIngresoDto) {
     const faltan: string[] = [];
-    if (!dto.fechaRemision) faltan.push('fecha de remisión');
-    if (!dto.notaRemision?.trim()) faltan.push('nota de remisión');
-    if (!dto.procesoC31?.trim()) faltan.push('proceso Nº / C31');
-    if (!dto.certificacion?.trim()) faltan.push('certificación');
+    const esCompra = (dto.tipo ?? TipoIngreso.COMPRA) === TipoIngreso.COMPRA;
+    if (dto.tipo === TipoIngreso.REPOSICION) {
+      if (!dto.numeroFactura?.trim()) faltan.push('nº de factura');
+      if (!dto.certificacion?.trim()) faltan.push('certificación');
+      if (dto.proveedorId == null) faltan.push('proveedor');
+    } else if (esCompra) {
+      if (!dto.fechaRemision) faltan.push('fecha de remisión');
+      if (!dto.notaRemision?.trim()) faltan.push('nota de remisión');
+      if (!dto.procesoC31?.trim()) faltan.push('proceso Nº / C31');
+      if (!dto.certificacion?.trim()) faltan.push('certificación');
+      // El numero de factura NO se exige: hay material que entra sin factura.
+      // En el sistema anterior el 17% de los ingresos no tenia uno util. Ver
+      // docs/decisiones-ingresos.md, punto 4.
+      if (dto.proveedorId == null) faltan.push('proveedor');
+    } else if (!dto.entidadOrigen?.trim()) {
+      faltan.push(
+        dto.tipo === TipoIngreso.DONACION
+          ? 'entidad donante'
+          : 'entidad que transfiere',
+      );
+    }
     if (!dto.informeConformidad?.trim())
       faltan.push('informe/acta de conformidad');
     if (!dto.fechaInformeConformidad) faltan.push('fecha del informe/acta');
-    // El numero de factura NO se exige: hay material que entra sin factura
-    // (donaciones, transferencias). En el sistema anterior el 17% de los
-    // ingresos no tenia uno util. Ver docs/decisiones-ingresos.md, punto 4.
-    if (dto.proveedorId == null) faltan.push('proveedor');
     if (dto.fuenteFinanciamientoId == null)
       faltan.push('fuente de financiamiento');
     if (dto.responsableConformidadId == null)
@@ -966,17 +996,32 @@ export class IngresosService {
    * editando mientras no se lo mande en blanco. La regla vive aca y no solo en
    * el formulario (2026-11-18): la API aceptaba `procesoC31: ""`.
    */
-  private validarNoVaciarObligatorios(dto: UpdateIngresoDto) {
+  private validarNoVaciarObligatorios(
+    dto: UpdateIngresoDto,
+    tipo: TipoIngreso,
+  ) {
     const vacio = (v: unknown) =>
       v === null || (typeof v === 'string' && v.trim() === '');
+    const segunTipo: [unknown, string][] =
+      tipo === TipoIngreso.REPOSICION
+        ? [
+            [dto.numeroFactura, 'nº de factura'],
+            [dto.certificacion, 'certificación'],
+            [dto.proveedorId, 'proveedor'],
+          ]
+        : tipo === TipoIngreso.COMPRA
+          ? [
+              [dto.fechaRemision, 'fecha de remisión'],
+              [dto.notaRemision, 'nota de remisión'],
+              [dto.procesoC31, 'proceso Nº / C31'],
+              [dto.certificacion, 'certificación'],
+              [dto.proveedorId, 'proveedor'],
+            ]
+          : [[dto.entidadOrigen, 'entidad de origen']];
     const campos: [unknown, string][] = [
-      [dto.fechaRemision, 'fecha de remisión'],
-      [dto.notaRemision, 'nota de remisión'],
-      [dto.procesoC31, 'proceso Nº / C31'],
-      [dto.certificacion, 'certificación'],
+      ...segunTipo,
       [dto.informeConformidad, 'informe/acta de conformidad'],
       [dto.fechaInformeConformidad, 'fecha del informe/acta'],
-      [dto.proveedorId, 'proveedor'],
       [dto.responsableConformidadId, 'responsable / comisión de recepción'],
       [dto.unidadSolicitanteId, 'unidad solicitante'],
       [dto.observacion, 'observación'],
@@ -1046,6 +1091,9 @@ export class IngresosService {
         : {}),
       ...(dto.observacion !== undefined
         ? { observacion: normalizar(dto.observacion) }
+        : {}),
+      ...(dto.entidadOrigen !== undefined
+        ? { entidadOrigen: normalizar(dto.entidadOrigen) }
         : {}),
       ...(dto.proveedorId !== undefined
         ? { proveedorId: dto.proveedorId ?? null }

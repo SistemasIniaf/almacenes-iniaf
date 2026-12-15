@@ -9,6 +9,7 @@ import { PrismaClient } from '../src/generated/prisma/client';
 import { opcionesConexion } from '../src/prisma/opciones-conexion';
 import { abrirVersiones } from '../src/common/unidad/version-unidad';
 import { FUENTES_INIAF } from './data/fuentes-iniaf';
+import { PARTIDAS_EXCLUIDAS } from './data/partidas-excluidas';
 import { UNIDADES_INIAF } from './data/unidades-iniaf';
 
 /**
@@ -34,7 +35,8 @@ import { UNIDADES_INIAF } from './data/unidades-iniaf';
 
 const CSV_PATH = join(__dirname, 'data', 'clasificador.csv');
 const GRUPOS_PERMITIDOS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
-/** Grupos que nacen activos: los unicos que el almacen asigna a items. */
+/** Grupos que nacen activos: los unicos que el almacen asigna a items. Dentro
+ * de ellos, las que excluye el Manual nacen desactivadas (`PARTIDAS_EXCLUIDAS`). */
 const GRUPOS_ACTIVOS = ['3'];
 
 interface FilaClasificador {
@@ -444,7 +446,9 @@ async function main() {
         denominacion,
         nivel,
         seleccionable,
-        activo: GRUPOS_ACTIVOS.includes(codigo[0]),
+        activo:
+          GRUPOS_ACTIVOS.includes(codigo[0]) &&
+          !PARTIDAS_EXCLUIDAS.includes(codigo),
       },
       update: { denominacion, nivel, seleccionable },
     });

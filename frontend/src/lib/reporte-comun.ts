@@ -39,6 +39,12 @@ export interface DatosReporte {
   emitidoEn: Date
   /** Quién lo emitió, para el pie. */
   usuario: string
+  /**
+   * Día al que corresponden los datos, si NO es el de emisión: el «Estado de
+   * almacenes» a una fecha (2026-12-15). Manda en el «AL:», la gestión y el
+   * nombre del archivo; el pie sigue diciendo cuándo se emitió.
+   */
+  corte?: Date
 }
 
 /**

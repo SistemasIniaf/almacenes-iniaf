@@ -1,7 +1,13 @@
 import { useState } from "react"
-import { FileText, Loader2, Sheet } from "lucide-react"
+import { CalendarIcon, FileText, Loader2, Sheet, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import {
   Select,
   SelectContent,
@@ -18,7 +24,9 @@ import {
   useReporteStock,
   useStock,
 } from "@/features/stock/useStock"
+import { aIsoLocal } from "@/lib/fechas"
 import { moneda } from "@/lib/formato"
+import { cn, SUPERFICIE_CAMPO } from "@/lib/utils"
 
 import type {
   FormatoReporte,
@@ -70,6 +78,15 @@ export function ReportesPage() {
   const [fuenteId, setFuenteId] = useState<string>(TODOS)
   const [partidaId, setPartidaId] = useState<string>(TODOS)
   const [enCurso, setEnCurso] = useState<string | null>(null)
+  // «Al día» (2026-12-15, Manual de Administración de Almacenes): sin fecha es
+  // el estado de HOY; con fecha, el saldo al cierre de ese día sale del kardex.
+  const [fecha, setFecha] = useState<Date | undefined>()
+  const [calendarioAbierto, setCalendarioAbierto] = useState(false)
+  const fechaTexto = fecha?.toLocaleDateString("es-BO", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  })
 
   const { data: almacenes = [] } = useAlmacenesActivos({
     enabled: veVariosAlmacenes,
@@ -108,7 +125,8 @@ export function ReportesPage() {
   function generar(tipo: TipoReporteStock, formato: FormatoReporte) {
     setEnCurso(`${tipo}-${formato}`)
     // null = todos: el reporte se titula NACIONAL y omite la oficina.
-    void abrirReporte(tipo, filtros, nombreAlmacen, formato).finally(() =>
+    const query = fecha ? { ...filtros, fecha: aIsoLocal(fecha) } : filtros
+    void abrirReporte(tipo, query, nombreAlmacen, formato).finally(() =>
       setEnCurso(null)
     )
   }
@@ -125,7 +143,58 @@ export function ReportesPage() {
 
       <div className="rounded-md border bg-card p-4 shadow-sm">
         <div className="mb-3 text-sm font-medium">Filtros</div>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs text-muted-foreground">Al día</span>
+            <div className="flex gap-1">
+              <Popover
+                open={calendarioAbierto}
+                onOpenChange={setCalendarioAbierto}
+              >
+                <PopoverTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label="Al día"
+                    className={cn(
+                      SUPERFICIE_CAMPO,
+                      "flex-1 justify-between font-normal"
+                    )}
+                  >
+                    {fechaTexto ?? "Hoy (existencias actuales)"}
+                    <CalendarIcon className="size-4 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className="w-auto overflow-hidden p-0"
+                  align="start"
+                >
+                  <Calendar
+                    mode="single"
+                    selected={fecha}
+                    onSelect={(dia) => {
+                      setFecha(dia)
+                      setCalendarioAbierto(false)
+                    }}
+                    disabled={{ after: new Date() }}
+                    captionLayout="dropdown"
+                  />
+                </PopoverContent>
+              </Popover>
+              {fecha && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  title="Volver a hoy"
+                  onClick={() => setFecha(undefined)}
+                >
+                  <X className="size-4" />
+                </Button>
+              )}
+            </div>
+          </div>
+
           {veVariosAlmacenes && (
             <div className="flex flex-col gap-1.5">
               <span className="text-xs text-muted-foreground">Almacén</span>
@@ -188,7 +257,13 @@ export function ReportesPage() {
         </div>
 
         <div className="mt-3 border-t pt-3 text-sm text-muted-foreground">
-          {cargandoResumen || !resumen ? (
+          {fecha ? (
+            <>
+              Saldos al cierre del <strong>{fechaTexto}</strong>, calculados
+              desde el kardex al generar el reporte (incluye lo que ese día
+              estaba y hoy ya salió).
+            </>
+          ) : cargandoResumen || !resumen ? (
             <Skeleton className="h-5 w-64" />
           ) : resumen.meta.total === 0 ? (
             "No hay existencias con estos filtros: el reporte saldría vacío."
