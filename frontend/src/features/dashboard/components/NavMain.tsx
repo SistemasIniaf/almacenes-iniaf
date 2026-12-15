@@ -1,35 +1,41 @@
 import {
   ArrowDownToLine,
+  ArrowDownUp,
   ArrowLeftRight,
   ArrowUpFromLine,
   BookOpen,
+  ChevronRight,
   CalendarCheck,
   Boxes,
   Building2,
+  FileSearch,
   FileSpreadsheet,
   Image,
   Landmark,
   LayoutDashboard,
+  Library,
   ListTree,
   ClipboardCheck,
   Package,
   PackageX,
   Printer,
+  Settings,
   Sprout,
   Truck,
   Undo2,
   Users,
   Warehouse,
 } from "lucide-react"
+import { useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 
 import {
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
 import { useAuth } from "@/features/auth/hooks/useAuth"
 import { tienePermiso } from "@/features/auth/lib/permisos"
@@ -64,6 +70,8 @@ const CLASE_ACTIVO =
 interface GrupoMenu {
   /** Sin título, el grupo va suelto y sin encabezado (el caso de «Inicio»). */
   titulo?: string
+  /** Ícono del grupo: en el menú cada grupo es una opción que se despliega. */
+  icono?: LucideIcon
   items: ItemMenu[]
 }
 
@@ -97,6 +105,7 @@ const GRUPOS: GrupoMenu[] = [
   { items: [{ titulo: "Inicio", url: "/", icono: LayoutDashboard }] },
   {
     titulo: "Administración",
+    icono: Settings,
     items: [
       {
         titulo: "Usuarios",
@@ -145,6 +154,7 @@ const GRUPOS: GrupoMenu[] = [
     // Orden de los grupos elegido por el usuario (2026-12-14): Administración,
     // Catálogos, Movimientos, Consultas — de la configuración a la operación.
     titulo: "Catálogos",
+    icono: Library,
     items: [
       { titulo: "Ítems", url: "/items", icono: Package, permiso: "itemsLeer" },
       {
@@ -172,6 +182,7 @@ const GRUPOS: GrupoMenu[] = [
   },
   {
     titulo: "Movimientos",
+    icono: ArrowDownUp,
     items: [
       {
         titulo: "Ingresos",
@@ -208,6 +219,7 @@ const GRUPOS: GrupoMenu[] = [
   },
   {
     titulo: "Consultas",
+    icono: FileSearch,
     items: [
       { titulo: "Stock", url: "/stock", icono: Boxes, permiso: "stockLeer" },
       {
@@ -235,9 +247,42 @@ const GRUPOS: GrupoMenu[] = [
   },
 ]
 
+/**
+ * Grupos plegados por el usuario (2026-12-15, pedido del usuario: el menú del
+ * admin y del super_admin tenía 20 opciones). Se guardan los CERRADOS, no los
+ * abiertos: así un grupo nuevo, o uno que un rol ve por primera vez, arranca
+ * abierto. En localStorage, para que sobreviva a cerrar el navegador.
+ */
+const CLAVE_PLEGADOS = "almacenes.menuPlegado"
+
+function leerPlegados(): Set<string> {
+  try {
+    const crudo = localStorage.getItem(CLAVE_PLEGADOS)
+    const lista: unknown = crudo ? JSON.parse(crudo) : []
+    return new Set(Array.isArray(lista) ? lista.map(String) : [])
+  } catch {
+    return new Set()
+  }
+}
+
 export function NavMain() {
   const { user } = useAuth()
   const { pathname } = useLocation()
+  const [plegados, setPlegados] = useState(leerPlegados)
+
+  function alternar(titulo: string) {
+    setPlegados((previo) => {
+      const nuevo = new Set(previo)
+      if (nuevo.has(titulo)) nuevo.delete(titulo)
+      else nuevo.add(titulo)
+      try {
+        localStorage.setItem(CLAVE_PLEGADOS, JSON.stringify([...nuevo]))
+      } catch {
+        /* sin storage (modo privado estricto): rige solo en esta sesión */
+      }
+      return nuevo
+    })
+  }
 
   // Se filtran los ítems y recién después se descartan los grupos que quedaron
   // sin ninguno: si no, un rol vería el encabezado de una sección vacía.
@@ -280,77 +325,118 @@ export function NavMain() {
     return pathname === url || pathname.startsWith(`${url}/`)
   }
 
+  /** La pastilla con el número de la bandeja (verde, o ámbar con devueltos). */
+  const pastilla = (badge: number, sobreActivo: boolean) => (
+    <span
+      className={cn(
+        "ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center gap-0.5 rounded-full px-1 text-xs font-medium tabular-nums",
+        devueltos
+          ? "bg-amber-500 text-white"
+          : sobreActivo
+            ? "bg-primary-foreground text-primary"
+            : "bg-primary text-primary-foreground"
+      )}
+      title={
+        devueltos
+          ? `${devueltos} devuelto${devueltos === 1 ? "" : "s"} por el autorizador`
+          : `${badge} esperando tu acción`
+      }
+    >
+      {devueltos > 0 && <Undo2 className="size-3" />}
+      {badge}
+    </span>
+  )
+
+  /*
+   * Diseño del bloque «sidebar» de shadcn (2026-12-15, pedido del usuario): una
+   * sola lista; cada grupo es una opción con su ícono y una flecha, y sus
+   * pantallas cuelgan debajo con la línea vertical. Se despliega con un clic y
+   * se recuerda lo plegado. Plegado, la opción del grupo se marca si estás en
+   * una de sus pantallas y lleva el número pendiente de egresos.
+   */
   return (
-    <>
-      {grupos.map((grupo, indice) => (
-        <SidebarGroup key={grupo.titulo ?? `grupo-${indice}`}>
-          {grupo.titulo && (
-            <SidebarGroupLabel>{grupo.titulo}</SidebarGroupLabel>
-          )}
-          <SidebarMenu>
-            {grupo.items.map((item) => {
-              const badge = badgeDe(item)
-              const activo = estaActivo(item.url)
-              return (
-                <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={activo}
-                    tooltip={
-                      badge
-                        ? `${item.titulo} — ${badge} esperando tu acción${
-                            devueltos
-                              ? ` (${devueltos} devuelto${devueltos === 1 ? "" : "s"} por el autorizador)`
-                              : ""
-                          }`
-                        : item.titulo
-                    }
-                    className={CLASE_ACTIVO}
-                  >
-                    <Link to={item.url}>
-                      <item.icono />
-                      <span>{item.titulo}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                  {badge != null && (
-                    // Fuera del botón: `SidebarMenuBadge` se posiciona sobre el
-                    // ítem y se esconde solo cuando la barra está colapsada (ahí
-                    // no hay ancho, y el dato queda en el tooltip de arriba).
-                    //
-                    // INVIERTE sobre el ítem activo, que ya está pintado de
-                    // `primary`: una pastilla verde sobre fondo verde no se ve.
-                    // El `peer-data-active/menu-button:` explícito hace falta
-                    // porque la clase base del componente fija el color del
-                    // texto con esa misma variante, y una clase sin variante no
-                    // le gana (tailwind-merge las trata por separado).
-                    // Con pedidos devueltos por el autorizador va en ÁMBAR con la
-                    // flecha de regreso (2026-12-10): hay algo para CORREGIR,
-                    // no solo para revisar por primera vez.
-                    <SidebarMenuBadge
-                      className={cn(
-                        "gap-0.5 rounded-full",
-                        devueltos
-                          ? "bg-amber-500 text-white peer-data-active/menu-button:text-white"
-                          : activo
-                            ? "bg-primary-foreground text-primary peer-data-active/menu-button:text-primary"
-                            : "bg-primary text-primary-foreground"
-                      )}
-                      title={
-                        devueltos
-                          ? `${devueltos} devuelto${devueltos === 1 ? "" : "s"} por el autorizador`
-                          : undefined
-                      }
-                    >
-                      {devueltos > 0 && <Undo2 className="size-3" />}
-                      {badge}
-                    </SidebarMenuBadge>
+    <SidebarGroup>
+      <SidebarMenu>
+        {grupos.map((grupo, indice) => {
+          if (!grupo.titulo) {
+            return grupo.items.map((item) => (
+              <SidebarMenuItem key={item.url}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={estaActivo(item.url)}
+                  tooltip={item.titulo}
+                  className={CLASE_ACTIVO}
+                >
+                  <Link to={item.url}>
+                    <item.icono />
+                    <span>{item.titulo}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))
+          }
+          const titulo = grupo.titulo
+          const abierto = !plegados.has(titulo)
+          const conActivo = grupo.items.some((i) => estaActivo(i.url))
+          const pendiente = grupo.items
+            .map(badgeDe)
+            .find((b): b is number => b != null)
+          const Icono = grupo.icono
+          return (
+            <SidebarMenuItem key={titulo ?? `grupo-${indice}`}>
+              <SidebarMenuButton
+                type="button"
+                onClick={() => alternar(titulo)}
+                aria-expanded={abierto}
+                tooltip={titulo}
+                className={cn(
+                  "font-medium",
+                  !abierto && conActivo && "bg-sidebar-accent"
+                )}
+              >
+                {Icono && <Icono />}
+                <span>{titulo}</span>
+                {!abierto && pendiente != null && pastilla(pendiente, false)}
+                <ChevronRight
+                  className={cn(
+                    "transition-transform duration-200",
+                    (abierto || pendiente == null) && "ml-auto",
+                    abierto && "rotate-90"
                   )}
-                </SidebarMenuItem>
-              )
-            })}
-          </SidebarMenu>
-        </SidebarGroup>
-      ))}
-    </>
+                />
+              </SidebarMenuButton>
+              {abierto && (
+                <SidebarMenuSub className="border-sidebar-foreground/20">
+                  {grupo.items.map((item) => {
+                    const activo = estaActivo(item.url)
+                    const badge = badgeDe(item)
+                    return (
+                      <SidebarMenuSubItem key={item.url}>
+                        {/* Link propio y no `SidebarMenuSubButton`: ese pinta
+                            `data-active` aunque valga "false" (la variante de
+                            Tailwind mira que el atributo EXISTA), y todas las
+                            opciones salían marcadas. */}
+                        <Link
+                          to={item.url}
+                          aria-current={activo ? "page" : undefined}
+                          className={cn(
+                            "flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-sm text-sidebar-foreground/85 ring-sidebar-ring outline-hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2",
+                            activo &&
+                              "bg-primary font-medium text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
+                          )}
+                        >
+                          <span className="truncate">{item.titulo}</span>
+                          {badge != null && pastilla(badge, activo)}
+                        </Link>
+                      </SidebarMenuSubItem>
+                    )
+                  })}
+                </SidebarMenuSub>
+              )}
+            </SidebarMenuItem>
+          )
+        })}
+      </SidebarMenu>
+    </SidebarGroup>
   )
 }
