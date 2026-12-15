@@ -119,10 +119,12 @@ export function UsuariosPage() {
   // Cuentas de puesto (2026-12-07): quiénes pasaron. Cambiar de persona se
   // hace desde «Editar» (selector Titular, 2026-12-08).
   const [viendoTitulares, setViendoTitulares] = useState<Usuario | null>(null)
-  // Datos de acceso para copiar, justo después de crear o restablecer.
+  // Datos de acceso para copiar, justo después de restablecer o cambiar de
+  // titular. Al CREAR ya no se abre (2026-12-15, pedido del usuario): alcanza
+  // con el ícono de copiar de la fila (`CopiarCredenciales`).
   const [credenciales, setCredenciales] = useState<{
     usuario: string
-    motivo: "creado" | "restablecido" | "titular"
+    motivo: "restablecido" | "titular"
   } | null>(null)
 
   const desactivar = useDesactivarUsuario()
@@ -514,9 +516,6 @@ export function UsuariosPage() {
         open={dialogoAbierto}
         onOpenChange={setDialogoAbierto}
         usuario={usuarioEnEdicion}
-        onCreado={(creado) =>
-          setCredenciales({ usuario: creado.usuario, motivo: "creado" })
-        }
         onTitularCambiado={(actualizado) =>
           setCredenciales({ usuario: actualizado.usuario, motivo: "titular" })
         }

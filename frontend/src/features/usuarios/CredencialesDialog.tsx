@@ -17,10 +17,10 @@ import { useClaveInicial } from "@/features/usuarios/useUsuarios"
 import { copiarTexto } from "@/lib/portapapeles"
 
 interface CredencialesDialogProps {
-  /** El usuario recién creado o restablecido: su contraseña ES la inicial. */
+  /** El usuario recién restablecido: su contraseña ES la inicial. */
   usuario: string
-  /** Para el título: no es lo mismo una cuenta nueva que una restablecida. */
-  motivo: "creado" | "restablecido" | "titular"
+  /** Para el título. Al crear ya no se abre: está el ícono de la fila. */
+  motivo: "restablecido" | "titular"
   onClose: () => void
 }
 
@@ -59,11 +59,9 @@ export function CredencialesDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {motivo === "creado"
-              ? "Usuario creado"
-              : motivo === "titular"
-                ? "Titular cambiado"
-                : "Contraseña restablecida"}
+            {motivo === "titular"
+              ? "Titular cambiado"
+              : "Contraseña restablecida"}
           </DialogTitle>
           <DialogDescription>
             Copiá los datos de acceso para mandárselos por WhatsApp o correo.

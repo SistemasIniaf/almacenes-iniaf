@@ -768,7 +768,8 @@ plantilla de 6 archivos (`*.types.ts`, `*.schema.ts`, `*.api.ts`, `use*.ts`, `*F
   - **Datos de acceso para copiar** (pedido del usuario): el texto `SISTEMA ALMACENES / ENLACE /
     USUARIO / CONTRASEÑA`, para pegarlo en WhatsApp o un correo, lo arma `textoCredenciales()`
     (`features/usuarios/credenciales.ts`) y sale por dos lados: el diálogo que aparece justo después
-    de crear o restablecer (`CredencialesDialog`) y el **ícono de copiar junto a cada usuario** en la
+    de restablecer o cambiar de titular (`CredencialesDialog`; **al crear ya NO aparece** desde el
+    2026-12-15, pedido del usuario: alcanza con el ícono) y el **ícono de copiar junto a cada usuario** en la
     tabla (`CopiarCredenciales`). El ícono pide `GET /usuarios/:id/credenciales` al hacer clic, y
     **la contraseña va solo si la cuenta todavía tiene la inicial VIGENTE** — el backend lo compara
     contra el hash, no confía en `conClaveInicial`, que no distingue si la inicial cambió después de
