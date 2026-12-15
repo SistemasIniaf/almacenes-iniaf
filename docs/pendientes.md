@@ -74,10 +74,11 @@ La norma pide un circuito concreto, y con el Conteo Físico + Baja + el reingres
   ítems es compartido (no se crea un ítem nuevo por cada reingreso, a diferencia del sistema
   anterior).
 
-**Lo único que queda afuera, y es a propósito**: las **48 horas** que el manual da al encargado
-para reponer un faltante antes de que se formalice, y la comunicación interna de la DAF. Eso es un
-plazo administrativo entre personas, no algo que el sistema deba cronometrar — mismo criterio que
-ya se aplicó en Baja de Bienes (el trámite se resuelve afuera, el sistema registra el resultado).
+**Actualizado el 2026-12-15**: el faltante ahora se **resuelve** desde la ficha del conteo como
+REPOSICIÓN (el encargado lo repuso, sin mover stock) o DESCARGO (con la baja si corresponde), con
+el plazo de **48 horas** a la vista (informa, no bloquea), y hay un **«Reporte de faltantes y
+sobrantes»** en PDF para el Jefe de la Unidad Administrativa (3.2.j). Lo que sigue afuera es la
+comunicación interna de la DAF.
 
 ### 0.4 Stock máximo y mínimo por ítem (5.4) — HECHO (2026-12-15)
 
@@ -100,7 +101,12 @@ almacén). Vive dentro de `modules/stock/` y `features/stock/`, no en un módulo
 
 ### 0.5 Menores — verificar, no bloquean nada
 
-- [ ] El manual excluye del catálogo de "Materiales y Suministros" (grupo 30000) las partidas
+Además, el 2026-12-15: **tipo de ingreso** (compra, reposición de gastos, donación, transferencia,
+cada uno con sus respaldos), **«Estado de almacenes» a una fecha** (desde el kardex), la cabecera
+del ingreso pasa a decir **«Concepto»**, y el acta de cierre cita los conteos y los últimos
+movimientos verificados (3.2.n).
+
+- [x] **HECHO (2026-12-15)**: seed + migración `20261215130000_partidas_excluidas_manual`. El manual excluye del catálogo de "Materiales y Suministros" (grupo 30000) las partidas
       **31110-31120-31130-31140-31150, 32500, 34120-34130, 34900, 39200, 39300, 39910** (2.1.g).
       Verificar que el seed (`prisma/data/`) no las deja `seleccionable` para crear ítems de
       almacén — si están activas, un ítem creado ahí sería, según la norma, de un grupo que no es
