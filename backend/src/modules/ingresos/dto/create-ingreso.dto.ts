@@ -1,6 +1,7 @@
 import { EsDia } from '../../../common/dto/validadores';
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
   IsEnum,
   IsInt,
@@ -90,6 +91,18 @@ export class CreateIngresoDto {
   @IsOptional()
   @IsInt()
   responsableConformidadId?: number;
+
+  /**
+   * Miembros ADICIONALES de la comisión de recepción (2026-12-15, Manual de
+   * Administración de Almacenes 4.2), para cuando la verificación es
+   * prolongada o técnica. Opcional: `responsableConformidadId` sigue siendo
+   * el único obligatorio.
+   */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsInt({ each: true, message: 'Cada miembro de la comisión debe ser válido' })
+  comisionIds?: number[];
 
   @IsOptional()
   @IsInt()

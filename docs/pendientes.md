@@ -13,7 +13,8 @@ varios puntos excede el mínimo exigido (lotes + fuente, reserva, trazabilidad d
 cuatro puntos detectados (§0.1-0.4) ya se construyeron, con sus pruebas por API sobre copias de la
 base — el 2026-12-15 se cerró el último, incluida la decisión que quedaba abierta sobre el cierre
 de gestión (**ahora exige el conteo físico**, en vez de tramitar una actualización del manual que
-lo elimine). Solo quedan los puntos menores de §0.5 por verificar.
+lo elimine). Los puntos menores de §0.5 se cerraron el 2026-12-16: comisión de recepción (4.2) y
+cambio de encargado de almacén (5.7). Sin pendientes abiertos de este análisis.
 
 ### 0.1 Baja de Bienes (Capítulo VI) — HECHO (2026-12-14)
 
@@ -111,13 +112,22 @@ movimientos verificados (3.2.n).
       Verificar que el seed (`prisma/data/`) no las deja `seleccionable` para crear ítems de
       almacén — si están activas, un ítem creado ahí sería, según la norma, de un grupo que no es
       de almacén.
-- [ ] **Cambio del encargado de almacén** (5.7): el manual pide entrega bajo inventario físico
-      supervisado por el Jefe de Unidad Administrativa al dejar el cargo. El cambio de titular de
-      `responsable_almacen` (2026-12-07) resuelve la cuenta/sesión pero no exige ni registra ese
-      inventario de traspaso — ver si conviene un campo/adjunto opcional en la asignación.
-- [ ] **Comisión de recepción** para bienes que requieren verificación prolongada o técnica
-      especializada (4.2): el Ingreso hoy tiene un solo `responsable_conformidad_id` (una persona);
-      el manual prevé una comisión (varias personas). Caso de borde, bajo impacto.
+- [x] **HECHO (2026-12-16)**: **Cambio del encargado de almacén** (5.7). Al elegir «Nueva persona»
+      para un `responsable_almacen`, el formulario ofrece (opcional, informativo — no bloquea el
+      cambio) vincular un **Conteo Físico** de ese almacén + **quién supervisó** la entrega (texto
+      libre, el manual pide al Jefe de Unidad Administrativa, que no es un rol propio del sistema).
+      Modelo: `AsignacionUsuario.conteoFisicoEntregaId` + `.supervisadoPor`, en la asignación NUEVA
+      que abre `abrirTitular` (solo se completan si el rol es `responsable_almacen`; en los demás
+      roles de puesto —aprobador, admin, super_admin— no hay almacén ni conteo contra qué
+      verificar). Visible en «Titulares» (`TitularesSheet`). Un atajo abre
+      `/conteos-fisicos/nuevo?almacenId=` en pestaña nueva para registrar el conteo ahí mismo.
+- [x] **HECHO (2026-12-16)**: **Comisión de recepción** (4.2). `responsableConformidadId` sigue
+      siendo el único obligatorio (es quien firma); se sumó una lista OPCIONAL de miembros
+      adicionales (`IngresoComisionMiembro`, tabla puente N-a-N, mismo patrón que
+      `UsuarioAlmacenObservado`), para cuando la verificación del bien es prolongada o técnica.
+      Los miembros son solicitadores activos, como el responsable, y no pueden repetirlo ni
+      repetirse entre sí (validado en el service y en el schema de Zod). Se editan junto con la
+      cabecera (reemplaza la lista entera). Se imprimen junto al responsable en la nota de ingreso.
 
 ## 1. Por construir (en este orden)
 

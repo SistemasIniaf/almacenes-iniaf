@@ -59,6 +59,24 @@ export const CausalBaja = {
 export type CausalBaja = (typeof CausalBaja)[keyof typeof CausalBaja]
 
 
+export const TipoIngreso = {
+  COMPRA: 'COMPRA',
+  DONACION: 'DONACION',
+  TRANSFERENCIA: 'TRANSFERENCIA',
+  REPOSICION: 'REPOSICION'
+} as const
+
+export type TipoIngreso = (typeof TipoIngreso)[keyof typeof TipoIngreso]
+
+
+export const ResolucionFaltante = {
+  REPOSICION: 'REPOSICION',
+  DESCARGO: 'DESCARGO'
+} as const
+
+export type ResolucionFaltante = (typeof ResolucionFaltante)[keyof typeof ResolucionFaltante]
+
+
 export const EstadoEgreso = {
   BORRADOR: 'BORRADOR',
   DEVUELTO: 'DEVUELTO',

@@ -66,6 +66,21 @@ export class UpdateUsuarioDto {
   @MaxLength(300, { message: 'El motivo no puede superar 300 caracteres' })
   motivoTitular?: string | null;
 
+  /**
+   * Inventario de entrega del cargo (2026-12-15, Manual de Administración de
+   * Almacenes 5.7), solo con `nuevoTitular` y solo rige en
+   * `responsable_almacen` — ver `CambiarTitularDto`, donde se repiten estos
+   * dos campos (los dos puntos de entrada de «Nueva persona»).
+   */
+  @IsOptional()
+  @IsInt({ message: 'El conteo físico de entrega no es válido' })
+  conteoFisicoEntregaId?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200, { message: 'No puede superar 200 caracteres' })
+  supervisadoPor?: string | null;
+
   @IsOptional()
   @IsString()
   cargo?: string | null;

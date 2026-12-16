@@ -1,5 +1,12 @@
 import { EsDia } from '../../../common/dto/validadores';
-import { IsInt, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsInt,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 
 /**
  * Edita SOLO la cabecera documental de un ingreso ya registrado. A propósito NO
@@ -73,6 +80,16 @@ export class UpdateIngresoDto {
   @IsOptional()
   @IsInt()
   responsableConformidadId?: number | null;
+
+  /**
+   * Miembros ADICIONALES de la comisión de recepción (ver CreateIngresoDto).
+   * Reemplaza la lista entera: `[]` la vacía, `undefined` no la toca.
+   */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsInt({ each: true, message: 'Cada miembro de la comisión debe ser válido' })
+  comisionIds?: number[];
 
   @IsOptional()
   @IsInt()

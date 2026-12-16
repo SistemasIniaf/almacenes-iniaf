@@ -35,6 +35,8 @@ export type ConteoFisicoDetalleAvgAggregateOutputType = {
   itemId: number | null
   cantidadSistema: runtime.Decimal | null
   cantidadFisica: runtime.Decimal | null
+  resueltoPorId: number | null
+  resueltoPorAsignacionId: number | null
 }
 
 export type ConteoFisicoDetalleSumAggregateOutputType = {
@@ -43,6 +45,8 @@ export type ConteoFisicoDetalleSumAggregateOutputType = {
   itemId: number | null
   cantidadSistema: runtime.Decimal | null
   cantidadFisica: runtime.Decimal | null
+  resueltoPorId: number | null
+  resueltoPorAsignacionId: number | null
 }
 
 export type ConteoFisicoDetalleMinAggregateOutputType = {
@@ -51,6 +55,11 @@ export type ConteoFisicoDetalleMinAggregateOutputType = {
   itemId: number | null
   cantidadSistema: runtime.Decimal | null
   cantidadFisica: runtime.Decimal | null
+  resolucion: $Enums.ResolucionFaltante | null
+  resolucionObservacion: string | null
+  resueltoEn: Date | null
+  resueltoPorId: number | null
+  resueltoPorAsignacionId: number | null
   createdAt: Date | null
 }
 
@@ -60,6 +69,11 @@ export type ConteoFisicoDetalleMaxAggregateOutputType = {
   itemId: number | null
   cantidadSistema: runtime.Decimal | null
   cantidadFisica: runtime.Decimal | null
+  resolucion: $Enums.ResolucionFaltante | null
+  resolucionObservacion: string | null
+  resueltoEn: Date | null
+  resueltoPorId: number | null
+  resueltoPorAsignacionId: number | null
   createdAt: Date | null
 }
 
@@ -69,6 +83,11 @@ export type ConteoFisicoDetalleCountAggregateOutputType = {
   itemId: number
   cantidadSistema: number
   cantidadFisica: number
+  resolucion: number
+  resolucionObservacion: number
+  resueltoEn: number
+  resueltoPorId: number
+  resueltoPorAsignacionId: number
   createdAt: number
   _all: number
 }
@@ -80,6 +99,8 @@ export type ConteoFisicoDetalleAvgAggregateInputType = {
   itemId?: true
   cantidadSistema?: true
   cantidadFisica?: true
+  resueltoPorId?: true
+  resueltoPorAsignacionId?: true
 }
 
 export type ConteoFisicoDetalleSumAggregateInputType = {
@@ -88,6 +109,8 @@ export type ConteoFisicoDetalleSumAggregateInputType = {
   itemId?: true
   cantidadSistema?: true
   cantidadFisica?: true
+  resueltoPorId?: true
+  resueltoPorAsignacionId?: true
 }
 
 export type ConteoFisicoDetalleMinAggregateInputType = {
@@ -96,6 +119,11 @@ export type ConteoFisicoDetalleMinAggregateInputType = {
   itemId?: true
   cantidadSistema?: true
   cantidadFisica?: true
+  resolucion?: true
+  resolucionObservacion?: true
+  resueltoEn?: true
+  resueltoPorId?: true
+  resueltoPorAsignacionId?: true
   createdAt?: true
 }
 
@@ -105,6 +133,11 @@ export type ConteoFisicoDetalleMaxAggregateInputType = {
   itemId?: true
   cantidadSistema?: true
   cantidadFisica?: true
+  resolucion?: true
+  resolucionObservacion?: true
+  resueltoEn?: true
+  resueltoPorId?: true
+  resueltoPorAsignacionId?: true
   createdAt?: true
 }
 
@@ -114,6 +147,11 @@ export type ConteoFisicoDetalleCountAggregateInputType = {
   itemId?: true
   cantidadSistema?: true
   cantidadFisica?: true
+  resolucion?: true
+  resolucionObservacion?: true
+  resueltoEn?: true
+  resueltoPorId?: true
+  resueltoPorAsignacionId?: true
   createdAt?: true
   _all?: true
 }
@@ -210,6 +248,11 @@ export type ConteoFisicoDetalleGroupByOutputType = {
   itemId: number
   cantidadSistema: runtime.Decimal
   cantidadFisica: runtime.Decimal
+  resolucion: $Enums.ResolucionFaltante | null
+  resolucionObservacion: string | null
+  resueltoEn: Date | null
+  resueltoPorId: number | null
+  resueltoPorAsignacionId: number | null
   createdAt: Date
   _count: ConteoFisicoDetalleCountAggregateOutputType | null
   _avg: ConteoFisicoDetalleAvgAggregateOutputType | null
@@ -242,9 +285,16 @@ export type ConteoFisicoDetalleWhereInput = {
   itemId?: Prisma.IntFilter<"ConteoFisicoDetalle"> | number
   cantidadSistema?: Prisma.DecimalFilter<"ConteoFisicoDetalle"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalFilter<"ConteoFisicoDetalle"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.EnumResolucionFaltanteNullableFilter<"ConteoFisicoDetalle"> | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.StringNullableFilter<"ConteoFisicoDetalle"> | string | null
+  resueltoEn?: Prisma.DateTimeNullableFilter<"ConteoFisicoDetalle"> | Date | string | null
+  resueltoPorId?: Prisma.IntNullableFilter<"ConteoFisicoDetalle"> | number | null
+  resueltoPorAsignacionId?: Prisma.IntNullableFilter<"ConteoFisicoDetalle"> | number | null
   createdAt?: Prisma.DateTimeFilter<"ConteoFisicoDetalle"> | Date | string
   conteo?: Prisma.XOR<Prisma.ConteoFisicoScalarRelationFilter, Prisma.ConteoFisicoWhereInput>
   item?: Prisma.XOR<Prisma.ItemScalarRelationFilter, Prisma.ItemWhereInput>
+  resueltoPor?: Prisma.XOR<Prisma.UsuarioNullableScalarRelationFilter, Prisma.UsuarioWhereInput> | null
+  resueltoPorAsignacion?: Prisma.XOR<Prisma.AsignacionUsuarioNullableScalarRelationFilter, Prisma.AsignacionUsuarioWhereInput> | null
 }
 
 export type ConteoFisicoDetalleOrderByWithRelationInput = {
@@ -253,9 +303,16 @@ export type ConteoFisicoDetalleOrderByWithRelationInput = {
   itemId?: Prisma.SortOrder
   cantidadSistema?: Prisma.SortOrder
   cantidadFisica?: Prisma.SortOrder
+  resolucion?: Prisma.SortOrderInput | Prisma.SortOrder
+  resolucionObservacion?: Prisma.SortOrderInput | Prisma.SortOrder
+  resueltoEn?: Prisma.SortOrderInput | Prisma.SortOrder
+  resueltoPorId?: Prisma.SortOrderInput | Prisma.SortOrder
+  resueltoPorAsignacionId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   conteo?: Prisma.ConteoFisicoOrderByWithRelationInput
   item?: Prisma.ItemOrderByWithRelationInput
+  resueltoPor?: Prisma.UsuarioOrderByWithRelationInput
+  resueltoPorAsignacion?: Prisma.AsignacionUsuarioOrderByWithRelationInput
 }
 
 export type ConteoFisicoDetalleWhereUniqueInput = Prisma.AtLeast<{
@@ -267,9 +324,16 @@ export type ConteoFisicoDetalleWhereUniqueInput = Prisma.AtLeast<{
   itemId?: Prisma.IntFilter<"ConteoFisicoDetalle"> | number
   cantidadSistema?: Prisma.DecimalFilter<"ConteoFisicoDetalle"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalFilter<"ConteoFisicoDetalle"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.EnumResolucionFaltanteNullableFilter<"ConteoFisicoDetalle"> | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.StringNullableFilter<"ConteoFisicoDetalle"> | string | null
+  resueltoEn?: Prisma.DateTimeNullableFilter<"ConteoFisicoDetalle"> | Date | string | null
+  resueltoPorId?: Prisma.IntNullableFilter<"ConteoFisicoDetalle"> | number | null
+  resueltoPorAsignacionId?: Prisma.IntNullableFilter<"ConteoFisicoDetalle"> | number | null
   createdAt?: Prisma.DateTimeFilter<"ConteoFisicoDetalle"> | Date | string
   conteo?: Prisma.XOR<Prisma.ConteoFisicoScalarRelationFilter, Prisma.ConteoFisicoWhereInput>
   item?: Prisma.XOR<Prisma.ItemScalarRelationFilter, Prisma.ItemWhereInput>
+  resueltoPor?: Prisma.XOR<Prisma.UsuarioNullableScalarRelationFilter, Prisma.UsuarioWhereInput> | null
+  resueltoPorAsignacion?: Prisma.XOR<Prisma.AsignacionUsuarioNullableScalarRelationFilter, Prisma.AsignacionUsuarioWhereInput> | null
 }, "id">
 
 export type ConteoFisicoDetalleOrderByWithAggregationInput = {
@@ -278,6 +342,11 @@ export type ConteoFisicoDetalleOrderByWithAggregationInput = {
   itemId?: Prisma.SortOrder
   cantidadSistema?: Prisma.SortOrder
   cantidadFisica?: Prisma.SortOrder
+  resolucion?: Prisma.SortOrderInput | Prisma.SortOrder
+  resolucionObservacion?: Prisma.SortOrderInput | Prisma.SortOrder
+  resueltoEn?: Prisma.SortOrderInput | Prisma.SortOrder
+  resueltoPorId?: Prisma.SortOrderInput | Prisma.SortOrder
+  resueltoPorAsignacionId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ConteoFisicoDetalleCountOrderByAggregateInput
   _avg?: Prisma.ConteoFisicoDetalleAvgOrderByAggregateInput
@@ -295,15 +364,25 @@ export type ConteoFisicoDetalleScalarWhereWithAggregatesInput = {
   itemId?: Prisma.IntWithAggregatesFilter<"ConteoFisicoDetalle"> | number
   cantidadSistema?: Prisma.DecimalWithAggregatesFilter<"ConteoFisicoDetalle"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalWithAggregatesFilter<"ConteoFisicoDetalle"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.EnumResolucionFaltanteNullableWithAggregatesFilter<"ConteoFisicoDetalle"> | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.StringNullableWithAggregatesFilter<"ConteoFisicoDetalle"> | string | null
+  resueltoEn?: Prisma.DateTimeNullableWithAggregatesFilter<"ConteoFisicoDetalle"> | Date | string | null
+  resueltoPorId?: Prisma.IntNullableWithAggregatesFilter<"ConteoFisicoDetalle"> | number | null
+  resueltoPorAsignacionId?: Prisma.IntNullableWithAggregatesFilter<"ConteoFisicoDetalle"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ConteoFisicoDetalle"> | Date | string
 }
 
 export type ConteoFisicoDetalleCreateInput = {
   cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
   createdAt?: Date | string
   conteo: Prisma.ConteoFisicoCreateNestedOneWithoutDetallesInput
   item: Prisma.ItemCreateNestedOneWithoutConteosFisicosLineasInput
+  resueltoPor?: Prisma.UsuarioCreateNestedOneWithoutFaltantesResueltosInput
+  resueltoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutFaltantesResueltosInput
 }
 
 export type ConteoFisicoDetalleUncheckedCreateInput = {
@@ -312,15 +391,25 @@ export type ConteoFisicoDetalleUncheckedCreateInput = {
   itemId: number
   cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
+  resueltoPorId?: number | null
+  resueltoPorAsignacionId?: number | null
   createdAt?: Date | string
 }
 
 export type ConteoFisicoDetalleUpdateInput = {
   cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conteo?: Prisma.ConteoFisicoUpdateOneRequiredWithoutDetallesNestedInput
   item?: Prisma.ItemUpdateOneRequiredWithoutConteosFisicosLineasNestedInput
+  resueltoPor?: Prisma.UsuarioUpdateOneWithoutFaltantesResueltosNestedInput
+  resueltoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutFaltantesResueltosNestedInput
 }
 
 export type ConteoFisicoDetalleUncheckedUpdateInput = {
@@ -329,6 +418,11 @@ export type ConteoFisicoDetalleUncheckedUpdateInput = {
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resueltoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  resueltoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -338,12 +432,20 @@ export type ConteoFisicoDetalleCreateManyInput = {
   itemId: number
   cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
+  resueltoPorId?: number | null
+  resueltoPorAsignacionId?: number | null
   createdAt?: Date | string
 }
 
 export type ConteoFisicoDetalleUpdateManyMutationInput = {
   cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -353,6 +455,11 @@ export type ConteoFisicoDetalleUncheckedUpdateManyInput = {
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resueltoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  resueltoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -372,6 +479,11 @@ export type ConteoFisicoDetalleCountOrderByAggregateInput = {
   itemId?: Prisma.SortOrder
   cantidadSistema?: Prisma.SortOrder
   cantidadFisica?: Prisma.SortOrder
+  resolucion?: Prisma.SortOrder
+  resolucionObservacion?: Prisma.SortOrder
+  resueltoEn?: Prisma.SortOrder
+  resueltoPorId?: Prisma.SortOrder
+  resueltoPorAsignacionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -381,6 +493,8 @@ export type ConteoFisicoDetalleAvgOrderByAggregateInput = {
   itemId?: Prisma.SortOrder
   cantidadSistema?: Prisma.SortOrder
   cantidadFisica?: Prisma.SortOrder
+  resueltoPorId?: Prisma.SortOrder
+  resueltoPorAsignacionId?: Prisma.SortOrder
 }
 
 export type ConteoFisicoDetalleMaxOrderByAggregateInput = {
@@ -389,6 +503,11 @@ export type ConteoFisicoDetalleMaxOrderByAggregateInput = {
   itemId?: Prisma.SortOrder
   cantidadSistema?: Prisma.SortOrder
   cantidadFisica?: Prisma.SortOrder
+  resolucion?: Prisma.SortOrder
+  resolucionObservacion?: Prisma.SortOrder
+  resueltoEn?: Prisma.SortOrder
+  resueltoPorId?: Prisma.SortOrder
+  resueltoPorAsignacionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -398,6 +517,11 @@ export type ConteoFisicoDetalleMinOrderByAggregateInput = {
   itemId?: Prisma.SortOrder
   cantidadSistema?: Prisma.SortOrder
   cantidadFisica?: Prisma.SortOrder
+  resolucion?: Prisma.SortOrder
+  resolucionObservacion?: Prisma.SortOrder
+  resueltoEn?: Prisma.SortOrder
+  resueltoPorId?: Prisma.SortOrder
+  resueltoPorAsignacionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -407,6 +531,92 @@ export type ConteoFisicoDetalleSumOrderByAggregateInput = {
   itemId?: Prisma.SortOrder
   cantidadSistema?: Prisma.SortOrder
   cantidadFisica?: Prisma.SortOrder
+  resueltoPorId?: Prisma.SortOrder
+  resueltoPorAsignacionId?: Prisma.SortOrder
+}
+
+export type ConteoFisicoDetalleCreateNestedManyWithoutResueltoPorInput = {
+  create?: Prisma.XOR<Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorInput, Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorInput> | Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorInput[] | Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorInput[]
+  connectOrCreate?: Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorInput | Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorInput[]
+  createMany?: Prisma.ConteoFisicoDetalleCreateManyResueltoPorInputEnvelope
+  connect?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+}
+
+export type ConteoFisicoDetalleUncheckedCreateNestedManyWithoutResueltoPorInput = {
+  create?: Prisma.XOR<Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorInput, Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorInput> | Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorInput[] | Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorInput[]
+  connectOrCreate?: Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorInput | Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorInput[]
+  createMany?: Prisma.ConteoFisicoDetalleCreateManyResueltoPorInputEnvelope
+  connect?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+}
+
+export type ConteoFisicoDetalleUpdateManyWithoutResueltoPorNestedInput = {
+  create?: Prisma.XOR<Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorInput, Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorInput> | Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorInput[] | Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorInput[]
+  connectOrCreate?: Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorInput | Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorInput[]
+  upsert?: Prisma.ConteoFisicoDetalleUpsertWithWhereUniqueWithoutResueltoPorInput | Prisma.ConteoFisicoDetalleUpsertWithWhereUniqueWithoutResueltoPorInput[]
+  createMany?: Prisma.ConteoFisicoDetalleCreateManyResueltoPorInputEnvelope
+  set?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  disconnect?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  delete?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  connect?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  update?: Prisma.ConteoFisicoDetalleUpdateWithWhereUniqueWithoutResueltoPorInput | Prisma.ConteoFisicoDetalleUpdateWithWhereUniqueWithoutResueltoPorInput[]
+  updateMany?: Prisma.ConteoFisicoDetalleUpdateManyWithWhereWithoutResueltoPorInput | Prisma.ConteoFisicoDetalleUpdateManyWithWhereWithoutResueltoPorInput[]
+  deleteMany?: Prisma.ConteoFisicoDetalleScalarWhereInput | Prisma.ConteoFisicoDetalleScalarWhereInput[]
+}
+
+export type ConteoFisicoDetalleUncheckedUpdateManyWithoutResueltoPorNestedInput = {
+  create?: Prisma.XOR<Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorInput, Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorInput> | Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorInput[] | Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorInput[]
+  connectOrCreate?: Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorInput | Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorInput[]
+  upsert?: Prisma.ConteoFisicoDetalleUpsertWithWhereUniqueWithoutResueltoPorInput | Prisma.ConteoFisicoDetalleUpsertWithWhereUniqueWithoutResueltoPorInput[]
+  createMany?: Prisma.ConteoFisicoDetalleCreateManyResueltoPorInputEnvelope
+  set?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  disconnect?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  delete?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  connect?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  update?: Prisma.ConteoFisicoDetalleUpdateWithWhereUniqueWithoutResueltoPorInput | Prisma.ConteoFisicoDetalleUpdateWithWhereUniqueWithoutResueltoPorInput[]
+  updateMany?: Prisma.ConteoFisicoDetalleUpdateManyWithWhereWithoutResueltoPorInput | Prisma.ConteoFisicoDetalleUpdateManyWithWhereWithoutResueltoPorInput[]
+  deleteMany?: Prisma.ConteoFisicoDetalleScalarWhereInput | Prisma.ConteoFisicoDetalleScalarWhereInput[]
+}
+
+export type ConteoFisicoDetalleCreateNestedManyWithoutResueltoPorAsignacionInput = {
+  create?: Prisma.XOR<Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorAsignacionInput, Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorAsignacionInput> | Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorAsignacionInput[] | Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorAsignacionInput[]
+  connectOrCreate?: Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorAsignacionInput | Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorAsignacionInput[]
+  createMany?: Prisma.ConteoFisicoDetalleCreateManyResueltoPorAsignacionInputEnvelope
+  connect?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+}
+
+export type ConteoFisicoDetalleUncheckedCreateNestedManyWithoutResueltoPorAsignacionInput = {
+  create?: Prisma.XOR<Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorAsignacionInput, Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorAsignacionInput> | Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorAsignacionInput[] | Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorAsignacionInput[]
+  connectOrCreate?: Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorAsignacionInput | Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorAsignacionInput[]
+  createMany?: Prisma.ConteoFisicoDetalleCreateManyResueltoPorAsignacionInputEnvelope
+  connect?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+}
+
+export type ConteoFisicoDetalleUpdateManyWithoutResueltoPorAsignacionNestedInput = {
+  create?: Prisma.XOR<Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorAsignacionInput, Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorAsignacionInput> | Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorAsignacionInput[] | Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorAsignacionInput[]
+  connectOrCreate?: Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorAsignacionInput | Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorAsignacionInput[]
+  upsert?: Prisma.ConteoFisicoDetalleUpsertWithWhereUniqueWithoutResueltoPorAsignacionInput | Prisma.ConteoFisicoDetalleUpsertWithWhereUniqueWithoutResueltoPorAsignacionInput[]
+  createMany?: Prisma.ConteoFisicoDetalleCreateManyResueltoPorAsignacionInputEnvelope
+  set?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  disconnect?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  delete?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  connect?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  update?: Prisma.ConteoFisicoDetalleUpdateWithWhereUniqueWithoutResueltoPorAsignacionInput | Prisma.ConteoFisicoDetalleUpdateWithWhereUniqueWithoutResueltoPorAsignacionInput[]
+  updateMany?: Prisma.ConteoFisicoDetalleUpdateManyWithWhereWithoutResueltoPorAsignacionInput | Prisma.ConteoFisicoDetalleUpdateManyWithWhereWithoutResueltoPorAsignacionInput[]
+  deleteMany?: Prisma.ConteoFisicoDetalleScalarWhereInput | Prisma.ConteoFisicoDetalleScalarWhereInput[]
+}
+
+export type ConteoFisicoDetalleUncheckedUpdateManyWithoutResueltoPorAsignacionNestedInput = {
+  create?: Prisma.XOR<Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorAsignacionInput, Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorAsignacionInput> | Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorAsignacionInput[] | Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorAsignacionInput[]
+  connectOrCreate?: Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorAsignacionInput | Prisma.ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorAsignacionInput[]
+  upsert?: Prisma.ConteoFisicoDetalleUpsertWithWhereUniqueWithoutResueltoPorAsignacionInput | Prisma.ConteoFisicoDetalleUpsertWithWhereUniqueWithoutResueltoPorAsignacionInput[]
+  createMany?: Prisma.ConteoFisicoDetalleCreateManyResueltoPorAsignacionInputEnvelope
+  set?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  disconnect?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  delete?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  connect?: Prisma.ConteoFisicoDetalleWhereUniqueInput | Prisma.ConteoFisicoDetalleWhereUniqueInput[]
+  update?: Prisma.ConteoFisicoDetalleUpdateWithWhereUniqueWithoutResueltoPorAsignacionInput | Prisma.ConteoFisicoDetalleUpdateWithWhereUniqueWithoutResueltoPorAsignacionInput[]
+  updateMany?: Prisma.ConteoFisicoDetalleUpdateManyWithWhereWithoutResueltoPorAsignacionInput | Prisma.ConteoFisicoDetalleUpdateManyWithWhereWithoutResueltoPorAsignacionInput[]
+  deleteMany?: Prisma.ConteoFisicoDetalleScalarWhereInput | Prisma.ConteoFisicoDetalleScalarWhereInput[]
 }
 
 export type ConteoFisicoDetalleCreateNestedManyWithoutItemInput = {
@@ -493,11 +703,139 @@ export type ConteoFisicoDetalleUncheckedUpdateManyWithoutConteoNestedInput = {
   deleteMany?: Prisma.ConteoFisicoDetalleScalarWhereInput | Prisma.ConteoFisicoDetalleScalarWhereInput[]
 }
 
+export type NullableEnumResolucionFaltanteFieldUpdateOperationsInput = {
+  set?: $Enums.ResolucionFaltante | null
+}
+
+export type ConteoFisicoDetalleCreateWithoutResueltoPorInput = {
+  cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
+  createdAt?: Date | string
+  conteo: Prisma.ConteoFisicoCreateNestedOneWithoutDetallesInput
+  item: Prisma.ItemCreateNestedOneWithoutConteosFisicosLineasInput
+  resueltoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutFaltantesResueltosInput
+}
+
+export type ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorInput = {
+  id?: number
+  conteoId: number
+  itemId: number
+  cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
+  resueltoPorAsignacionId?: number | null
+  createdAt?: Date | string
+}
+
+export type ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorInput = {
+  where: Prisma.ConteoFisicoDetalleWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorInput, Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorInput>
+}
+
+export type ConteoFisicoDetalleCreateManyResueltoPorInputEnvelope = {
+  data: Prisma.ConteoFisicoDetalleCreateManyResueltoPorInput | Prisma.ConteoFisicoDetalleCreateManyResueltoPorInput[]
+  skipDuplicates?: boolean
+}
+
+export type ConteoFisicoDetalleUpsertWithWhereUniqueWithoutResueltoPorInput = {
+  where: Prisma.ConteoFisicoDetalleWhereUniqueInput
+  update: Prisma.XOR<Prisma.ConteoFisicoDetalleUpdateWithoutResueltoPorInput, Prisma.ConteoFisicoDetalleUncheckedUpdateWithoutResueltoPorInput>
+  create: Prisma.XOR<Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorInput, Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorInput>
+}
+
+export type ConteoFisicoDetalleUpdateWithWhereUniqueWithoutResueltoPorInput = {
+  where: Prisma.ConteoFisicoDetalleWhereUniqueInput
+  data: Prisma.XOR<Prisma.ConteoFisicoDetalleUpdateWithoutResueltoPorInput, Prisma.ConteoFisicoDetalleUncheckedUpdateWithoutResueltoPorInput>
+}
+
+export type ConteoFisicoDetalleUpdateManyWithWhereWithoutResueltoPorInput = {
+  where: Prisma.ConteoFisicoDetalleScalarWhereInput
+  data: Prisma.XOR<Prisma.ConteoFisicoDetalleUpdateManyMutationInput, Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutResueltoPorInput>
+}
+
+export type ConteoFisicoDetalleScalarWhereInput = {
+  AND?: Prisma.ConteoFisicoDetalleScalarWhereInput | Prisma.ConteoFisicoDetalleScalarWhereInput[]
+  OR?: Prisma.ConteoFisicoDetalleScalarWhereInput[]
+  NOT?: Prisma.ConteoFisicoDetalleScalarWhereInput | Prisma.ConteoFisicoDetalleScalarWhereInput[]
+  id?: Prisma.IntFilter<"ConteoFisicoDetalle"> | number
+  conteoId?: Prisma.IntFilter<"ConteoFisicoDetalle"> | number
+  itemId?: Prisma.IntFilter<"ConteoFisicoDetalle"> | number
+  cantidadSistema?: Prisma.DecimalFilter<"ConteoFisicoDetalle"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica?: Prisma.DecimalFilter<"ConteoFisicoDetalle"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.EnumResolucionFaltanteNullableFilter<"ConteoFisicoDetalle"> | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.StringNullableFilter<"ConteoFisicoDetalle"> | string | null
+  resueltoEn?: Prisma.DateTimeNullableFilter<"ConteoFisicoDetalle"> | Date | string | null
+  resueltoPorId?: Prisma.IntNullableFilter<"ConteoFisicoDetalle"> | number | null
+  resueltoPorAsignacionId?: Prisma.IntNullableFilter<"ConteoFisicoDetalle"> | number | null
+  createdAt?: Prisma.DateTimeFilter<"ConteoFisicoDetalle"> | Date | string
+}
+
+export type ConteoFisicoDetalleCreateWithoutResueltoPorAsignacionInput = {
+  cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
+  createdAt?: Date | string
+  conteo: Prisma.ConteoFisicoCreateNestedOneWithoutDetallesInput
+  item: Prisma.ItemCreateNestedOneWithoutConteosFisicosLineasInput
+  resueltoPor?: Prisma.UsuarioCreateNestedOneWithoutFaltantesResueltosInput
+}
+
+export type ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorAsignacionInput = {
+  id?: number
+  conteoId: number
+  itemId: number
+  cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
+  resueltoPorId?: number | null
+  createdAt?: Date | string
+}
+
+export type ConteoFisicoDetalleCreateOrConnectWithoutResueltoPorAsignacionInput = {
+  where: Prisma.ConteoFisicoDetalleWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorAsignacionInput, Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorAsignacionInput>
+}
+
+export type ConteoFisicoDetalleCreateManyResueltoPorAsignacionInputEnvelope = {
+  data: Prisma.ConteoFisicoDetalleCreateManyResueltoPorAsignacionInput | Prisma.ConteoFisicoDetalleCreateManyResueltoPorAsignacionInput[]
+  skipDuplicates?: boolean
+}
+
+export type ConteoFisicoDetalleUpsertWithWhereUniqueWithoutResueltoPorAsignacionInput = {
+  where: Prisma.ConteoFisicoDetalleWhereUniqueInput
+  update: Prisma.XOR<Prisma.ConteoFisicoDetalleUpdateWithoutResueltoPorAsignacionInput, Prisma.ConteoFisicoDetalleUncheckedUpdateWithoutResueltoPorAsignacionInput>
+  create: Prisma.XOR<Prisma.ConteoFisicoDetalleCreateWithoutResueltoPorAsignacionInput, Prisma.ConteoFisicoDetalleUncheckedCreateWithoutResueltoPorAsignacionInput>
+}
+
+export type ConteoFisicoDetalleUpdateWithWhereUniqueWithoutResueltoPorAsignacionInput = {
+  where: Prisma.ConteoFisicoDetalleWhereUniqueInput
+  data: Prisma.XOR<Prisma.ConteoFisicoDetalleUpdateWithoutResueltoPorAsignacionInput, Prisma.ConteoFisicoDetalleUncheckedUpdateWithoutResueltoPorAsignacionInput>
+}
+
+export type ConteoFisicoDetalleUpdateManyWithWhereWithoutResueltoPorAsignacionInput = {
+  where: Prisma.ConteoFisicoDetalleScalarWhereInput
+  data: Prisma.XOR<Prisma.ConteoFisicoDetalleUpdateManyMutationInput, Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutResueltoPorAsignacionInput>
+}
+
 export type ConteoFisicoDetalleCreateWithoutItemInput = {
   cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
   createdAt?: Date | string
   conteo: Prisma.ConteoFisicoCreateNestedOneWithoutDetallesInput
+  resueltoPor?: Prisma.UsuarioCreateNestedOneWithoutFaltantesResueltosInput
+  resueltoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutFaltantesResueltosInput
 }
 
 export type ConteoFisicoDetalleUncheckedCreateWithoutItemInput = {
@@ -505,6 +843,11 @@ export type ConteoFisicoDetalleUncheckedCreateWithoutItemInput = {
   conteoId: number
   cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
+  resueltoPorId?: number | null
+  resueltoPorAsignacionId?: number | null
   createdAt?: Date | string
 }
 
@@ -534,23 +877,16 @@ export type ConteoFisicoDetalleUpdateManyWithWhereWithoutItemInput = {
   data: Prisma.XOR<Prisma.ConteoFisicoDetalleUpdateManyMutationInput, Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutItemInput>
 }
 
-export type ConteoFisicoDetalleScalarWhereInput = {
-  AND?: Prisma.ConteoFisicoDetalleScalarWhereInput | Prisma.ConteoFisicoDetalleScalarWhereInput[]
-  OR?: Prisma.ConteoFisicoDetalleScalarWhereInput[]
-  NOT?: Prisma.ConteoFisicoDetalleScalarWhereInput | Prisma.ConteoFisicoDetalleScalarWhereInput[]
-  id?: Prisma.IntFilter<"ConteoFisicoDetalle"> | number
-  conteoId?: Prisma.IntFilter<"ConteoFisicoDetalle"> | number
-  itemId?: Prisma.IntFilter<"ConteoFisicoDetalle"> | number
-  cantidadSistema?: Prisma.DecimalFilter<"ConteoFisicoDetalle"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  cantidadFisica?: Prisma.DecimalFilter<"ConteoFisicoDetalle"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  createdAt?: Prisma.DateTimeFilter<"ConteoFisicoDetalle"> | Date | string
-}
-
 export type ConteoFisicoDetalleCreateWithoutConteoInput = {
   cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
   createdAt?: Date | string
   item: Prisma.ItemCreateNestedOneWithoutConteosFisicosLineasInput
+  resueltoPor?: Prisma.UsuarioCreateNestedOneWithoutFaltantesResueltosInput
+  resueltoPorAsignacion?: Prisma.AsignacionUsuarioCreateNestedOneWithoutFaltantesResueltosInput
 }
 
 export type ConteoFisicoDetalleUncheckedCreateWithoutConteoInput = {
@@ -558,6 +894,11 @@ export type ConteoFisicoDetalleUncheckedCreateWithoutConteoInput = {
   itemId: number
   cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
+  resueltoPorId?: number | null
+  resueltoPorAsignacionId?: number | null
   createdAt?: Date | string
 }
 
@@ -587,19 +928,131 @@ export type ConteoFisicoDetalleUpdateManyWithWhereWithoutConteoInput = {
   data: Prisma.XOR<Prisma.ConteoFisicoDetalleUpdateManyMutationInput, Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutConteoInput>
 }
 
+export type ConteoFisicoDetalleCreateManyResueltoPorInput = {
+  id?: number
+  conteoId: number
+  itemId: number
+  cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
+  resueltoPorAsignacionId?: number | null
+  createdAt?: Date | string
+}
+
+export type ConteoFisicoDetalleUpdateWithoutResueltoPorInput = {
+  cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conteo?: Prisma.ConteoFisicoUpdateOneRequiredWithoutDetallesNestedInput
+  item?: Prisma.ItemUpdateOneRequiredWithoutConteosFisicosLineasNestedInput
+  resueltoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutFaltantesResueltosNestedInput
+}
+
+export type ConteoFisicoDetalleUncheckedUpdateWithoutResueltoPorInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  conteoId?: Prisma.IntFieldUpdateOperationsInput | number
+  itemId?: Prisma.IntFieldUpdateOperationsInput | number
+  cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resueltoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ConteoFisicoDetalleUncheckedUpdateManyWithoutResueltoPorInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  conteoId?: Prisma.IntFieldUpdateOperationsInput | number
+  itemId?: Prisma.IntFieldUpdateOperationsInput | number
+  cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resueltoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ConteoFisicoDetalleCreateManyResueltoPorAsignacionInput = {
+  id?: number
+  conteoId: number
+  itemId: number
+  cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
+  resueltoPorId?: number | null
+  createdAt?: Date | string
+}
+
+export type ConteoFisicoDetalleUpdateWithoutResueltoPorAsignacionInput = {
+  cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conteo?: Prisma.ConteoFisicoUpdateOneRequiredWithoutDetallesNestedInput
+  item?: Prisma.ItemUpdateOneRequiredWithoutConteosFisicosLineasNestedInput
+  resueltoPor?: Prisma.UsuarioUpdateOneWithoutFaltantesResueltosNestedInput
+}
+
+export type ConteoFisicoDetalleUncheckedUpdateWithoutResueltoPorAsignacionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  conteoId?: Prisma.IntFieldUpdateOperationsInput | number
+  itemId?: Prisma.IntFieldUpdateOperationsInput | number
+  cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resueltoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ConteoFisicoDetalleUncheckedUpdateManyWithoutResueltoPorAsignacionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  conteoId?: Prisma.IntFieldUpdateOperationsInput | number
+  itemId?: Prisma.IntFieldUpdateOperationsInput | number
+  cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resueltoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type ConteoFisicoDetalleCreateManyItemInput = {
   id?: number
   conteoId: number
   cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
+  resueltoPorId?: number | null
+  resueltoPorAsignacionId?: number | null
   createdAt?: Date | string
 }
 
 export type ConteoFisicoDetalleUpdateWithoutItemInput = {
   cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conteo?: Prisma.ConteoFisicoUpdateOneRequiredWithoutDetallesNestedInput
+  resueltoPor?: Prisma.UsuarioUpdateOneWithoutFaltantesResueltosNestedInput
+  resueltoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutFaltantesResueltosNestedInput
 }
 
 export type ConteoFisicoDetalleUncheckedUpdateWithoutItemInput = {
@@ -607,6 +1060,11 @@ export type ConteoFisicoDetalleUncheckedUpdateWithoutItemInput = {
   conteoId?: Prisma.IntFieldUpdateOperationsInput | number
   cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resueltoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  resueltoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -615,6 +1073,11 @@ export type ConteoFisicoDetalleUncheckedUpdateManyWithoutItemInput = {
   conteoId?: Prisma.IntFieldUpdateOperationsInput | number
   cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resueltoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  resueltoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -623,14 +1086,24 @@ export type ConteoFisicoDetalleCreateManyConteoInput = {
   itemId: number
   cantidadSistema: runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica: runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: $Enums.ResolucionFaltante | null
+  resolucionObservacion?: string | null
+  resueltoEn?: Date | string | null
+  resueltoPorId?: number | null
+  resueltoPorAsignacionId?: number | null
   createdAt?: Date | string
 }
 
 export type ConteoFisicoDetalleUpdateWithoutConteoInput = {
   cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   item?: Prisma.ItemUpdateOneRequiredWithoutConteosFisicosLineasNestedInput
+  resueltoPor?: Prisma.UsuarioUpdateOneWithoutFaltantesResueltosNestedInput
+  resueltoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneWithoutFaltantesResueltosNestedInput
 }
 
 export type ConteoFisicoDetalleUncheckedUpdateWithoutConteoInput = {
@@ -638,6 +1111,11 @@ export type ConteoFisicoDetalleUncheckedUpdateWithoutConteoInput = {
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resueltoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  resueltoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -646,6 +1124,11 @@ export type ConteoFisicoDetalleUncheckedUpdateManyWithoutConteoInput = {
   itemId?: Prisma.IntFieldUpdateOperationsInput | number
   cantidadSistema?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   cantidadFisica?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  resolucion?: Prisma.NullableEnumResolucionFaltanteFieldUpdateOperationsInput | $Enums.ResolucionFaltante | null
+  resolucionObservacion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resueltoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resueltoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  resueltoPorAsignacionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -657,9 +1140,16 @@ export type ConteoFisicoDetalleSelect<ExtArgs extends runtime.Types.Extensions.I
   itemId?: boolean
   cantidadSistema?: boolean
   cantidadFisica?: boolean
+  resolucion?: boolean
+  resolucionObservacion?: boolean
+  resueltoEn?: boolean
+  resueltoPorId?: boolean
+  resueltoPorAsignacionId?: boolean
   createdAt?: boolean
   conteo?: boolean | Prisma.ConteoFisicoDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
+  resueltoPor?: boolean | Prisma.ConteoFisicoDetalle$resueltoPorArgs<ExtArgs>
+  resueltoPorAsignacion?: boolean | Prisma.ConteoFisicoDetalle$resueltoPorAsignacionArgs<ExtArgs>
 }, ExtArgs["result"]["conteoFisicoDetalle"]>
 
 export type ConteoFisicoDetalleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -668,9 +1158,16 @@ export type ConteoFisicoDetalleSelectCreateManyAndReturn<ExtArgs extends runtime
   itemId?: boolean
   cantidadSistema?: boolean
   cantidadFisica?: boolean
+  resolucion?: boolean
+  resolucionObservacion?: boolean
+  resueltoEn?: boolean
+  resueltoPorId?: boolean
+  resueltoPorAsignacionId?: boolean
   createdAt?: boolean
   conteo?: boolean | Prisma.ConteoFisicoDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
+  resueltoPor?: boolean | Prisma.ConteoFisicoDetalle$resueltoPorArgs<ExtArgs>
+  resueltoPorAsignacion?: boolean | Prisma.ConteoFisicoDetalle$resueltoPorAsignacionArgs<ExtArgs>
 }, ExtArgs["result"]["conteoFisicoDetalle"]>
 
 export type ConteoFisicoDetalleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -679,9 +1176,16 @@ export type ConteoFisicoDetalleSelectUpdateManyAndReturn<ExtArgs extends runtime
   itemId?: boolean
   cantidadSistema?: boolean
   cantidadFisica?: boolean
+  resolucion?: boolean
+  resolucionObservacion?: boolean
+  resueltoEn?: boolean
+  resueltoPorId?: boolean
+  resueltoPorAsignacionId?: boolean
   createdAt?: boolean
   conteo?: boolean | Prisma.ConteoFisicoDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
+  resueltoPor?: boolean | Prisma.ConteoFisicoDetalle$resueltoPorArgs<ExtArgs>
+  resueltoPorAsignacion?: boolean | Prisma.ConteoFisicoDetalle$resueltoPorAsignacionArgs<ExtArgs>
 }, ExtArgs["result"]["conteoFisicoDetalle"]>
 
 export type ConteoFisicoDetalleSelectScalar = {
@@ -690,21 +1194,32 @@ export type ConteoFisicoDetalleSelectScalar = {
   itemId?: boolean
   cantidadSistema?: boolean
   cantidadFisica?: boolean
+  resolucion?: boolean
+  resolucionObservacion?: boolean
+  resueltoEn?: boolean
+  resueltoPorId?: boolean
+  resueltoPorAsignacionId?: boolean
   createdAt?: boolean
 }
 
-export type ConteoFisicoDetalleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conteoId" | "itemId" | "cantidadSistema" | "cantidadFisica" | "createdAt", ExtArgs["result"]["conteoFisicoDetalle"]>
+export type ConteoFisicoDetalleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conteoId" | "itemId" | "cantidadSistema" | "cantidadFisica" | "resolucion" | "resolucionObservacion" | "resueltoEn" | "resueltoPorId" | "resueltoPorAsignacionId" | "createdAt", ExtArgs["result"]["conteoFisicoDetalle"]>
 export type ConteoFisicoDetalleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conteo?: boolean | Prisma.ConteoFisicoDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
+  resueltoPor?: boolean | Prisma.ConteoFisicoDetalle$resueltoPorArgs<ExtArgs>
+  resueltoPorAsignacion?: boolean | Prisma.ConteoFisicoDetalle$resueltoPorAsignacionArgs<ExtArgs>
 }
 export type ConteoFisicoDetalleIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conteo?: boolean | Prisma.ConteoFisicoDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
+  resueltoPor?: boolean | Prisma.ConteoFisicoDetalle$resueltoPorArgs<ExtArgs>
+  resueltoPorAsignacion?: boolean | Prisma.ConteoFisicoDetalle$resueltoPorAsignacionArgs<ExtArgs>
 }
 export type ConteoFisicoDetalleIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conteo?: boolean | Prisma.ConteoFisicoDefaultArgs<ExtArgs>
   item?: boolean | Prisma.ItemDefaultArgs<ExtArgs>
+  resueltoPor?: boolean | Prisma.ConteoFisicoDetalle$resueltoPorArgs<ExtArgs>
+  resueltoPorAsignacion?: boolean | Prisma.ConteoFisicoDetalle$resueltoPorAsignacionArgs<ExtArgs>
 }
 
 export type $ConteoFisicoDetallePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -712,6 +1227,8 @@ export type $ConteoFisicoDetallePayload<ExtArgs extends runtime.Types.Extensions
   objects: {
     conteo: Prisma.$ConteoFisicoPayload<ExtArgs>
     item: Prisma.$ItemPayload<ExtArgs>
+    resueltoPor: Prisma.$UsuarioPayload<ExtArgs> | null
+    resueltoPorAsignacion: Prisma.$AsignacionUsuarioPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -727,6 +1244,21 @@ export type $ConteoFisicoDetallePayload<ExtArgs extends runtime.Types.Extensions
      * Lo que de verdad se encontro al contar.
      */
     cantidadFisica: runtime.Decimal
+    /**
+     * Cómo se resolvió un FALTANTE (Manual de Administración de Almacenes, 5.3):
+     * el encargado lo repone físicamente en 48 horas (REPOSICION: no mueve
+     * stock, el sistema ya lo contaba) o presenta descargos (DESCARGO: la
+     * referencia va en la observación, ej. la Baja o la Resolución). Nulo =
+     * pendiente. Solo aplica a filas con cantidadFisica < cantidadSistema.
+     */
+    resolucion: $Enums.ResolucionFaltante | null
+    resolucionObservacion: string | null
+    resueltoEn: Date | null
+    resueltoPorId: number | null
+    /**
+     * La persona que lo registró (ver `Ingreso.registradoPorAsignacion`).
+     */
+    resueltoPorAsignacionId: number | null
     createdAt: Date
   }, ExtArgs["result"]["conteoFisicoDetalle"]>
   composites: {}
@@ -1124,6 +1656,8 @@ export interface Prisma__ConteoFisicoDetalleClient<T, Null = never, ExtArgs exte
   readonly [Symbol.toStringTag]: "PrismaPromise"
   conteo<T extends Prisma.ConteoFisicoDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConteoFisicoDefaultArgs<ExtArgs>>): Prisma.Prisma__ConteoFisicoClient<runtime.Types.Result.GetResult<Prisma.$ConteoFisicoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   item<T extends Prisma.ItemDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ItemDefaultArgs<ExtArgs>>): Prisma.Prisma__ItemClient<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  resueltoPor<T extends Prisma.ConteoFisicoDetalle$resueltoPorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConteoFisicoDetalle$resueltoPorArgs<ExtArgs>>): Prisma.Prisma__UsuarioClient<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  resueltoPorAsignacion<T extends Prisma.ConteoFisicoDetalle$resueltoPorAsignacionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConteoFisicoDetalle$resueltoPorAsignacionArgs<ExtArgs>>): Prisma.Prisma__AsignacionUsuarioClient<runtime.Types.Result.GetResult<Prisma.$AsignacionUsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1158,6 +1692,11 @@ export interface ConteoFisicoDetalleFieldRefs {
   readonly itemId: Prisma.FieldRef<"ConteoFisicoDetalle", 'Int'>
   readonly cantidadSistema: Prisma.FieldRef<"ConteoFisicoDetalle", 'Decimal'>
   readonly cantidadFisica: Prisma.FieldRef<"ConteoFisicoDetalle", 'Decimal'>
+  readonly resolucion: Prisma.FieldRef<"ConteoFisicoDetalle", 'ResolucionFaltante'>
+  readonly resolucionObservacion: Prisma.FieldRef<"ConteoFisicoDetalle", 'String'>
+  readonly resueltoEn: Prisma.FieldRef<"ConteoFisicoDetalle", 'DateTime'>
+  readonly resueltoPorId: Prisma.FieldRef<"ConteoFisicoDetalle", 'Int'>
+  readonly resueltoPorAsignacionId: Prisma.FieldRef<"ConteoFisicoDetalle", 'Int'>
   readonly createdAt: Prisma.FieldRef<"ConteoFisicoDetalle", 'DateTime'>
 }
     
@@ -1557,6 +2096,44 @@ export type ConteoFisicoDetalleDeleteManyArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many ConteoFisicoDetalles to delete.
    */
   limit?: number
+}
+
+/**
+ * ConteoFisicoDetalle.resueltoPor
+ */
+export type ConteoFisicoDetalle$resueltoPorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Usuario
+   */
+  select?: Prisma.UsuarioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Usuario
+   */
+  omit?: Prisma.UsuarioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UsuarioInclude<ExtArgs> | null
+  where?: Prisma.UsuarioWhereInput
+}
+
+/**
+ * ConteoFisicoDetalle.resueltoPorAsignacion
+ */
+export type ConteoFisicoDetalle$resueltoPorAsignacionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AsignacionUsuario
+   */
+  select?: Prisma.AsignacionUsuarioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AsignacionUsuario
+   */
+  omit?: Prisma.AsignacionUsuarioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AsignacionUsuarioInclude<ExtArgs> | null
+  where?: Prisma.AsignacionUsuarioWhereInput
 }
 
 /**

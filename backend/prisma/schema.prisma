@@ -352,6 +352,11 @@ model Usuario {
   ingresosRegistrados Ingreso[] @relation("IngresoRegistradoPor")
   ingresosConformidad Ingreso[] @relation("IngresoResponsableConformidad")
   ingresosAnulados    Ingreso[] @relation("IngresoAnuladoPor")
+  /// Comisiones de recepcion de las que fue MIEMBRO (2026-12-15, Manual de
+  /// Administracion de Almacenes 4.2). No reemplaza a `responsableConformidad`
+  /// (que sigue siendo obligatorio y es quien firma): son vocales opcionales,
+  /// para cuando el ingreso amerita verificacion de varias personas.
+  comisionesIngreso IngresoComisionMiembro[]
 
   // Relaciones con Egreso. La aprobacion del jefe de unidad NO tiene columna
   // propia: vive en EgresoHistorial, que registra cada decision del circuito.
@@ -424,6 +429,17 @@ model AsignacionUsuario {
   hasta  DateTime? @db.Timestamptz(3)
   motivo String?
 
+  /// Inventario de entrega del cargo (2026-12-15, Manual de Administracion de
+  /// Almacenes 5.7): solo tiene sentido cuando esta asignacion es de un
+  /// `responsable_almacen` entrante. Puramente INFORMATIVO (no bloquea el
+  /// cambio de titular, igual que `LimiteStock`): el Conteo Fisico que sirvio
+  /// de inventario de traspaso + quien lo supervizo (texto libre, el manual
+  /// pide al Jefe de la Unidad Administrativa, que no es un rol propio del
+  /// sistema).
+  conteoFisicoEntregaId Int?          @map("conteo_fisico_entrega_id")
+  conteoFisicoEntrega   ConteoFisico? @relation("AsignacionConteoEntrega", fields: [conteoFisicoEntregaId], references: [id])
+  supervisadoPor        String?       @map("supervisado_por")
+
   /// Quien hizo el cambio (null en la primera asignacion del seed/migracion).
   asignadoPorAsignacionId Int?                @map("asignado_por_asignacion_id")
   asignadoPorAsignacion   AsignacionUsuario?  @relation("AsignacionAsignadaPor", fields: [asignadoPorAsignacionId], references: [id])
@@ -446,6 +462,7 @@ model AsignacionUsuario {
 
   @@index([usuarioId])
   @@index([personaId])
+  @@index([conteoFisicoEntregaId])
   @@map("asignaciones_usuario")
 }
 
@@ -644,6 +661,11 @@ model Ingreso {
 
   detalles    IngresoDetalle[]
   movimientos MovimientoKardex[]
+  /// Miembros ADICIONALES de la comision de recepcion (2026-12-15, Manual de
+  /// Administracion de Almacenes 4.2), para cuando la verificacion es
+  /// prolongada o tecnica. Opcional: `responsableConformidad` sigue siendo el
+  /// unico obligatorio.
+  comision    IngresoComisionMiembro[]
 
   /// No nulo = NO es una compra: es el PORTADOR de los lotes que un traspaso
   /// trajo a este almacen (uno por cada ingreso de origen, con sus respaldos
@@ -686,6 +708,25 @@ model Ingreso {
   @@index([traspasoId])
   @@index([conteoFisicoId])
   @@map("ingresos")
+}
+
+/// Tabla puente (muchos-a-muchos, igual patron que `UsuarioAlmacenObservado`):
+/// un miembro ADICIONAL de la comision de recepcion de un Ingreso (2026-12-15,
+/// Manual de Administracion de Almacenes 4.2). Los miembros son solicitadores,
+/// igual que `Ingreso.responsableConformidad` (son cuentas personales, no de
+/// puesto: no llevan asignacion propia).
+model IngresoComisionMiembro {
+  id        Int     @id @default(autoincrement())
+  ingresoId Int     @map("ingreso_id")
+  ingreso   Ingreso @relation(fields: [ingresoId], references: [id], onDelete: Cascade)
+  usuarioId Int     @map("usuario_id")
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([ingresoId, usuarioId])
+  @@index([usuarioId])
+  @@map("ingreso_comision_miembros")
 }
 
 /// Linea de un Ingreso = un LOTE de stock. Conserva su cantidad, su precio y su
@@ -1192,6 +1233,10 @@ model ConteoFisico {
   /// `Ingreso.conteoFisicoId`). Puede haber varios: uno por item sobrante que
   /// se resolvio.
   ingresosReingreso Ingreso[]
+  /// Asignaciones de `responsable_almacen` que citaron este conteo como el
+  /// inventario de entrega del cargo (2026-12-15, Manual 5.7). Un mismo conteo
+  /// periodico puede servir de inventario de entrega si coincide la fecha.
+  asignacionesEntrega AsignacionUsuario[] @relation("AsignacionConteoEntrega")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 

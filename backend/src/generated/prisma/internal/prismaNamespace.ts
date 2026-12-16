@@ -397,6 +397,7 @@ export const ModelName = {
   FuenteFinanciamiento: 'FuenteFinanciamiento',
   Item: 'Item',
   Ingreso: 'Ingreso',
+  IngresoComisionMiembro: 'IngresoComisionMiembro',
   IngresoDetalle: 'IngresoDetalle',
   MovimientoKardex: 'MovimientoKardex',
   Egreso: 'Egreso',
@@ -429,7 +430,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "unidad" | "unidadVersion" | "almacen" | "almacenUnidad" | "usuario" | "persona" | "asignacionUsuario" | "usuarioAlmacenObservado" | "partida" | "proveedor" | "fuenteFinanciamiento" | "item" | "ingreso" | "ingresoDetalle" | "movimientoKardex" | "egreso" | "egresoDetalle" | "egresoHistorial" | "logoInstitucional" | "logoVersion" | "configuracionSistema" | "traspaso" | "traspasoDetalle" | "baja" | "bajaDetalle" | "conteoFisico" | "conteoFisicoDetalle" | "limiteStock" | "cierreGestion" | "cierreSaldo"
+    modelProps: "unidad" | "unidadVersion" | "almacen" | "almacenUnidad" | "usuario" | "persona" | "asignacionUsuario" | "usuarioAlmacenObservado" | "partida" | "proveedor" | "fuenteFinanciamiento" | "item" | "ingreso" | "ingresoComisionMiembro" | "ingresoDetalle" | "movimientoKardex" | "egreso" | "egresoDetalle" | "egresoHistorial" | "logoInstitucional" | "logoVersion" | "configuracionSistema" | "traspaso" | "traspasoDetalle" | "baja" | "bajaDetalle" | "conteoFisico" | "conteoFisicoDetalle" | "limiteStock" | "cierreGestion" | "cierreSaldo"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1392,6 +1393,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.IngresoCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.IngresoCountAggregateOutputType> | number
+        }
+      }
+    }
+    IngresoComisionMiembro: {
+      payload: Prisma.$IngresoComisionMiembroPayload<ExtArgs>
+      fields: Prisma.IngresoComisionMiembroFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.IngresoComisionMiembroFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IngresoComisionMiembroPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.IngresoComisionMiembroFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IngresoComisionMiembroPayload>
+        }
+        findFirst: {
+          args: Prisma.IngresoComisionMiembroFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IngresoComisionMiembroPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.IngresoComisionMiembroFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IngresoComisionMiembroPayload>
+        }
+        findMany: {
+          args: Prisma.IngresoComisionMiembroFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IngresoComisionMiembroPayload>[]
+        }
+        create: {
+          args: Prisma.IngresoComisionMiembroCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IngresoComisionMiembroPayload>
+        }
+        createMany: {
+          args: Prisma.IngresoComisionMiembroCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.IngresoComisionMiembroCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IngresoComisionMiembroPayload>[]
+        }
+        delete: {
+          args: Prisma.IngresoComisionMiembroDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IngresoComisionMiembroPayload>
+        }
+        update: {
+          args: Prisma.IngresoComisionMiembroUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IngresoComisionMiembroPayload>
+        }
+        deleteMany: {
+          args: Prisma.IngresoComisionMiembroDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.IngresoComisionMiembroUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.IngresoComisionMiembroUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IngresoComisionMiembroPayload>[]
+        }
+        upsert: {
+          args: Prisma.IngresoComisionMiembroUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$IngresoComisionMiembroPayload>
+        }
+        aggregate: {
+          args: Prisma.IngresoComisionMiembroAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateIngresoComisionMiembro>
+        }
+        groupBy: {
+          args: Prisma.IngresoComisionMiembroGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.IngresoComisionMiembroGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.IngresoComisionMiembroCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.IngresoComisionMiembroCountAggregateOutputType> | number
         }
       }
     }
@@ -2786,6 +2861,8 @@ export const AsignacionUsuarioScalarFieldEnum = {
   desde: 'desde',
   hasta: 'hasta',
   motivo: 'motivo',
+  conteoFisicoEntregaId: 'conteoFisicoEntregaId',
+  supervisadoPor: 'supervisadoPor',
   asignadoPorAsignacionId: 'asignadoPorAsignacionId',
   createdAt: 'createdAt'
 } as const
@@ -2868,6 +2945,8 @@ export const IngresoScalarFieldEnum = {
   gestion: 'gestion',
   almacenId: 'almacenId',
   fechaIngreso: 'fechaIngreso',
+  tipo: 'tipo',
+  entidadOrigen: 'entidadOrigen',
   fechaRemision: 'fechaRemision',
   notaRemision: 'notaRemision',
   procesoC31: 'procesoC31',
@@ -2895,6 +2974,16 @@ export const IngresoScalarFieldEnum = {
 } as const
 
 export type IngresoScalarFieldEnum = (typeof IngresoScalarFieldEnum)[keyof typeof IngresoScalarFieldEnum]
+
+
+export const IngresoComisionMiembroScalarFieldEnum = {
+  id: 'id',
+  ingresoId: 'ingresoId',
+  usuarioId: 'usuarioId',
+  createdAt: 'createdAt'
+} as const
+
+export type IngresoComisionMiembroScalarFieldEnum = (typeof IngresoComisionMiembroScalarFieldEnum)[keyof typeof IngresoComisionMiembroScalarFieldEnum]
 
 
 export const IngresoDetalleScalarFieldEnum = {
@@ -3099,6 +3188,11 @@ export const ConteoFisicoDetalleScalarFieldEnum = {
   itemId: 'itemId',
   cantidadSistema: 'cantidadSistema',
   cantidadFisica: 'cantidadFisica',
+  resolucion: 'resolucion',
+  resolucionObservacion: 'resolucionObservacion',
+  resueltoEn: 'resueltoEn',
+  resueltoPorId: 'resueltoPorId',
+  resueltoPorAsignacionId: 'resueltoPorAsignacionId',
   createdAt: 'createdAt'
 } as const
 
@@ -3264,6 +3358,20 @@ export type ListEnumEstadoIngresoFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'TipoIngreso'
+ */
+export type EnumTipoIngresoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TipoIngreso'>
+    
+
+
+/**
+ * Reference to a field of type 'TipoIngreso[]'
+ */
+export type ListEnumTipoIngresoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TipoIngreso[]'>
+    
+
+
+/**
  * Reference to a field of type 'Decimal'
  */
 export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
@@ -3330,6 +3438,20 @@ export type EnumCausalBajaFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
  * Reference to a field of type 'CausalBaja[]'
  */
 export type ListEnumCausalBajaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CausalBaja[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ResolucionFaltante'
+ */
+export type EnumResolucionFaltanteFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResolucionFaltante'>
+    
+
+
+/**
+ * Reference to a field of type 'ResolucionFaltante[]'
+ */
+export type ListEnumResolucionFaltanteFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResolucionFaltante[]'>
     
 
 
@@ -3469,6 +3591,7 @@ export type GlobalOmitConfig = {
   fuenteFinanciamiento?: Prisma.FuenteFinanciamientoOmit
   item?: Prisma.ItemOmit
   ingreso?: Prisma.IngresoOmit
+  ingresoComisionMiembro?: Prisma.IngresoComisionMiembroOmit
   ingresoDetalle?: Prisma.IngresoDetalleOmit
   movimientoKardex?: Prisma.MovimientoKardexOmit
   egreso?: Prisma.EgresoOmit

@@ -64,6 +64,7 @@ export const ModelName = {
   FuenteFinanciamiento: 'FuenteFinanciamiento',
   Item: 'Item',
   Ingreso: 'Ingreso',
+  IngresoComisionMiembro: 'IngresoComisionMiembro',
   IngresoDetalle: 'IngresoDetalle',
   MovimientoKardex: 'MovimientoKardex',
   Egreso: 'Egreso',
@@ -193,6 +194,8 @@ export const AsignacionUsuarioScalarFieldEnum = {
   desde: 'desde',
   hasta: 'hasta',
   motivo: 'motivo',
+  conteoFisicoEntregaId: 'conteoFisicoEntregaId',
+  supervisadoPor: 'supervisadoPor',
   asignadoPorAsignacionId: 'asignadoPorAsignacionId',
   createdAt: 'createdAt'
 } as const
@@ -275,6 +278,8 @@ export const IngresoScalarFieldEnum = {
   gestion: 'gestion',
   almacenId: 'almacenId',
   fechaIngreso: 'fechaIngreso',
+  tipo: 'tipo',
+  entidadOrigen: 'entidadOrigen',
   fechaRemision: 'fechaRemision',
   notaRemision: 'notaRemision',
   procesoC31: 'procesoC31',
@@ -302,6 +307,16 @@ export const IngresoScalarFieldEnum = {
 } as const
 
 export type IngresoScalarFieldEnum = (typeof IngresoScalarFieldEnum)[keyof typeof IngresoScalarFieldEnum]
+
+
+export const IngresoComisionMiembroScalarFieldEnum = {
+  id: 'id',
+  ingresoId: 'ingresoId',
+  usuarioId: 'usuarioId',
+  createdAt: 'createdAt'
+} as const
+
+export type IngresoComisionMiembroScalarFieldEnum = (typeof IngresoComisionMiembroScalarFieldEnum)[keyof typeof IngresoComisionMiembroScalarFieldEnum]
 
 
 export const IngresoDetalleScalarFieldEnum = {
@@ -506,6 +521,11 @@ export const ConteoFisicoDetalleScalarFieldEnum = {
   itemId: 'itemId',
   cantidadSistema: 'cantidadSistema',
   cantidadFisica: 'cantidadFisica',
+  resolucion: 'resolucion',
+  resolucionObservacion: 'resolucionObservacion',
+  resueltoEn: 'resueltoEn',
+  resueltoPorId: 'resueltoPorId',
+  resueltoPorAsignacionId: 'resueltoPorAsignacionId',
   createdAt: 'createdAt'
 } as const
 

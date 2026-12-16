@@ -30,6 +30,16 @@ const base = z.object({
     .string()
     .trim()
     .max(300, "El motivo no puede superar 300 caracteres"),
+  /**
+   * Inventario de entrega del cargo (2026-12-15, Manual de Administración de
+   * Almacenes 5.7): solo con «Nueva persona» y solo en `responsable_almacen`.
+   * Informativo — no se valida acá, el backend lo ignora en los demás roles.
+   */
+  conteoFisicoEntregaId: z.string(),
+  supervisadoPor: z
+    .string()
+    .trim()
+    .max(200, "No puede superar 200 caracteres"),
   cargo: z.string().trim(),
   usuario: z
     .string()

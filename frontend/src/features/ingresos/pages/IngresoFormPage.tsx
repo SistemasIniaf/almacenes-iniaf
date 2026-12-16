@@ -29,6 +29,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth"
 import { tienePermiso } from "@/features/auth/lib/permisos"
 import { useFuentesActivas } from "@/features/fuentes-financiamiento/useFuentesFinanciamiento"
 import { useProveedoresActivos } from "@/features/proveedores/useProveedores"
+import { ComisionRecepcion } from "@/features/ingresos/components/ComisionRecepcion"
 import { IngresoLineas } from "@/features/ingresos/components/IngresoLineas"
 import {
   useActualizarIngreso,
@@ -141,6 +142,11 @@ export function IngresoFormPage() {
   const almacenIdSel = useWatch({ control, name: "almacenId" })
   // Compra / donación / transferencia: decide qué respaldos se piden.
   const tipo = useWatch({ control, name: "tipo" })
+  // Para que la comisión de recepción no ofrezca repetir al responsable.
+  const responsableConformidadIdSel = useWatch({
+    control,
+    name: "responsableConformidadId",
+  })
   // Compra y reposición de gastos muestran los respaldos de compra; en la
   // reposición (reembolso) C31 y remisión son opcionales y la factura no.
   const esCompra = conProveedor(tipo)
@@ -496,6 +502,16 @@ export function IngresoFormPage() {
                 )}
                 placeholder="Elegí un solicitador"
                 vacio="Ningún solicitador coincide."
+                disabled={bloqueoCabecera}
+              />
+            </div>
+
+            {/* 11-bis. Comisión de recepción (opcional, ancho completo) */}
+            <div className="lg:col-span-12">
+              <ComisionRecepcion
+                control={control}
+                solicitadores={solicitadores}
+                responsableConformidadId={responsableConformidadIdSel ?? ""}
                 disabled={bloqueoCabecera}
               />
             </div>

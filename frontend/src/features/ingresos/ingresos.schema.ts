@@ -48,6 +48,21 @@ export const LINEA_VACIA: z.infer<typeof lineaSchema> = {
   observacion: "",
 }
 
+/**
+ * Miembro ADICIONAL de la comisión de recepción (2026-12-15, Manual de
+ * Administración de Almacenes 4.2): un `useFieldArray` de un solo campo cada
+ * uno, igual patrón que las líneas de ítems/lotes. Es opcional —
+ * `responsableConformidadId` sigue siendo el único exigido.
+ */
+const miembroComisionSchema = z.object({
+  usuarioId: z.string().min(1, "Elegí un miembro"),
+})
+
+/** Fila vacía al agregar un miembro. */
+export const MIEMBRO_COMISION_VACIO: z.infer<typeof miembroComisionSchema> = {
+  usuarioId: "",
+}
+
 export const ingresoSchema = z
   .object({
     // El almacén siempre está resuelto (el responsable usa el suyo, el admin lo
@@ -88,6 +103,8 @@ export const ingresoSchema = z
     responsableConformidadId: z
       .string()
       .min(1, "Elegí el responsable / comisión de recepción"),
+    // Miembros ADICIONALES de la comisión (opcional). Ver `miembroComisionSchema`.
+    comision: z.array(miembroComisionSchema).max(10, "Máximo 10 miembros"),
     unidadSolicitanteId: z.string().min(1, "Elegí la unidad solicitante"),
     detalles: z.array(lineaSchema).min(1, "Agregá al menos un ítem"),
   })
@@ -119,6 +136,24 @@ export const ingresoSchema = z
         message: "Elegí la fecha del informe/acta",
       })
     }
+    const idsComision = v.comision.map((m) => m.usuarioId).filter(Boolean)
+    if (new Set(idsComision).size !== idsComision.length) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["comision"],
+        message: "Hay un miembro repetido en la comisión",
+      })
+    }
+    if (
+      v.responsableConformidadId &&
+      idsComision.includes(v.responsableConformidadId)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["comision"],
+        message: "El responsable no puede figurar también en la comisión",
+      })
+    }
   })
 
 export type IngresoFormValues = z.infer<typeof ingresoSchema>
@@ -139,6 +174,7 @@ export const VALORES_INICIALES: IngresoFormValues = {
   proveedorId: "",
   fuenteFinanciamientoId: "",
   responsableConformidadId: "",
+  comision: [],
   unidadSolicitanteId: "",
   detalles: [],
 }
@@ -178,6 +214,7 @@ export function aPayload(
     proveedorId: conProveedor(v.tipo) ? idOnull(v.proveedorId) : null,
     fuenteFinanciamientoId: idOnull(v.fuenteFinanciamientoId),
     responsableConformidadId: idOnull(v.responsableConformidadId),
+    comisionIds: v.comision.map((m) => Number(m.usuarioId)),
     unidadSolicitanteId: idOnull(v.unidadSolicitanteId),
     detalles: v.detalles.map((d) => ({
       itemId: Number(d.itemId),
@@ -222,6 +259,7 @@ export function aPayloadEdicion(
       ? { proveedorId: idOnull(v.proveedorId) }
       : {}),
     responsableConformidadId: idOnull(v.responsableConformidadId),
+    comisionIds: v.comision.map((m) => Number(m.usuarioId)),
     unidadSolicitanteId: idOnull(v.unidadSolicitanteId),
   }
 }
@@ -247,6 +285,7 @@ export function desdeIngreso(ing: Ingreso): IngresoFormValues {
     proveedorId: str(ing.proveedorId),
     fuenteFinanciamientoId: str(ing.fuenteFinanciamientoId),
     responsableConformidadId: str(ing.responsableConformidadId),
+    comision: ing.comision.map((m) => ({ usuarioId: String(m.id) })),
     unidadSolicitanteId: str(ing.unidadSolicitanteId),
     detalles: ing.detalles.map((d) => ({
       itemId: String(d.itemId),

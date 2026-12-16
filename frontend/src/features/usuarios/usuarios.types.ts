@@ -77,6 +77,13 @@ export type UpdateUsuarioPayload = Partial<CreateUsuarioPayload> & {
   /** «Nueva persona»: nombre y CI son de quien pasa a ocupar el puesto. */
   nuevoTitular?: boolean
   motivoTitular?: string | null
+  /**
+   * Inventario de entrega del cargo (2026-12-15, Manual de Administración de
+   * Almacenes 5.7). Solo rige con `nuevoTitular` y en `responsable_almacen`:
+   * informativo, no bloquea el cambio de titular si no se completa.
+   */
+  conteoFisicoEntregaId?: number
+  supervisadoPor?: string | null
 }
 
 /**
@@ -130,6 +137,12 @@ export interface Titular {
   persona: { id: number; nombre: string; ci: string | null }
   /** Quien hizo el cambio (null en el primero de las cuentas viejas). */
   asignadoPor: Firmante | null
+  /**
+   * Inventario de entrega del cargo (2026-12-15, Manual de Administración de
+   * Almacenes 5.7): solo se completa en `responsable_almacen`. Informativo.
+   */
+  supervisadoPor: string | null
+  conteoFisicoEntrega: { id: number; numero: number; gestion: number } | null
 }
 
 /** Lo que se sabe de un CI ya registrado (`GET /usuarios/personas/por-ci`). */

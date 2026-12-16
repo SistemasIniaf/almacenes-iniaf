@@ -408,6 +408,10 @@ export class UsuariosService {
           cargo,
           motivo: dto.motivoTitular,
           actingUser,
+          rol: rolFinal,
+          almacenId: campos.almacenId,
+          conteoFisicoEntregaId: dto.conteoFisicoEntregaId,
+          supervisadoPor: dto.supervisadoPor,
         });
       } else {
         // Nombre y CI son de la PERSONA: corregirlos rige en todas sus
@@ -569,6 +573,7 @@ export class UsuariosService {
         rol: true,
         personaId: true,
         unidadId: true,
+        almacenId: true,
         activo: true,
       },
     });
@@ -596,6 +601,10 @@ export class UsuariosService {
         cargo,
         motivo: dto.motivo,
         actingUser,
+        rol: existente.rol,
+        almacenId: existente.almacenId,
+        conteoFisicoEntregaId: dto.conteoFisicoEntregaId,
+        supervisadoPor: dto.supervisadoPor,
       });
       await tx.usuario.update({
         where: { id },
@@ -627,6 +636,13 @@ export class UsuariosService {
       cargo: string | null;
       motivo?: string | null;
       actingUser: AuthenticatedUser;
+      // Inventario de entrega del cargo (Manual 5.7). Solo rige para
+      // `responsable_almacen`: es el unico rol de puesto con almacen y, por
+      // lo tanto, con un Conteo Fisico contra el cual verificarlo.
+      rol: Rol;
+      almacenId: number | null;
+      conteoFisicoEntregaId?: number | null;
+      supervisadoPor?: string | null;
     },
   ) {
     const persona = await this.resolverPersona(tx, datos.ci, datos.nombre);
@@ -634,6 +650,18 @@ export class UsuariosService {
       throw new BadRequestException(
         `${persona.nombre} ya es el titular de esta cuenta`,
       );
+    }
+    const esEntregaDeAlmacen = datos.rol === Rol.responsable_almacen;
+    if (esEntregaDeAlmacen && datos.conteoFisicoEntregaId != null) {
+      const conteo = await tx.conteoFisico.findUnique({
+        where: { id: datos.conteoFisicoEntregaId },
+        select: { almacenId: true },
+      });
+      if (!conteo || conteo.almacenId !== datos.almacenId) {
+        throw new BadRequestException(
+          'El conteo físico de entrega debe ser de este almacén',
+        );
+      }
     }
     // La de quien hace el cambio, ANTES de cerrar nada: si el super_admin
     // cambia el titular de su propia cuenta, firma el que sale.
@@ -652,6 +680,14 @@ export class UsuariosService {
         desde: ahora,
         motivo: datos.motivo?.trim() ? aMayusculas(datos.motivo) : null,
         asignadoPorAsignacionId: asignadoPor,
+        ...(esEntregaDeAlmacen
+          ? {
+              conteoFisicoEntregaId: datos.conteoFisicoEntregaId ?? null,
+              supervisadoPor: datos.supervisadoPor?.trim()
+                ? aMayusculas(datos.supervisadoPor)
+                : null,
+            }
+          : {}),
       },
     });
     await tx.usuario.update({
@@ -679,6 +715,12 @@ export class UsuariosService {
         motivo: true,
         persona: { select: { id: true, nombre: true, ci: true } },
         asignadoPorAsignacion: FIRMA,
+        // Inventario de entrega del cargo (Manual 5.7), solo en
+        // `responsable_almacen` (ver `abrirTitular`).
+        supervisadoPor: true,
+        conteoFisicoEntrega: {
+          select: { id: true, numero: true, gestion: true },
+        },
       },
       orderBy: [{ desde: 'desc' }, { id: 'desc' }],
     });

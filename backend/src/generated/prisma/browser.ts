@@ -146,6 +146,15 @@ export type Item = Prisma.ItemModel
  */
 export type Ingreso = Prisma.IngresoModel
 /**
+ * Model IngresoComisionMiembro
+ * Tabla puente (muchos-a-muchos, igual patron que `UsuarioAlmacenObservado`):
+ * un miembro ADICIONAL de la comision de recepcion de un Ingreso (2026-12-15,
+ * Manual de Administracion de Almacenes 4.2). Los miembros son solicitadores,
+ * igual que `Ingreso.responsableConformidad` (son cuentas personales, no de
+ * puesto: no llevan asignacion propia).
+ */
+export type IngresoComisionMiembro = Prisma.IngresoComisionMiembroModel
+/**
  * Model IngresoDetalle
  * Linea de un Ingreso = un LOTE de stock. Conserva su cantidad, su precio y su
  * SALDO. El almacen y la fuente del lote los aporta el Ingreso. El stock de un

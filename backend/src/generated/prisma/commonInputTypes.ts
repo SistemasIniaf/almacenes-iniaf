@@ -226,6 +226,13 @@ export type EnumEstadoIngresoFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumEstadoIngresoFilter<$PrismaModel> | $Enums.EstadoIngreso
 }
 
+export type EnumTipoIngresoFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoIngreso | Prisma.EnumTipoIngresoFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoIngreso[] | Prisma.ListEnumTipoIngresoFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoIngreso[] | Prisma.ListEnumTipoIngresoFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoIngresoFilter<$PrismaModel> | $Enums.TipoIngreso
+}
+
 export type EnumEstadoIngresoWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.EstadoIngreso | Prisma.EnumEstadoIngresoFieldRefInput<$PrismaModel>
   in?: $Enums.EstadoIngreso[] | Prisma.ListEnumEstadoIngresoFieldRefInput<$PrismaModel>
@@ -234,6 +241,16 @@ export type EnumEstadoIngresoWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEstadoIngresoFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEstadoIngresoFilter<$PrismaModel>
+}
+
+export type EnumTipoIngresoWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoIngreso | Prisma.EnumTipoIngresoFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoIngreso[] | Prisma.ListEnumTipoIngresoFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoIngreso[] | Prisma.ListEnumTipoIngresoFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoIngresoWithAggregatesFilter<$PrismaModel> | $Enums.TipoIngreso
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTipoIngresoFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTipoIngresoFilter<$PrismaModel>
 }
 
 export type DecimalFilter<$PrismaModel = never> = {
@@ -373,6 +390,23 @@ export type EnumCausalBajaWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCausalBajaFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCausalBajaFilter<$PrismaModel>
+}
+
+export type EnumResolucionFaltanteNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ResolucionFaltante | Prisma.EnumResolucionFaltanteFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ResolucionFaltante[] | Prisma.ListEnumResolucionFaltanteFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ResolucionFaltante[] | Prisma.ListEnumResolucionFaltanteFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumResolucionFaltanteNullableFilter<$PrismaModel> | $Enums.ResolucionFaltante | null
+}
+
+export type EnumResolucionFaltanteNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ResolucionFaltante | Prisma.EnumResolucionFaltanteFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ResolucionFaltante[] | Prisma.ListEnumResolucionFaltanteFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ResolucionFaltante[] | Prisma.ListEnumResolucionFaltanteFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumResolucionFaltanteNullableWithAggregatesFilter<$PrismaModel> | $Enums.ResolucionFaltante | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumResolucionFaltanteNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumResolucionFaltanteNullableFilter<$PrismaModel>
 }
 
 export type NestedIntFilter<$PrismaModel = never> = {
@@ -600,6 +634,13 @@ export type NestedEnumEstadoIngresoFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumEstadoIngresoFilter<$PrismaModel> | $Enums.EstadoIngreso
 }
 
+export type NestedEnumTipoIngresoFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoIngreso | Prisma.EnumTipoIngresoFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoIngreso[] | Prisma.ListEnumTipoIngresoFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoIngreso[] | Prisma.ListEnumTipoIngresoFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoIngresoFilter<$PrismaModel> | $Enums.TipoIngreso
+}
+
 export type NestedEnumEstadoIngresoWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.EstadoIngreso | Prisma.EnumEstadoIngresoFieldRefInput<$PrismaModel>
   in?: $Enums.EstadoIngreso[] | Prisma.ListEnumEstadoIngresoFieldRefInput<$PrismaModel>
@@ -608,6 +649,16 @@ export type NestedEnumEstadoIngresoWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEstadoIngresoFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEstadoIngresoFilter<$PrismaModel>
+}
+
+export type NestedEnumTipoIngresoWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoIngreso | Prisma.EnumTipoIngresoFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoIngreso[] | Prisma.ListEnumTipoIngresoFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoIngreso[] | Prisma.ListEnumTipoIngresoFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoIngresoWithAggregatesFilter<$PrismaModel> | $Enums.TipoIngreso
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTipoIngresoFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTipoIngresoFilter<$PrismaModel>
 }
 
 export type NestedDecimalFilter<$PrismaModel = never> = {
@@ -747,6 +798,23 @@ export type NestedEnumCausalBajaWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCausalBajaFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCausalBajaFilter<$PrismaModel>
+}
+
+export type NestedEnumResolucionFaltanteNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ResolucionFaltante | Prisma.EnumResolucionFaltanteFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ResolucionFaltante[] | Prisma.ListEnumResolucionFaltanteFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ResolucionFaltante[] | Prisma.ListEnumResolucionFaltanteFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumResolucionFaltanteNullableFilter<$PrismaModel> | $Enums.ResolucionFaltante | null
+}
+
+export type NestedEnumResolucionFaltanteNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ResolucionFaltante | Prisma.EnumResolucionFaltanteFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ResolucionFaltante[] | Prisma.ListEnumResolucionFaltanteFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ResolucionFaltante[] | Prisma.ListEnumResolucionFaltanteFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumResolucionFaltanteNullableWithAggregatesFilter<$PrismaModel> | $Enums.ResolucionFaltante | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumResolucionFaltanteNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumResolucionFaltanteNullableFilter<$PrismaModel>
 }
 
 

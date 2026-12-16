@@ -284,6 +284,7 @@ export type ConteoFisicoWhereInput = {
   registradoPorAsignacion?: Prisma.XOR<Prisma.AsignacionUsuarioScalarRelationFilter, Prisma.AsignacionUsuarioWhereInput>
   detalles?: Prisma.ConteoFisicoDetalleListRelationFilter
   ingresosReingreso?: Prisma.IngresoListRelationFilter
+  asignacionesEntrega?: Prisma.AsignacionUsuarioListRelationFilter
 }
 
 export type ConteoFisicoOrderByWithRelationInput = {
@@ -301,6 +302,7 @@ export type ConteoFisicoOrderByWithRelationInput = {
   registradoPorAsignacion?: Prisma.AsignacionUsuarioOrderByWithRelationInput
   detalles?: Prisma.ConteoFisicoDetalleOrderByRelationAggregateInput
   ingresosReingreso?: Prisma.IngresoOrderByRelationAggregateInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioOrderByRelationAggregateInput
 }
 
 export type ConteoFisicoWhereUniqueInput = Prisma.AtLeast<{
@@ -322,6 +324,7 @@ export type ConteoFisicoWhereUniqueInput = Prisma.AtLeast<{
   registradoPorAsignacion?: Prisma.XOR<Prisma.AsignacionUsuarioScalarRelationFilter, Prisma.AsignacionUsuarioWhereInput>
   detalles?: Prisma.ConteoFisicoDetalleListRelationFilter
   ingresosReingreso?: Prisma.IngresoListRelationFilter
+  asignacionesEntrega?: Prisma.AsignacionUsuarioListRelationFilter
 }, "id" | "almacenId_gestion_numero">
 
 export type ConteoFisicoOrderByWithAggregationInput = {
@@ -367,6 +370,7 @@ export type ConteoFisicoCreateInput = {
   registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutConteosFisicosRegistradosInput
   detalles?: Prisma.ConteoFisicoDetalleCreateNestedManyWithoutConteoInput
   ingresosReingreso?: Prisma.IngresoCreateNestedManyWithoutConteoFisicoInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioCreateNestedManyWithoutConteoFisicoEntregaInput
 }
 
 export type ConteoFisicoUncheckedCreateInput = {
@@ -381,6 +385,7 @@ export type ConteoFisicoUncheckedCreateInput = {
   createdAt?: Date | string
   detalles?: Prisma.ConteoFisicoDetalleUncheckedCreateNestedManyWithoutConteoInput
   ingresosReingreso?: Prisma.IngresoUncheckedCreateNestedManyWithoutConteoFisicoInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutConteoFisicoEntregaInput
 }
 
 export type ConteoFisicoUpdateInput = {
@@ -394,6 +399,7 @@ export type ConteoFisicoUpdateInput = {
   registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutConteosFisicosRegistradosNestedInput
   detalles?: Prisma.ConteoFisicoDetalleUpdateManyWithoutConteoNestedInput
   ingresosReingreso?: Prisma.IngresoUpdateManyWithoutConteoFisicoNestedInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUpdateManyWithoutConteoFisicoEntregaNestedInput
 }
 
 export type ConteoFisicoUncheckedUpdateInput = {
@@ -408,6 +414,7 @@ export type ConteoFisicoUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutConteoNestedInput
   ingresosReingreso?: Prisma.IngresoUncheckedUpdateManyWithoutConteoFisicoNestedInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutConteoFisicoEntregaNestedInput
 }
 
 export type ConteoFisicoCreateManyInput = {
@@ -606,6 +613,12 @@ export type ConteoFisicoUncheckedUpdateManyWithoutRegistradoPorNestedInput = {
   deleteMany?: Prisma.ConteoFisicoScalarWhereInput | Prisma.ConteoFisicoScalarWhereInput[]
 }
 
+export type ConteoFisicoCreateNestedOneWithoutAsignacionesEntregaInput = {
+  create?: Prisma.XOR<Prisma.ConteoFisicoCreateWithoutAsignacionesEntregaInput, Prisma.ConteoFisicoUncheckedCreateWithoutAsignacionesEntregaInput>
+  connectOrCreate?: Prisma.ConteoFisicoCreateOrConnectWithoutAsignacionesEntregaInput
+  connect?: Prisma.ConteoFisicoWhereUniqueInput
+}
+
 export type ConteoFisicoCreateNestedManyWithoutRegistradoPorAsignacionInput = {
   create?: Prisma.XOR<Prisma.ConteoFisicoCreateWithoutRegistradoPorAsignacionInput, Prisma.ConteoFisicoUncheckedCreateWithoutRegistradoPorAsignacionInput> | Prisma.ConteoFisicoCreateWithoutRegistradoPorAsignacionInput[] | Prisma.ConteoFisicoUncheckedCreateWithoutRegistradoPorAsignacionInput[]
   connectOrCreate?: Prisma.ConteoFisicoCreateOrConnectWithoutRegistradoPorAsignacionInput | Prisma.ConteoFisicoCreateOrConnectWithoutRegistradoPorAsignacionInput[]
@@ -618,6 +631,16 @@ export type ConteoFisicoUncheckedCreateNestedManyWithoutRegistradoPorAsignacionI
   connectOrCreate?: Prisma.ConteoFisicoCreateOrConnectWithoutRegistradoPorAsignacionInput | Prisma.ConteoFisicoCreateOrConnectWithoutRegistradoPorAsignacionInput[]
   createMany?: Prisma.ConteoFisicoCreateManyRegistradoPorAsignacionInputEnvelope
   connect?: Prisma.ConteoFisicoWhereUniqueInput | Prisma.ConteoFisicoWhereUniqueInput[]
+}
+
+export type ConteoFisicoUpdateOneWithoutAsignacionesEntregaNestedInput = {
+  create?: Prisma.XOR<Prisma.ConteoFisicoCreateWithoutAsignacionesEntregaInput, Prisma.ConteoFisicoUncheckedCreateWithoutAsignacionesEntregaInput>
+  connectOrCreate?: Prisma.ConteoFisicoCreateOrConnectWithoutAsignacionesEntregaInput
+  upsert?: Prisma.ConteoFisicoUpsertWithoutAsignacionesEntregaInput
+  disconnect?: Prisma.ConteoFisicoWhereInput | boolean
+  delete?: Prisma.ConteoFisicoWhereInput | boolean
+  connect?: Prisma.ConteoFisicoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConteoFisicoUpdateToOneWithWhereWithoutAsignacionesEntregaInput, Prisma.ConteoFisicoUpdateWithoutAsignacionesEntregaInput>, Prisma.ConteoFisicoUncheckedUpdateWithoutAsignacionesEntregaInput>
 }
 
 export type ConteoFisicoUpdateManyWithoutRegistradoPorAsignacionNestedInput = {
@@ -688,6 +711,7 @@ export type ConteoFisicoCreateWithoutAlmacenInput = {
   registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutConteosFisicosRegistradosInput
   detalles?: Prisma.ConteoFisicoDetalleCreateNestedManyWithoutConteoInput
   ingresosReingreso?: Prisma.IngresoCreateNestedManyWithoutConteoFisicoInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioCreateNestedManyWithoutConteoFisicoEntregaInput
 }
 
 export type ConteoFisicoUncheckedCreateWithoutAlmacenInput = {
@@ -701,6 +725,7 @@ export type ConteoFisicoUncheckedCreateWithoutAlmacenInput = {
   createdAt?: Date | string
   detalles?: Prisma.ConteoFisicoDetalleUncheckedCreateNestedManyWithoutConteoInput
   ingresosReingreso?: Prisma.IngresoUncheckedCreateNestedManyWithoutConteoFisicoInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutConteoFisicoEntregaInput
 }
 
 export type ConteoFisicoCreateOrConnectWithoutAlmacenInput = {
@@ -754,6 +779,7 @@ export type ConteoFisicoCreateWithoutRegistradoPorInput = {
   registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutConteosFisicosRegistradosInput
   detalles?: Prisma.ConteoFisicoDetalleCreateNestedManyWithoutConteoInput
   ingresosReingreso?: Prisma.IngresoCreateNestedManyWithoutConteoFisicoInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioCreateNestedManyWithoutConteoFisicoEntregaInput
 }
 
 export type ConteoFisicoUncheckedCreateWithoutRegistradoPorInput = {
@@ -767,6 +793,7 @@ export type ConteoFisicoUncheckedCreateWithoutRegistradoPorInput = {
   createdAt?: Date | string
   detalles?: Prisma.ConteoFisicoDetalleUncheckedCreateNestedManyWithoutConteoInput
   ingresosReingreso?: Prisma.IngresoUncheckedCreateNestedManyWithoutConteoFisicoInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutConteoFisicoEntregaInput
 }
 
 export type ConteoFisicoCreateOrConnectWithoutRegistradoPorInput = {
@@ -795,6 +822,38 @@ export type ConteoFisicoUpdateManyWithWhereWithoutRegistradoPorInput = {
   data: Prisma.XOR<Prisma.ConteoFisicoUpdateManyMutationInput, Prisma.ConteoFisicoUncheckedUpdateManyWithoutRegistradoPorInput>
 }
 
+export type ConteoFisicoCreateWithoutAsignacionesEntregaInput = {
+  numero: number
+  gestion: number
+  fecha: Date | string
+  observacion: string
+  createdAt?: Date | string
+  almacen: Prisma.AlmacenCreateNestedOneWithoutConteosFisicosInput
+  registradoPor: Prisma.UsuarioCreateNestedOneWithoutConteosFisicosRegistradosInput
+  registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutConteosFisicosRegistradosInput
+  detalles?: Prisma.ConteoFisicoDetalleCreateNestedManyWithoutConteoInput
+  ingresosReingreso?: Prisma.IngresoCreateNestedManyWithoutConteoFisicoInput
+}
+
+export type ConteoFisicoUncheckedCreateWithoutAsignacionesEntregaInput = {
+  id?: number
+  numero: number
+  gestion: number
+  almacenId: number
+  fecha: Date | string
+  observacion: string
+  registradoPorId: number
+  registradoPorAsignacionId: number
+  createdAt?: Date | string
+  detalles?: Prisma.ConteoFisicoDetalleUncheckedCreateNestedManyWithoutConteoInput
+  ingresosReingreso?: Prisma.IngresoUncheckedCreateNestedManyWithoutConteoFisicoInput
+}
+
+export type ConteoFisicoCreateOrConnectWithoutAsignacionesEntregaInput = {
+  where: Prisma.ConteoFisicoWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConteoFisicoCreateWithoutAsignacionesEntregaInput, Prisma.ConteoFisicoUncheckedCreateWithoutAsignacionesEntregaInput>
+}
+
 export type ConteoFisicoCreateWithoutRegistradoPorAsignacionInput = {
   numero: number
   gestion: number
@@ -805,6 +864,7 @@ export type ConteoFisicoCreateWithoutRegistradoPorAsignacionInput = {
   registradoPor: Prisma.UsuarioCreateNestedOneWithoutConteosFisicosRegistradosInput
   detalles?: Prisma.ConteoFisicoDetalleCreateNestedManyWithoutConteoInput
   ingresosReingreso?: Prisma.IngresoCreateNestedManyWithoutConteoFisicoInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioCreateNestedManyWithoutConteoFisicoEntregaInput
 }
 
 export type ConteoFisicoUncheckedCreateWithoutRegistradoPorAsignacionInput = {
@@ -818,6 +878,7 @@ export type ConteoFisicoUncheckedCreateWithoutRegistradoPorAsignacionInput = {
   createdAt?: Date | string
   detalles?: Prisma.ConteoFisicoDetalleUncheckedCreateNestedManyWithoutConteoInput
   ingresosReingreso?: Prisma.IngresoUncheckedCreateNestedManyWithoutConteoFisicoInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutConteoFisicoEntregaInput
 }
 
 export type ConteoFisicoCreateOrConnectWithoutRegistradoPorAsignacionInput = {
@@ -828,6 +889,44 @@ export type ConteoFisicoCreateOrConnectWithoutRegistradoPorAsignacionInput = {
 export type ConteoFisicoCreateManyRegistradoPorAsignacionInputEnvelope = {
   data: Prisma.ConteoFisicoCreateManyRegistradoPorAsignacionInput | Prisma.ConteoFisicoCreateManyRegistradoPorAsignacionInput[]
   skipDuplicates?: boolean
+}
+
+export type ConteoFisicoUpsertWithoutAsignacionesEntregaInput = {
+  update: Prisma.XOR<Prisma.ConteoFisicoUpdateWithoutAsignacionesEntregaInput, Prisma.ConteoFisicoUncheckedUpdateWithoutAsignacionesEntregaInput>
+  create: Prisma.XOR<Prisma.ConteoFisicoCreateWithoutAsignacionesEntregaInput, Prisma.ConteoFisicoUncheckedCreateWithoutAsignacionesEntregaInput>
+  where?: Prisma.ConteoFisicoWhereInput
+}
+
+export type ConteoFisicoUpdateToOneWithWhereWithoutAsignacionesEntregaInput = {
+  where?: Prisma.ConteoFisicoWhereInput
+  data: Prisma.XOR<Prisma.ConteoFisicoUpdateWithoutAsignacionesEntregaInput, Prisma.ConteoFisicoUncheckedUpdateWithoutAsignacionesEntregaInput>
+}
+
+export type ConteoFisicoUpdateWithoutAsignacionesEntregaInput = {
+  numero?: Prisma.IntFieldUpdateOperationsInput | number
+  gestion?: Prisma.IntFieldUpdateOperationsInput | number
+  fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  observacion?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  almacen?: Prisma.AlmacenUpdateOneRequiredWithoutConteosFisicosNestedInput
+  registradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutConteosFisicosRegistradosNestedInput
+  registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutConteosFisicosRegistradosNestedInput
+  detalles?: Prisma.ConteoFisicoDetalleUpdateManyWithoutConteoNestedInput
+  ingresosReingreso?: Prisma.IngresoUpdateManyWithoutConteoFisicoNestedInput
+}
+
+export type ConteoFisicoUncheckedUpdateWithoutAsignacionesEntregaInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  numero?: Prisma.IntFieldUpdateOperationsInput | number
+  gestion?: Prisma.IntFieldUpdateOperationsInput | number
+  almacenId?: Prisma.IntFieldUpdateOperationsInput | number
+  fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  observacion?: Prisma.StringFieldUpdateOperationsInput | string
+  registradoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  detalles?: Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutConteoNestedInput
+  ingresosReingreso?: Prisma.IngresoUncheckedUpdateManyWithoutConteoFisicoNestedInput
 }
 
 export type ConteoFisicoUpsertWithWhereUniqueWithoutRegistradoPorAsignacionInput = {
@@ -856,6 +955,7 @@ export type ConteoFisicoCreateWithoutIngresosReingresoInput = {
   registradoPor: Prisma.UsuarioCreateNestedOneWithoutConteosFisicosRegistradosInput
   registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutConteosFisicosRegistradosInput
   detalles?: Prisma.ConteoFisicoDetalleCreateNestedManyWithoutConteoInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioCreateNestedManyWithoutConteoFisicoEntregaInput
 }
 
 export type ConteoFisicoUncheckedCreateWithoutIngresosReingresoInput = {
@@ -869,6 +969,7 @@ export type ConteoFisicoUncheckedCreateWithoutIngresosReingresoInput = {
   registradoPorAsignacionId: number
   createdAt?: Date | string
   detalles?: Prisma.ConteoFisicoDetalleUncheckedCreateNestedManyWithoutConteoInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutConteoFisicoEntregaInput
 }
 
 export type ConteoFisicoCreateOrConnectWithoutIngresosReingresoInput = {
@@ -897,6 +998,7 @@ export type ConteoFisicoUpdateWithoutIngresosReingresoInput = {
   registradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutConteosFisicosRegistradosNestedInput
   registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutConteosFisicosRegistradosNestedInput
   detalles?: Prisma.ConteoFisicoDetalleUpdateManyWithoutConteoNestedInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUpdateManyWithoutConteoFisicoEntregaNestedInput
 }
 
 export type ConteoFisicoUncheckedUpdateWithoutIngresosReingresoInput = {
@@ -910,6 +1012,7 @@ export type ConteoFisicoUncheckedUpdateWithoutIngresosReingresoInput = {
   registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutConteoNestedInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutConteoFisicoEntregaNestedInput
 }
 
 export type ConteoFisicoCreateWithoutDetallesInput = {
@@ -922,6 +1025,7 @@ export type ConteoFisicoCreateWithoutDetallesInput = {
   registradoPor: Prisma.UsuarioCreateNestedOneWithoutConteosFisicosRegistradosInput
   registradoPorAsignacion: Prisma.AsignacionUsuarioCreateNestedOneWithoutConteosFisicosRegistradosInput
   ingresosReingreso?: Prisma.IngresoCreateNestedManyWithoutConteoFisicoInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioCreateNestedManyWithoutConteoFisicoEntregaInput
 }
 
 export type ConteoFisicoUncheckedCreateWithoutDetallesInput = {
@@ -935,6 +1039,7 @@ export type ConteoFisicoUncheckedCreateWithoutDetallesInput = {
   registradoPorAsignacionId: number
   createdAt?: Date | string
   ingresosReingreso?: Prisma.IngresoUncheckedCreateNestedManyWithoutConteoFisicoInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUncheckedCreateNestedManyWithoutConteoFisicoEntregaInput
 }
 
 export type ConteoFisicoCreateOrConnectWithoutDetallesInput = {
@@ -963,6 +1068,7 @@ export type ConteoFisicoUpdateWithoutDetallesInput = {
   registradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutConteosFisicosRegistradosNestedInput
   registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutConteosFisicosRegistradosNestedInput
   ingresosReingreso?: Prisma.IngresoUpdateManyWithoutConteoFisicoNestedInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUpdateManyWithoutConteoFisicoEntregaNestedInput
 }
 
 export type ConteoFisicoUncheckedUpdateWithoutDetallesInput = {
@@ -976,6 +1082,7 @@ export type ConteoFisicoUncheckedUpdateWithoutDetallesInput = {
   registradoPorAsignacionId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ingresosReingreso?: Prisma.IngresoUncheckedUpdateManyWithoutConteoFisicoNestedInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutConteoFisicoEntregaNestedInput
 }
 
 export type ConteoFisicoCreateManyAlmacenInput = {
@@ -999,6 +1106,7 @@ export type ConteoFisicoUpdateWithoutAlmacenInput = {
   registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutConteosFisicosRegistradosNestedInput
   detalles?: Prisma.ConteoFisicoDetalleUpdateManyWithoutConteoNestedInput
   ingresosReingreso?: Prisma.IngresoUpdateManyWithoutConteoFisicoNestedInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUpdateManyWithoutConteoFisicoEntregaNestedInput
 }
 
 export type ConteoFisicoUncheckedUpdateWithoutAlmacenInput = {
@@ -1012,6 +1120,7 @@ export type ConteoFisicoUncheckedUpdateWithoutAlmacenInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutConteoNestedInput
   ingresosReingreso?: Prisma.IngresoUncheckedUpdateManyWithoutConteoFisicoNestedInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutConteoFisicoEntregaNestedInput
 }
 
 export type ConteoFisicoUncheckedUpdateManyWithoutAlmacenInput = {
@@ -1046,6 +1155,7 @@ export type ConteoFisicoUpdateWithoutRegistradoPorInput = {
   registradoPorAsignacion?: Prisma.AsignacionUsuarioUpdateOneRequiredWithoutConteosFisicosRegistradosNestedInput
   detalles?: Prisma.ConteoFisicoDetalleUpdateManyWithoutConteoNestedInput
   ingresosReingreso?: Prisma.IngresoUpdateManyWithoutConteoFisicoNestedInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUpdateManyWithoutConteoFisicoEntregaNestedInput
 }
 
 export type ConteoFisicoUncheckedUpdateWithoutRegistradoPorInput = {
@@ -1059,6 +1169,7 @@ export type ConteoFisicoUncheckedUpdateWithoutRegistradoPorInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutConteoNestedInput
   ingresosReingreso?: Prisma.IngresoUncheckedUpdateManyWithoutConteoFisicoNestedInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutConteoFisicoEntregaNestedInput
 }
 
 export type ConteoFisicoUncheckedUpdateManyWithoutRegistradoPorInput = {
@@ -1093,6 +1204,7 @@ export type ConteoFisicoUpdateWithoutRegistradoPorAsignacionInput = {
   registradoPor?: Prisma.UsuarioUpdateOneRequiredWithoutConteosFisicosRegistradosNestedInput
   detalles?: Prisma.ConteoFisicoDetalleUpdateManyWithoutConteoNestedInput
   ingresosReingreso?: Prisma.IngresoUpdateManyWithoutConteoFisicoNestedInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUpdateManyWithoutConteoFisicoEntregaNestedInput
 }
 
 export type ConteoFisicoUncheckedUpdateWithoutRegistradoPorAsignacionInput = {
@@ -1106,6 +1218,7 @@ export type ConteoFisicoUncheckedUpdateWithoutRegistradoPorAsignacionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   detalles?: Prisma.ConteoFisicoDetalleUncheckedUpdateManyWithoutConteoNestedInput
   ingresosReingreso?: Prisma.IngresoUncheckedUpdateManyWithoutConteoFisicoNestedInput
+  asignacionesEntrega?: Prisma.AsignacionUsuarioUncheckedUpdateManyWithoutConteoFisicoEntregaNestedInput
 }
 
 export type ConteoFisicoUncheckedUpdateManyWithoutRegistradoPorAsignacionInput = {
@@ -1127,11 +1240,13 @@ export type ConteoFisicoUncheckedUpdateManyWithoutRegistradoPorAsignacionInput =
 export type ConteoFisicoCountOutputType = {
   detalles: number
   ingresosReingreso: number
+  asignacionesEntrega: number
 }
 
 export type ConteoFisicoCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   detalles?: boolean | ConteoFisicoCountOutputTypeCountDetallesArgs
   ingresosReingreso?: boolean | ConteoFisicoCountOutputTypeCountIngresosReingresoArgs
+  asignacionesEntrega?: boolean | ConteoFisicoCountOutputTypeCountAsignacionesEntregaArgs
 }
 
 /**
@@ -1158,6 +1273,13 @@ export type ConteoFisicoCountOutputTypeCountIngresosReingresoArgs<ExtArgs extend
   where?: Prisma.IngresoWhereInput
 }
 
+/**
+ * ConteoFisicoCountOutputType without action
+ */
+export type ConteoFisicoCountOutputTypeCountAsignacionesEntregaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AsignacionUsuarioWhereInput
+}
+
 
 export type ConteoFisicoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1174,6 +1296,7 @@ export type ConteoFisicoSelect<ExtArgs extends runtime.Types.Extensions.Internal
   registradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
   detalles?: boolean | Prisma.ConteoFisico$detallesArgs<ExtArgs>
   ingresosReingreso?: boolean | Prisma.ConteoFisico$ingresosReingresoArgs<ExtArgs>
+  asignacionesEntrega?: boolean | Prisma.ConteoFisico$asignacionesEntregaArgs<ExtArgs>
   _count?: boolean | Prisma.ConteoFisicoCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["conteoFisico"]>
 
@@ -1226,6 +1349,7 @@ export type ConteoFisicoInclude<ExtArgs extends runtime.Types.Extensions.Interna
   registradoPorAsignacion?: boolean | Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>
   detalles?: boolean | Prisma.ConteoFisico$detallesArgs<ExtArgs>
   ingresosReingreso?: boolean | Prisma.ConteoFisico$ingresosReingresoArgs<ExtArgs>
+  asignacionesEntrega?: boolean | Prisma.ConteoFisico$asignacionesEntregaArgs<ExtArgs>
   _count?: boolean | Prisma.ConteoFisicoCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ConteoFisicoIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1252,6 +1376,12 @@ export type $ConteoFisicoPayload<ExtArgs extends runtime.Types.Extensions.Intern
      * se resolvio.
      */
     ingresosReingreso: Prisma.$IngresoPayload<ExtArgs>[]
+    /**
+     * Asignaciones de `responsable_almacen` que citaron este conteo como el
+     * inventario de entrega del cargo (2026-12-15, Manual 5.7). Un mismo conteo
+     * periodico puede servir de inventario de entrega si coincide la fecha.
+     */
+    asignacionesEntrega: Prisma.$AsignacionUsuarioPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1669,6 +1799,7 @@ export interface Prisma__ConteoFisicoClient<T, Null = never, ExtArgs extends run
   registradoPorAsignacion<T extends Prisma.AsignacionUsuarioDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AsignacionUsuarioDefaultArgs<ExtArgs>>): Prisma.Prisma__AsignacionUsuarioClient<runtime.Types.Result.GetResult<Prisma.$AsignacionUsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   detalles<T extends Prisma.ConteoFisico$detallesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConteoFisico$detallesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConteoFisicoDetallePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ingresosReingreso<T extends Prisma.ConteoFisico$ingresosReingresoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConteoFisico$ingresosReingresoArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IngresoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  asignacionesEntrega<T extends Prisma.ConteoFisico$asignacionesEntregaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ConteoFisico$asignacionesEntregaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AsignacionUsuarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2153,6 +2284,30 @@ export type ConteoFisico$ingresosReingresoArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.IngresoScalarFieldEnum | Prisma.IngresoScalarFieldEnum[]
+}
+
+/**
+ * ConteoFisico.asignacionesEntrega
+ */
+export type ConteoFisico$asignacionesEntregaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AsignacionUsuario
+   */
+  select?: Prisma.AsignacionUsuarioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AsignacionUsuario
+   */
+  omit?: Prisma.AsignacionUsuarioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AsignacionUsuarioInclude<ExtArgs> | null
+  where?: Prisma.AsignacionUsuarioWhereInput
+  orderBy?: Prisma.AsignacionUsuarioOrderByWithRelationInput | Prisma.AsignacionUsuarioOrderByWithRelationInput[]
+  cursor?: Prisma.AsignacionUsuarioWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AsignacionUsuarioScalarFieldEnum | Prisma.AsignacionUsuarioScalarFieldEnum[]
 }
 
 /**

@@ -189,6 +189,13 @@ const ingresoFullSelect = {
   proveedor: { select: { id: true, nombre: true, nit: true } },
   fuenteFinanciamiento: { select: { id: true, nombre: true } },
   responsableConformidad: { select: { id: true, nombre: true, cargo: true } },
+  // Miembros ADICIONALES de la comision de recepcion (2026-12-15, Manual 4.2).
+  // `findOne` los aplana a una lista de personas, igual forma que el
+  // responsable unico.
+  comision: {
+    select: { usuario: { select: { id: true, nombre: true, cargo: true } } },
+    orderBy: { id: 'asc' },
+  },
   // Como se llamaba la unidad al registrarse (ver common/unidad):
   // `conUnidadesEmitidas` la devuelve como `unidadSolicitante`.
   unidadSolicitanteVersion: UNIDAD_EMITIDA,
@@ -340,7 +347,10 @@ export class IngresosService {
       throw new NotFoundException(`No existe el ingreso con id ${id}`);
     }
     await this.verificarScope(ingreso.almacenId, user);
-    return conUnidadesEmitidas(conFirmantes(ingreso));
+    return {
+      ...conUnidadesEmitidas(conFirmantes(ingreso)),
+      comision: ingreso.comision.map((c) => c.usuario),
+    };
   }
 
   // ---------------------------------------------------------------------------
@@ -363,6 +373,7 @@ export class IngresosService {
     await this.validarResponsableConformidad(
       dto.responsableConformidadId ?? null,
     );
+    await this.validarComision(dto.comisionIds, dto.responsableConformidadId);
     await this.validarUnidadEnAlmacen(
       dto.unidadSolicitanteId as number,
       almacenId,
@@ -407,6 +418,15 @@ export class IngresosService {
         },
         select: { id: true },
       });
+
+      if (dto.comisionIds && dto.comisionIds.length > 0) {
+        await tx.ingresoComisionMiembro.createMany({
+          data: dto.comisionIds.map((usuarioId) => ({
+            ingresoId: ingreso.id,
+            usuarioId,
+          })),
+        });
+      }
 
       // Un lote + una ENTRADA de Kardex por linea (el saldo del lote es = cantidad).
       for (const d of dto.detalles as IngresoDetalleDto[]) {
@@ -482,6 +502,17 @@ export class IngresosService {
         existente.almacenId,
       );
     }
+    // Misma regla que el responsable: solo se validan los miembros NUEVOS,
+    // asi reenviar la lista tal cual no se traba porque alguno se dio de baja.
+    if (dto.comisionIds !== undefined) {
+      const yaEstaban = new Set(existente.comision.map((c) => c.usuarioId));
+      const nuevos = dto.comisionIds.filter((id) => !yaEstaban.has(id));
+      const responsableFinal =
+        dto.responsableConformidadId !== undefined
+          ? dto.responsableConformidadId
+          : existente.responsableConformidadId;
+      await this.validarComision(dto.comisionIds, responsableFinal, nuevos);
+    }
 
     this.validarNoVaciarObligatorios(dto, existente.tipo);
     const nuevaFecha = this.resolverCorreccionDeFecha(dto, existente, user);
@@ -511,6 +542,20 @@ export class IngresosService {
             : {}),
         },
       });
+
+      if (dto.comisionIds !== undefined) {
+        await tx.ingresoComisionMiembro.deleteMany({
+          where: { ingresoId: id },
+        });
+        if (dto.comisionIds.length > 0) {
+          await tx.ingresoComisionMiembro.createMany({
+            data: dto.comisionIds.map((usuarioId) => ({
+              ingresoId: id,
+              usuarioId,
+            })),
+          });
+        }
+      }
 
       if (!nuevaFecha) return;
 
@@ -821,6 +866,8 @@ export class IngresosService {
         almacenId: true,
         // Lo necesita el update para saber si el responsable CAMBIO (ver abajo).
         responsableConformidadId: true,
+        // Idem para saber que miembros de la comision ya estaban (ver abajo).
+        comision: { select: { usuarioId: true } },
         // Para saber si la unidad solicitante CAMBIO (y tomar su version de hoy).
         unidadSolicitanteId: true,
         // Los necesita la correccion de fecha del super_admin: para saber si la
@@ -1044,6 +1091,50 @@ export class IngresosService {
     if (!usuario || !usuario.activo || usuario.rol !== Rol.solicitador) {
       throw new BadRequestException(
         'El responsable / comisión de recepción debe ser un usuario activo con rol solicitador',
+      );
+    }
+  }
+
+  /**
+   * Miembros ADICIONALES de la comisión de recepción (2026-12-15, Manual de
+   * Administración de Almacenes 4.2): mismo requisito que el responsable
+   * (solicitador activo), sin repetidos y sin duplicar al responsable. Al
+   * editar, `nuevos` acota la consulta a los recién agregados — reenviar la
+   * lista tal cual no se traba porque algún miembro viejo se dio de baja
+   * (mismo criterio que `validarResponsableConformidad`).
+   */
+  private async validarComision(
+    ids: number[] | undefined,
+    responsableConformidadId?: number | null,
+    nuevos?: number[],
+  ) {
+    if (!ids || ids.length === 0) return;
+    if (new Set(ids).size !== ids.length) {
+      throw new BadRequestException(
+        'Un miembro de la comisión de recepción está repetido',
+      );
+    }
+    if (
+      responsableConformidadId != null &&
+      ids.includes(responsableConformidadId)
+    ) {
+      throw new BadRequestException(
+        'El responsable de conformidad no puede figurar también como miembro de la comisión',
+      );
+    }
+    const aValidar = nuevos ?? ids;
+    if (aValidar.length === 0) return;
+    const usuarios = await this.prisma.usuario.findMany({
+      where: { id: { in: aValidar } },
+      select: { id: true, rol: true, activo: true },
+    });
+    const invalido = aValidar.some((id) => {
+      const u = usuarios.find((x) => x.id === id);
+      return !u || !u.activo || u.rol !== Rol.solicitador;
+    });
+    if (invalido) {
+      throw new BadRequestException(
+        'Los miembros de la comisión deben ser usuarios activos con rol solicitador',
       );
     }
   }

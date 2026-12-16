@@ -104,6 +104,19 @@ export function TitularesSheet({ usuario, onClose }: TitularesSheetProps) {
                       {t.asignadoPor.usuario})
                     </span>
                   )}
+                  {/* Inventario de entrega del cargo (Manual 5.7), solo en
+                      responsable_almacen. Informativo. */}
+                  {(t.conteoFisicoEntrega || t.supervisadoPor) && (
+                    <span className="text-xs text-muted-foreground">
+                      Entrega verificada
+                      {t.conteoFisicoEntrega
+                        ? ` con el conteo físico Nº ${t.conteoFisicoEntrega.numero}/${t.conteoFisicoEntrega.gestion}`
+                        : ""}
+                      {t.supervisadoPor
+                        ? ` · Supervisó: ${t.supervisadoPor}`
+                        : ""}
+                    </span>
+                  )}
                 </li>
               ))}
             </ol>

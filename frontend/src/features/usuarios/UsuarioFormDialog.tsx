@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useQuery } from "@tanstack/react-query"
 import {
   CornerDownRight,
   KeyRound,
   Loader2,
   PencilLine,
+  SquareArrowOutUpRight,
   TriangleAlert,
   UserRoundPlus,
 } from "lucide-react"
@@ -34,6 +36,8 @@ import {
   ROL_ICONO,
   ROL_LABEL,
 } from "@/features/auth/lib/auth.types"
+import { listarConteos } from "@/features/conteos-fisicos/conteos.api"
+import { etiquetaNumero as etiquetaConteo } from "@/features/conteos-fisicos/conteos.types"
 import { useUnidadesParaSelector } from "@/features/unidades/useUnidades"
 import { PersonaPorCiAviso } from "@/features/usuarios/PersonaPorCiAviso"
 import {
@@ -76,6 +80,8 @@ const VALORES_INICIALES: UsuarioFormValues = {
   nombre: "",
   ci: "",
   motivo: "",
+  conteoFisicoEntregaId: "",
+  supervisadoPor: "",
   cargo: "",
   usuario: "",
   password: "",
@@ -166,6 +172,8 @@ export function UsuarioFormDialog({
     setValue("nombre", nuevo ? "" : usuario.nombre)
     setValue("ci", nuevo ? "" : (usuario.persona.ci ?? ""))
     setValue("motivo", "")
+    setValue("conteoFisicoEntregaId", "")
+    setValue("supervisadoPor", "")
   }
 
   const { control, handleSubmit, reset, setValue, setError } =
@@ -177,6 +185,25 @@ export function UsuarioFormDialog({
   // Los campos de unidad/almacen/observados dependen del rol elegido.
   const rol = useWatch({ control, name: "rol" })
   const ci = useWatch({ control, name: "ci" })
+
+  // Inventario de entrega del cargo (2026-12-15, Manual 5.7): solo aplica al
+  // cambiar de titular de un `responsable_almacen` — es el único rol de
+  // puesto con almacén, y por lo tanto con un Conteo Físico contra el cual
+  // verificar la entrega. Informativo: no bloquea el cambio si no se completa.
+  const requiereInventarioEntrega =
+    nuevoTitular && rol === "responsable_almacen"
+  const almacenEntrega = usuario?.almacenId ?? null
+  const { data: conteosEntrega } = useQuery({
+    queryKey: ["conteos-fisicos", "entrega", almacenEntrega],
+    queryFn: () =>
+      listarConteos({ almacenId: almacenEntrega as number, pageSize: 50 }),
+    enabled: requiereInventarioEntrega && almacenEntrega != null,
+  })
+  const opcionesConteoEntrega = (conteosEntrega?.data ?? []).map((c) => ({
+    value: String(c.id),
+    label: etiquetaConteo(c),
+    descripcion: `${new Date(c.fecha).toLocaleDateString("es-BO")} · ${c.observacion}`,
+  }))
   const nombre = useWatch({ control, name: "nombre" })
   const unidadId = useWatch({ control, name: "unidadId" })
   const aprobadorIdElegido = useWatch({ control, name: "aprobadorId" })
@@ -239,6 +266,8 @@ export function UsuarioFormDialog({
             nombre: usuario.nombre,
             ci: usuario.persona.ci ?? "",
             motivo: "",
+            conteoFisicoEntregaId: "",
+            supervisadoPor: "",
             cargo: usuario.cargo ?? "",
             usuario: usuario.usuario,
             password: "",
@@ -296,7 +325,22 @@ export function UsuarioFormDialog({
           id: usuario.id,
           ...payload,
           ...(nuevoTitular
-            ? { nuevoTitular: true, motivoTitular: valores.motivo || null }
+            ? {
+                nuevoTitular: true,
+                motivoTitular: valores.motivo || null,
+                ...(requiereInventarioEntrega
+                  ? {
+                      ...(valores.conteoFisicoEntregaId
+                        ? {
+                            conteoFisicoEntregaId: Number(
+                              valores.conteoFisicoEntregaId
+                            ),
+                          }
+                        : {}),
+                      supervisadoPor: valores.supervisadoPor || null,
+                    }
+                  : {}),
+              }
             : {
                 ...(valores.password ? { password: valores.password } : {}),
                 ...(esPuesto ? { corregirPersona: true } : {}),
@@ -560,6 +604,47 @@ export function UsuarioFormDialog({
                 disabled={guardando}
                 className="sm:col-span-2"
               />
+            )}
+
+            {/* Inventario de entrega del cargo (Manual de Administración de
+                Almacenes 5.7): solo responsable_almacen. Informativo — no
+                bloquea el cambio si no se completa. */}
+            {requiereInventarioEntrega && (
+              <div className="flex flex-col gap-3 rounded-md border bg-muted/30 p-3 text-sm sm:col-span-2">
+                <p className="text-muted-foreground">
+                  El manual pide entregar el almacén bajo inventario físico,
+                  supervisado por el Jefe de Unidad Administrativa. Opcional:
+                  no bloquea el cambio de titular.
+                </p>
+                <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+                  <ComboboxField
+                    name="conteoFisicoEntregaId"
+                    label="Conteo físico de entrega"
+                    control={control}
+                    required={false}
+                    options={opcionesConteoEntrega}
+                    placeholder="Elegí un conteo físico"
+                    vacio="Este almacén todavía no tiene conteos físicos."
+                    disabled={guardando}
+                  />
+                  <InputField
+                    name="supervisadoPor"
+                    label="Supervisado por"
+                    control={control}
+                    placeholder="Jefe de Unidad Administrativa"
+                    disabled={guardando}
+                  />
+                </div>
+                <a
+                  href={`/conteos-fisicos/nuevo?almacenId=${almacenEntrega ?? ""}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex w-fit items-center gap-1 text-xs text-primary hover:underline"
+                >
+                  <SquareArrowOutUpRight className="size-3" />
+                  Registrar el conteo físico de entrega
+                </a>
+              </div>
             )}
 
             {/* SIN mayúsculas automáticas: es un identificador técnico, no un

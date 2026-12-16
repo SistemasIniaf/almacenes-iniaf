@@ -116,6 +116,13 @@ export interface Ingreso {
   proveedor: (RefNombre & { nit: string | null }) | null
   fuenteFinanciamiento: RefNombre | null
   responsableConformidad: RefPersona | null
+  /**
+   * Miembros ADICIONALES de la comisión de recepción (2026-12-15, Manual de
+   * Administración de Almacenes 4.2), para cuando la verificación es
+   * prolongada o técnica. Opcional: `responsableConformidad` sigue siendo el
+   * único obligatorio.
+   */
+  comision: RefPersona[]
   unidadSolicitante: { id: number; nombre: string; sigla: string } | null
   registradoPor: RefPersona
   anuladoPor: RefNombre | null
@@ -217,6 +224,8 @@ export interface CreateIngresoPayload {
   proveedorId?: number | null
   fuenteFinanciamientoId?: number | null
   responsableConformidadId?: number | null
+  /** Miembros adicionales de la comisión de recepción. Ver `Ingreso.comision`. */
+  comisionIds?: number[]
   unidadSolicitanteId?: number | null
   detalles?: DetallePayload[]
 }
@@ -244,6 +253,8 @@ export interface UpdateIngresoPayload {
   entidadOrigen?: string
   proveedorId?: number | null
   responsableConformidadId?: number | null
+  /** Reemplaza la lista entera: `[]` la vacía, `undefined` no la toca. */
+  comisionIds?: number[]
   unidadSolicitanteId?: number | null
 }
 

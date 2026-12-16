@@ -248,7 +248,12 @@ export async function definicionNotaIngreso(
             [
               6,
               "Responsable / Comisión de recepción",
-              ingreso.responsableConformidad?.nombre ?? "",
+              // Miembros ADICIONALES de la comisión (2026-12-15, Manual 4.2),
+              // si los hay: el responsable sigue siendo quien firma.
+              (ingreso.responsableConformidad?.nombre ?? "") +
+                (ingreso.comision.length > 0
+                  ? `  ·  Comisión: ${ingreso.comision.map((m) => m.nombre).join(", ")}`
+                  : ""),
             ],
           ]),
         ],
