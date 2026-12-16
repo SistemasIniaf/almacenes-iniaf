@@ -631,6 +631,7 @@ export function UsuarioFormDialog({
                     name="supervisadoPor"
                     label="Supervisado por"
                     control={control}
+                    required={false}
                     placeholder="Jefe de Unidad Administrativa"
                     disabled={guardando}
                   />
