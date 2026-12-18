@@ -54,7 +54,7 @@ export function ReportesMinisterio() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Reportes para el Ministerio de Economía</DialogTitle>
+          <DialogTitle>Reportes de cierre</DialogTitle>
           <DialogDescription>
             Lo que pide la Dirección General de Contabilidad Fiscal para el
             cierre contable de cada gestión: cuánto había al empezar el año,
@@ -139,7 +139,7 @@ function CuadrosDgcf() {
             <div>
               <div className="font-medium">Excel</div>
               <div className="text-xs text-muted-foreground">
-                Mismas columnas que la planilla del Ministerio.
+                Mismas columnas que el PDF, con totales calculables.
               </div>
             </div>
           </DropdownMenuItem>

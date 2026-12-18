@@ -1453,11 +1453,10 @@ gestión y conteos físicos que la respaldan*
 
 *Fuente: Elaboración propia*
 
-#### Cuadros 5 y 6 para el Ministerio de Economía
+#### Reportes de cierre
 
 Aparte del acta (que es el documento INTERNO del cierre), el botón «Reportes» de esta misma
-pantalla genera los **Cuadros 5 y 6** que pide la Dirección General de Contabilidad Fiscal (DGCF)
-para el cierre contable: el Cuadro 5 es el resumen por partida y el Cuadro 6 el detalle por ítem,
+pantalla genera los **reportes de cierre** de la gestión: el **Resumen por partida** y el **Detalle por ítem**,
 los dos con saldo inicial, entradas, salidas y saldo final en cantidades y en bolivianos. Se eligen
 por gestión y por almacén, o «institucional» (todos los almacenes juntos, sin contar los
 traspasos entre ellos dos veces):
@@ -1473,8 +1472,8 @@ en el momento (una vista previa de lo que daría cerrar hoy mismo), marcado como
 
 #### En una frase
 
-El acta certifica que SE HIZO el cierre y con qué respaldo; los Cuadros DGCF son el formato que
-exige el Ministerio para rendir cuentas de ese cierre. Los dos salen de los mismos datos guardados,
+El acta certifica que SE HIZO el cierre y con qué respaldo; los reportes de cierre presentan los saldos
+de la gestión (inicial, entradas, salidas y final) por partida y por ítem. Los dos salen de los mismos datos guardados,
 así que siempre van a coincidir entre sí.
 
 ### Administración: Logos institucionales
@@ -1535,8 +1534,8 @@ seguimiento de la información institucional relacionada con el manejo de almace
 La implementación del sistema permite integrar en una única plataforma los procesos de ingreso,
 egreso, traspaso, baja y conteo físico de bienes, el control de stock por lote y por fuente de
 financiamiento, la cadena de aprobaciones institucional, y la generación de los reportes oficiales
-exigidos por la normativa vigente (incluidos los Cuadros 5 y 6 para el Ministerio de Economía y
-Finanzas Públicas), reduciendo la dispersión de información y facilitando la trazabilidad de los
+exigidos por la normativa vigente (incluidos los reportes de cierre de
+gestión), reduciendo la dispersión de información y facilitando la trazabilidad de los
 bienes desde su ingreso al almacén hasta su entrega, baja o cierre de gestión.
 
 El correcto funcionamiento del sistema depende no solamente de sus componentes tecnológicos, sino
